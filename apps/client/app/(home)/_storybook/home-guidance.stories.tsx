@@ -110,13 +110,15 @@ const showProfileSaving = async (context: PlayContext) => {
 const saveProfile = async (context: PlayContext) => {
 	await submitProfile(context);
 	const body = within(context.canvasElement.ownerDocument.body);
-	await expect(await body.findByText('프로필이 설정되었어요.')).toBeVisible();
+	await waitFor(() => expect(body.getByText('프로필이 설정되었어요.')).toBeVisible());
 };
 
 const showProfileSaveError = async (context: PlayContext) => {
 	const form = await submitProfile(context);
 	const body = within(context.canvasElement.ownerDocument.body);
-	await expect(await body.findByText('프로필 설정에 실패했어요. 다시 시도해주세요.')).toBeVisible();
+	await waitFor(() =>
+		expect(body.getByText('프로필 설정에 실패했어요. 다시 시도해주세요.')).toBeVisible(),
+	);
 	await expect(form.getByRole('button', { name: '저장하기' })).toBeEnabled();
 };
 
@@ -222,7 +224,7 @@ export const KakaoLoginToast = meta.story({
 		const body = within(canvasElement.ownerDocument.body);
 		await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
 		showKakaoLoginToast();
-		await expect(await body.findByText('카카오톡으로 로그인했어요')).toBeVisible();
+		await waitFor(() => expect(body.getByText('카카오톡으로 로그인했어요')).toBeVisible());
 	},
 });
 

@@ -44,7 +44,7 @@ async function submitCode(context: PlayContext, code = ATTENDANCE_CODE) {
 function playSuccess(message: string, completedLabel: string, hidesFeedback = false): Play {
 	return async (context) => {
 		const { viewport } = await submitCode(context);
-		await expect(await viewport.findByText(message)).toBeVisible();
+		await waitFor(() => expect(viewport.getByText(message)).toBeVisible());
 		await waitFor(() =>
 			expect(viewport.queryByRole('dialog', { name: sheetTitle })).not.toBeInTheDocument(),
 		);
@@ -62,7 +62,7 @@ function playSuccess(message: string, completedLabel: string, hidesFeedback = fa
 function playErrorToast(message: string): Play {
 	return async (context) => {
 		const { viewport, submit, input } = await submitCode(context);
-		await expect(await viewport.findByText(message)).toBeVisible();
+		await waitFor(() => expect(viewport.getByText(message)).toBeVisible());
 		await expect(input).toHaveValue(ATTENDANCE_CODE);
 		await waitFor(() => expect(submit).toBeEnabled());
 	};
