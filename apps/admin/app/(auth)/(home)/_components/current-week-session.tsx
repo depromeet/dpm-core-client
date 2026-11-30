@@ -61,7 +61,7 @@ const CurrentWeekSessionContainer = () => {
 						subtitle={`${nextWeekSession.week}주차 세션`}
 						title={nextWeekSession.name}
 						startTimeInfo={formatISOStringToFullDateString(nextWeekSession.date)}
-						place={currentWeekSession.isOnline ? '온라인' : currentWeekSession.place}
+						place={nextWeekSession.isOnline ? '온라인' : nextWeekSession.place}
 						sessionId={nextWeekSession.id.toString()}
 					/>
 				)}
