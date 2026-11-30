@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
+import { useCallback, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import dayjs from 'dayjs';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
@@ -14,82 +15,126 @@ import type {
 import { ArrowRight, Button, CheckIcon } from '@dpm-core/shared';
 
 import Iconttendance3D from '@/assets/icons/icon_attendance_3d.png';
+import { CLARITY_ACTION_ID } from '@/constants/clarity';
+import { useFeedbackImpression } from '@/hooks/use-feedback-impression';
 import { formatISOStringToFullDateString } from '@/lib/date';
 import { formatSessionWeekString } from '@/lib/session/format';
+import { useClarity } from '@/providers/client-clarity-adapter';
 import {
 	getAttendanceMeBySessionIdOptions,
 	getMyAbsenceReasonOptions,
 } from '@/remotes/queries/attendance';
 
-import { AttendanceCheckBottomSheet } from './attendance-check-bottom-sheet';
+import {
+	AttendanceCheckBottomSheet,
+	type AttendanceCheckBottomSheetOptions,
+} from './attendance-check-bottom-sheet';
+import { HomeBannerStateReporter } from './home-banner-state-tracker';
+
+export interface HomeAttendanceQueries {
+	attendance?: ReturnType<typeof getAttendanceMeBySessionIdOptions>;
+	absenceReason?: ReturnType<typeof getMyAbsenceReasonOptions>;
+}
 
 interface HomeCheckAttendanceBannerProps {
 	attendanceSession: CurrentWeekSessionResponse;
 	isAttendanceOpen: boolean;
+	currentTime?: string;
+	queries?: HomeAttendanceQueries;
+	sheet?: AttendanceCheckBottomSheetOptions;
 }
 
 export const HomeCheckAttendanceBanner = ({
 	attendanceSession,
 	isAttendanceOpen,
+	currentTime,
+	queries,
+	sheet,
 }: HomeCheckAttendanceBannerProps) => {
 	const reduceMotion = useReducedMotion();
-	const now = dayjs();
+	const { track } = useClarity();
+	const hasViewedBanner = useRef(false);
+
+	const now = dayjs(currentTime);
 	const isVisible =
 		attendanceSession.canRecordAttendance &&
 		(isAttendanceOpen ||
 			(dayjs(attendanceSession.absentStart).isValid() &&
 				now.isSame(dayjs(attendanceSession.date), 'day') &&
 				!now.isBefore(dayjs(attendanceSession.absentStart))));
-	const { data } = useQuery({
-		...getAttendanceMeBySessionIdOptions({ sessionId: attendanceSession.id }),
+	const { data, isSuccess: isAttendanceResolved } = useQuery({
+		...(queries?.attendance ??
+			getAttendanceMeBySessionIdOptions({ sessionId: attendanceSession.id })),
 		enabled: isVisible,
 	});
 	const absenceReasonQuery = useQuery({
-		...getMyAbsenceReasonOptions({ sessionId: attendanceSession.id }),
+		...(queries?.absenceReason ?? getMyAbsenceReasonOptions({ sessionId: attendanceSession.id })),
 		enabled: isVisible,
 	});
 	const absenceReasonStatus = absenceReasonQuery.data?.data?.status;
 	const visible =
 		isVisible && !absenceReasonQuery.isPending && (data || absenceReasonStatus === 'PENDING');
+	const isBannerStateResolved =
+		!isVisible || (isAttendanceResolved && absenceReasonQuery.isSuccess);
+	const bannerState = visible ? 'active' : 'inactive';
+
+	const handleBannerView = useCallback(() => {
+		if (hasViewedBanner.current) return;
+		hasViewedBanner.current = true;
+		try {
+			track(CLARITY_ACTION_ID.HOME.ATTENDANCE_BANNER_VIEWED);
+		} catch {
+			// 분석 이벤트 실패가 홈 화면에 영향을 주지 않도록 한다.
+		}
+	}, [track]);
+
+	const bannerRef = useFeedbackImpression<HTMLDivElement>(Boolean(visible), handleBannerView);
+
 	const transition = { duration: reduceMotion ? 0 : 0.28, ease: 'easeOut' as const };
 
 	return (
-		<AnimatePresence>
-			{visible ? (
-				<motion.div
-					key="attendance-banner"
-					initial={{ height: 0, opacity: 0 }}
-					animate={{ height: 'auto', opacity: 1 }}
-					exit={{ height: 0, opacity: 0 }}
-					transition={transition}
-					className="overflow-hidden"
-				>
+		<>
+			{isBannerStateResolved ? <HomeBannerStateReporter state={bannerState} /> : null}
+			<AnimatePresence>
+				{visible ? (
 					<motion.div
-						initial={{ y: reduceMotion ? 0 : -12 }}
-						animate={{ y: 0 }}
+						key="attendance-banner"
+						initial={{ height: 0, opacity: 0 }}
+						animate={{ height: 'auto', opacity: 1 }}
+						exit={{ height: 0, opacity: 0 }}
 						transition={transition}
-						className="pb-5"
+						className="overflow-hidden"
 					>
-						<div
-							data-coachmark={
-								isAttendanceOpen &&
-								data?.data.attendance.status === 'PENDING' &&
-								absenceReasonStatus !== 'PENDING'
-									? 'attendance-check'
-									: undefined
-							}
-							className="rounded-[10px] bg-background-inverse p-5"
+						<motion.div
+							initial={{ y: reduceMotion ? 0 : -12 }}
+							animate={{ y: 0 }}
+							transition={transition}
+							className="pb-5"
 						>
-							<HomeCheckAttendanceBannerContent
-								attendanceSession={attendanceSession}
-								attendanceMeBySessionId={data?.data}
-								absenceReasonStatus={absenceReasonStatus}
-							/>
-						</div>
+							<div
+								ref={bannerRef}
+								data-coachmark={
+									isAttendanceOpen &&
+									data?.data.attendance.status === 'PENDING' &&
+									absenceReasonStatus !== 'PENDING'
+										? 'attendance-check'
+										: undefined
+								}
+								className="rounded-[10px] bg-background-inverse p-5"
+							>
+								<HomeCheckAttendanceBannerContent
+									attendanceSession={attendanceSession}
+									attendanceMeBySessionId={data?.data}
+									absenceReasonStatus={absenceReasonStatus}
+									currentTime={currentTime}
+									sheet={sheet}
+								/>
+							</div>
+						</motion.div>
 					</motion.div>
-				</motion.div>
-			) : null}
-		</AnimatePresence>
+				) : null}
+			</AnimatePresence>
+		</>
 	);
 };
 
@@ -106,18 +151,24 @@ interface HomeCheckAttendanceBannerContentProps {
 	attendanceSession: CurrentWeekSessionResponse;
 	attendanceMeBySessionId?: MyAttendanceBySessionIdResponse;
 	absenceReasonStatus?: AbsenceReasonStatus;
+	currentTime?: string;
+	sheet?: AttendanceCheckBottomSheetOptions;
 }
 
 const HomeCheckAttendanceBannerContent = ({
 	attendanceSession,
 	attendanceMeBySessionId,
 	absenceReasonStatus,
+	currentTime,
+	sheet,
 }: HomeCheckAttendanceBannerContentProps) => {
+	const { track } = useClarity();
+
 	const attendanceStatus = attendanceMeBySessionId?.attendance.status ?? 'PENDING';
 	const attendedAt = attendanceMeBySessionId?.attendance.attendedAt ?? null;
 	const isReviewPending = absenceReasonStatus === 'PENDING';
 	const { absentStart } = attendanceSession;
-	const isPastAbsentStart = !dayjs().isBefore(dayjs(absentStart));
+	const isPastAbsentStart = !dayjs(currentTime).isBefore(dayjs(absentStart));
 	const canCheckAttendance = isPastAbsentStart
 		? attendanceMeBySessionId?.attendance.canRegisterLateParticipation
 		: attendanceStatus === 'PENDING';
@@ -152,8 +203,19 @@ const HomeCheckAttendanceBannerContent = ({
 					/>
 				</div>
 				<div className="flex flex-col items-center gap-3">
-					<AttendanceCheckBottomSheet sessionId={attendanceSession.id}>
-						<Button className="mt-5 w-full" variant="primary" size="lg">
+					<AttendanceCheckBottomSheet sessionId={attendanceSession.id} options={sheet}>
+						<Button
+							className="mt-5 w-full"
+							variant="primary"
+							size="lg"
+							onClick={() => {
+								try {
+									track(CLARITY_ACTION_ID.HOME.ATTENDANCE_BANNER_CLICKED);
+								} catch {
+									// 분석 이벤트 실패가 출석 코드 시트 열기를 막지 않도록 한다.
+								}
+							}}
+						>
 							출석체크하기
 							<ArrowRight />
 						</Button>
