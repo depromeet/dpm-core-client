@@ -1,0 +1,33 @@
+{
+	"name": "rolling-paper",
+	"version": "0.1.0",
+	"private": true,
+	"scripts": {
+		"dev": "next dev --turbopack --hostname local-core.depromeet.com --port 3011 --experimental-https --experimental-https-key ../../local-core.depromeet.com-key.pem --experimental-https-cert ../../local-core.depromeet.com.pem",
+		"build": "next build --turbopack",
+		"start": "next start",
+		"format": "oxfmt --config ../../.oxfmtrc.json .",
+		"format:check": "oxfmt --config ../../.oxfmtrc.json --check .",
+		"lint": "oxlint --config .oxlintrc.json --fix .",
+		"check-types": "next typegen && tsc --noEmit"
+	},
+	"dependencies": {
+		"@depromeet/dpm-system": "2026.12.1",
+		"@tanstack/react-query": "^5.108.4",
+		"@webview-bridge/react": "1.7.9",
+		"@webview-bridge/web": "1.7.9",
+		"next": "15.5.29",
+		"react": "19.1.10",
+		"react-dom": "19.1.10",
+		"zod": "^4.3.6"
+	},
+	"devDependencies": {
+		"@dpm-core/typescript-config": "workspace:*",
+		"@tailwindcss/postcss": "^4",
+		"@types/node": "^20",
+		"@types/react": "19.1.17",
+		"@types/react-dom": "19.1.11",
+		"tailwindcss": "^4",
+		"typescript": "^5"
+	}
+}
