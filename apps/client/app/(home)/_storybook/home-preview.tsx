@@ -20,6 +20,7 @@ import { getMyPendingSessionFeedbackQuery } from '@/remotes/queries/session-feed
 import type { AttendanceCheckBottomSheetOptions } from '../_components/attendance-check-bottom-sheet';
 import { HomeAnnouncementBanner } from '../_components/home-announcement-banner';
 import { HomeBannerList } from '../_components/home-banner-list';
+import { HomeBannerStateTracker } from '../_components/home-banner-state-tracker';
 import { HomeScreen } from '../_components/home-screen';
 import { makeAttendanceSubmission } from './attendance-sheet.fixtures';
 import {
@@ -101,29 +102,31 @@ export const HomePreview = ({
 						),
 					}}
 				/>
-				<HomeBannerList
-					query={{ ...getSessionCurrentOptions(), queryFn: mockQuery(session, homeResponse) }}
-					feedbackQuery={{
-						...getMyPendingSessionFeedbackQuery(),
-						enabled: true,
-						queryFn: mockQuery(feedback, (value) => homeResponse(value ?? undefined)),
-					}}
-					attendanceQueries={{
-						attendance: {
-							...getAttendanceMeBySessionIdOptions({ sessionId }),
-							queryFn: mockQuery(attendance, homeResponse),
-						},
-						absenceReason: {
-							...getMyAbsenceReasonOptions({ sessionId }),
-							queryFn: mockQuery(absenceReason, homeResponse),
-						},
-					}}
-					attendanceSheet={
-						attendanceSheet ?? makeAttendanceSubmission(attendanceResultAt(now), now)
-					}
-					currentTime={now}
-					onSessionView={ignoreSessionView}
-				/>
+				<HomeBannerStateTracker>
+					<HomeBannerList
+						query={{ ...getSessionCurrentOptions(), queryFn: mockQuery(session, homeResponse) }}
+						feedbackQuery={{
+							...getMyPendingSessionFeedbackQuery(),
+							enabled: true,
+							queryFn: mockQuery(feedback, (value) => homeResponse(value ?? undefined)),
+						}}
+						attendanceQueries={{
+							attendance: {
+								...getAttendanceMeBySessionIdOptions({ sessionId }),
+								queryFn: mockQuery(attendance, homeResponse),
+							},
+							absenceReason: {
+								...getMyAbsenceReasonOptions({ sessionId }),
+								queryFn: mockQuery(absenceReason, homeResponse),
+							},
+						}}
+						attendanceSheet={
+							attendanceSheet ?? makeAttendanceSubmission(attendanceResultAt(now), now)
+						}
+						currentTime={now}
+						onSessionView={ignoreSessionView}
+					/>
+				</HomeBannerStateTracker>
 			</HomeScreen>
 			<Toaster position="top-center" visibleToasts={1} />
 		</QueryClientProvider>

@@ -13,6 +13,7 @@ import type { getMyPendingSessionFeedbackQuery } from '@/remotes/queries/session
 import type { AttendanceCheckBottomSheetOptions } from './attendance-check-bottom-sheet';
 import { CohortEndedBanner } from './cohort-ended-banner';
 import { HomeCheckAttendanceBanner, type HomeAttendanceQueries } from './home-attendance-banner';
+import { HomeBannerStateReporter } from './home-banner-state-tracker';
 import { HomeFeedbackCard } from './home-feedback-card';
 import { SessionCard } from './session-card';
 
@@ -96,6 +97,7 @@ const HomeBannerListContainer = ({
 	if (nextSessionHome.status === 'COHORT_ENDED') {
 		return (
 			<section className="flex flex-col gap-4 px-4 pb-5">
+				<HomeBannerStateReporter state="no_session" />
 				<HomeFeedbackCard
 					isAttendanceOpen={false}
 					query={feedbackQuery}
@@ -109,6 +111,7 @@ const HomeBannerListContainer = ({
 	if (!currentWeekSession) {
 		return (
 			<section className="flex flex-col gap-4 px-4 pb-5">
+				<HomeBannerStateReporter state="no_session" />
 				<HomeFeedbackCard
 					isAttendanceOpen={false}
 					query={feedbackQuery}

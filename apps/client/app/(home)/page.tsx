@@ -15,8 +15,10 @@ import { getSessionCurrentOptions } from '@/remotes/queries/session';
 import { AppleProfileSetupSheet } from './_components/apple-profile-setup-sheet';
 import { HomeAnnouncementBanner } from './_components/home-announcement-banner';
 import { HomeBannerList } from './_components/home-banner-list';
+import { HomeBannerStateTracker } from './_components/home-banner-state-tracker';
 import { HomeCoachmark } from './_components/home-coachmark';
 import { HomeScreen } from './_components/home-screen';
+import { HomeViewTracker } from './_components/home-view-tracker';
 import { MemberStatusRedirect } from './_components/member-status-redirect';
 
 const HOME_TITLE = '디프만 - Depromeet';
@@ -64,6 +66,7 @@ export default function HomePage() {
 				<>
 					<LoginReturnToRedirect />
 					<GAPageTracker type="home" />
+					<HomeViewTracker />
 				</>
 			}
 			afterTabBar={
@@ -77,7 +80,9 @@ export default function HomePage() {
 		>
 			<HydrationBoundary state={dehydratedState}>
 				<HomeAnnouncementBanner />
-				<HomeBannerList />
+				<HomeBannerStateTracker>
+					<HomeBannerList />
+				</HomeBannerStateTracker>
 			</HydrationBoundary>
 		</HomeScreen>
 	);
