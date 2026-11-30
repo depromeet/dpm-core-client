@@ -1,4 +1,10 @@
 import { isHTTPError, isTimeoutError } from 'ky';
+import { z } from 'zod';
+
+const errorBodySchema = z.object({
+	code: z.string().optional().catch(undefined),
+	message: z.string().optional().catch(undefined),
+});
 
 export interface ApiError {
 	status: number | null;
@@ -10,13 +16,9 @@ export async function toApiError(error: unknown): Promise<ApiError> {
 	if (isHTTPError(error)) {
 		const status = error.response.status;
 		const body: unknown = await error.response.json().catch(() => undefined);
-		const parsed = body !== null && typeof body === 'object' ? body : {};
-		const code =
-			'code' in parsed && typeof parsed.code === 'string' ? parsed.code : `HTTP_${status}`;
-		const message =
-			'message' in parsed && typeof parsed.message === 'string'
-				? parsed.message
-				: '요청을 처리하지 못했어요.';
+		const { data } = errorBodySchema.safeParse(body);
+		const code = data?.code ?? `HTTP_${status}`;
+		const message = data?.message ?? '요청을 처리하지 못했어요.';
 
 		return { status, code, message };
 	}

@@ -1,4 +1,5 @@
 import ky from 'ky';
+import { z } from 'zod';
 
 import { env } from '@/shared/config';
 
@@ -6,6 +7,7 @@ let accessToken: string | undefined;
 let refreshPromise: Promise<string | undefined> | undefined;
 
 const apiUrl = new URL(env.NEXT_PUBLIC_API_BASE_URL);
+const refreshResponseSchema = z.object({ accessToken: z.string().min(1) });
 
 export function setAccessToken(token: string | undefined) {
 	if (typeof window !== 'undefined') {
@@ -29,15 +31,11 @@ function refreshAccessToken(): Promise<string | undefined> {
 			if (response.status === 401) {
 				accessToken = undefined;
 			}
-			const hasAccessTokenField =
-				data !== null && typeof data === 'object' && 'accessToken' in data;
-			const receivedAccessToken = hasAccessTokenField ? data.accessToken : undefined;
-			const hasNonEmptyAccessToken =
-				typeof receivedAccessToken === 'string' && receivedAccessToken.length > 0;
 
-			if (hasNonEmptyAccessToken) {
-				accessToken = receivedAccessToken;
-				return receivedAccessToken;
+			const parsed = refreshResponseSchema.safeParse(data);
+			if (parsed.success) {
+				accessToken = parsed.data.accessToken;
+				return accessToken;
 			}
 		})
 		.catch(() => undefined)
