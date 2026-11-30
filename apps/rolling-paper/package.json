@@ -16,6 +16,7 @@
 		"@tanstack/react-query": "^5.108.4",
 		"@webview-bridge/react": "1.7.9",
 		"@webview-bridge/web": "1.7.9",
+		"ky": "^1.14.3",
 		"next": "15.5.29",
 		"react": "19.1.10",
 		"react-dom": "19.1.10",

@@ -393,6 +393,9 @@ importers:
       '@webview-bridge/web':
         specifier: 1.7.9
         version: 1.7.9
+      ky:
+        specifier: ^1.14.3
+        version: 1.14.3
       next:
         specifier: 15.5.29
         version: 15.5.29(babel-plugin-react-compiler@1.0.0)(react-dom@19.1.10(react@19.1.10))(react@19.1.10)
