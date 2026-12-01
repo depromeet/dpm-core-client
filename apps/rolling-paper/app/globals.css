@@ -7,6 +7,11 @@
 	--spacing-safe-area-left: env(safe-area-inset-left, 0px);
 }
 
+@theme static inline {
+	--color-christmas-white: oklch(0.9751 0.0268 85.66); /* #fff6e3 */
+	--color-christmas-pink: oklch(0.9344 0.0356 0.4); /* #ffe0e8 */
+}
+
 @layer base {
 	body {
 		-webkit-user-select: none;

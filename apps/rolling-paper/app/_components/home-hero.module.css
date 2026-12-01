@@ -1,0 +1,31 @@
+.hero {
+	position: relative;
+	isolation: isolate;
+	padding-block-start: var(--spacing-safe-area-top);
+	background: linear-gradient(
+		180deg in srgb,
+		oklch(0.137795 0.047857 264.5805) 36%,
+		oklch(0.232834 0.078769 269.0889) 57%,
+		oklch(0.661783 0.108379 274.6718) 83%,
+		oklch(0.844463 0.089024 5.9666)
+	);
+}
+
+@media (hover: none) and (pointer: coarse) {
+	:global(body):has(.hero) {
+		background-color: oklch(0.137795 0.047857 264.5805);
+	}
+
+	@supports (animation-timeline: scroll()) {
+		:global(body):has(.hero) {
+			animation: home-overscroll-color linear both;
+			animation-timeline: scroll(root block);
+		}
+	}
+}
+
+@keyframes home-overscroll-color {
+	to {
+		background-color: oklch(0.956021 0.021805 17.5403);
+	}
+}
