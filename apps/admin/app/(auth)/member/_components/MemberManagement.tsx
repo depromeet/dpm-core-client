@@ -1,9 +1,9 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { MemberBadgeCard, MemberManagementUpdateRequest } from '@dpm-core/api';
 import { Button, toast } from '@dpm-core/shared';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { LoadingBox } from '@/components/loading-box';
 import { CLARITY_ACTION_ID, type ClarityActionId } from '@/constants/clarity';
@@ -69,6 +69,7 @@ export const MemberManagement = () => {
 	const { filters, queryParams, setApprovalStatus, updateFilter, applyBadgePreset } =
 		useMemberFilters();
 
+	console.log(filters);
 	// 탭 진입 기록은 탭이 바뀔 때만 남긴다. track 은 로그인 상태가 정해질 때 새로 만들어지므로
 	// 의존성에 넣으면 같은 탭에서 중복 기록되어, 최신 track 만 ref 로 들고 있는다.
 	const trackRef = useRef(track);
@@ -630,7 +631,7 @@ export const MemberManagement = () => {
 				{/* 끝에 닿으면 다음 페이지를 불러온다. */}
 				<div ref={loadMoreRef} className={showBulkEditBar ? 'h-28' : 'h-10'} />
 				{isFetchingNextPage && (
-					<p className="py-4 text-center text-body2 font-medium text-label-assistive">
+					<p className='py-4 text-center font-medium text-body2 text-label-assistive'>
 						불러오는 중...
 					</p>
 				)}
