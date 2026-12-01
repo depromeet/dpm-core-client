@@ -1,9 +1,9 @@
-import { SafeAreaAppLayout } from '@/shared/layout';
+import { AppLayout } from '@/shared/layout';
 
 export default function Home() {
 	return (
-		<SafeAreaAppLayout>
+		<AppLayout>
 			<h1>롤링페이퍼</h1>
-		</SafeAreaAppLayout>
+		</AppLayout>
 	);
 }
