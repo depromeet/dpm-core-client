@@ -8,6 +8,7 @@
 		"dev:client": "turbo dev --filter client",
 		"dev:admin": "turbo dev --filter admin",
 		"dev:native": "pnpm --filter @dpm-core/native start",
+		"dev:rp": "turbo dev --filter rolling-paper",
 		"native:android": "pnpm --filter @dpm-core/native android",
 		"native:ios": "pnpm --filter @dpm-core/native ios",
 		"native:web": "pnpm --filter @dpm-core/native web",

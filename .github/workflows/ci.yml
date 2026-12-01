@@ -20,8 +20,12 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: pnpm
+          registry-url: https://npm.pkg.github.com
+          scope: '@depromeet'
 
       - name: Install dependencies
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.DDM_PACKAGES_READ_TOKEN }}
         run: pnpm install --frozen-lockfile
 
       - name: Lint
