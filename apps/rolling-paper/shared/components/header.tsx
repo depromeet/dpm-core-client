@@ -90,7 +90,7 @@ function HeaderBack({ onBack, fallback, ...props }: HeaderBackProps) {
 			return;
 		}
 
-		const canGoBack = window.history.length !== 0;
+		const canGoBack = window.history.length > 1;
 
 		if (canGoBack) {
 			router.back();
