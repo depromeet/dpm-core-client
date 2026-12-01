@@ -2,7 +2,9 @@ import { headers } from 'next/headers';
 
 import { getMobileOS, isSafari } from '@/shared/utils';
 
-export async function getMailBoxFormat(): Promise<'hevc' | 'webm'> {
+export type MailBoxFormat = 'hevc' | 'webm';
+
+export async function getMailBoxFormat(): Promise<MailBoxFormat> {
 	const userAgent = (await headers()).get('user-agent') ?? '';
 	const mobileOS = getMobileOS(userAgent);
 

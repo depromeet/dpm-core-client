@@ -3,6 +3,7 @@ import { Txt } from '@depromeet/dpm-system';
 import { Snowfall } from '@/shared/components';
 import { cn } from '@/shared/utils';
 
+import type { MailBoxFormat } from '../_utils/get-mailbox-format';
 import { HomeHeader } from './home-header';
 import styles from './home-hero.module.css';
 
@@ -11,11 +12,11 @@ const mailboxVideoSources = {
 	webm: { src: '/mailbox-540.webm', type: 'video/webm; codecs="vp9"' },
 };
 
-export interface HomeHeroProps {
-	mailboxFormat?: keyof typeof mailboxVideoSources;
+interface HomeHeroProps {
+	mailboxFormat: MailBoxFormat;
 }
 
-export function HomeHero({ mailboxFormat = 'webm' }: HomeHeroProps) {
+export function HomeHero({ mailboxFormat }: HomeHeroProps) {
 	return (
 		<div className={cn(styles.hero, 'text-christmas-white text-center')}>
 			<Snowfall />

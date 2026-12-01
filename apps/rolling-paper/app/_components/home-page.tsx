@@ -1,9 +1,14 @@
+import type { MailBoxFormat } from '../_utils/get-mailbox-format';
 import { HomeCta } from './home-cta';
-import { HomeHero, type HomeHeroProps } from './home-hero';
+import { HomeHero } from './home-hero';
 import { HomeNotice } from './home-notice';
 import { HomeParticipateGuide } from './home-participate-guide';
 
-export function HomePage({ mailboxFormat }: HomeHeroProps = {}) {
+interface HomePageProps {
+	mailboxFormat: MailBoxFormat;
+}
+
+export function HomePage({ mailboxFormat }: HomePageProps) {
 	return (
 		<div className="bg-christmas-pink flex flex-1 flex-col">
 			<HomeHero mailboxFormat={mailboxFormat} />
