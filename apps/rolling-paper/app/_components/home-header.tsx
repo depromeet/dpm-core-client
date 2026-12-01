@@ -5,6 +5,7 @@ import { Txt } from '@depromeet/dpm-system';
 import { Header } from '@/shared/components';
 import { useAppConfig, useOpenExternalUrl } from '@/shared/webview';
 
+// TODO: 유의미한 링크로 수정하기
 const EXTERNAL_URL = 'https://naver.com';
 
 export function HomeHeader() {
