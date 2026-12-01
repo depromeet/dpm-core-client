@@ -14,7 +14,7 @@ if (!kakaoNativeAppKey) {
 const config = {
 	name: 'Depromeet',
 	slug: 'depromeet-core',
-	version: '1.2.3',
+	version: '1.2.4',
 	orientation: 'portrait',
 	icon: './assets/images/icon.png',
 	scheme: 'native',
