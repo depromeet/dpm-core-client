@@ -19,10 +19,10 @@ import styles from './home-cta.module.css';
 export function HomeCta() {
 	return (
 		<footer className={styles.footer}>
-			<Button variant="secondary" className="bg-rp-navy text-rp-label-on-navy">
+			<Button variant="secondary" size="lg" className="bg-rp-navy text-rp-label-on-navy">
 				롤링페이퍼 쓰기
 			</Button>
-			<Button variant="none" className="bg-rp-accent-normal text-rp-label-on-sora">
+			<Button variant="none" size="lg" className="bg-rp-accent-normal text-rp-label-on-sora">
 				내 롤링페이퍼{' '}
 				<Txt
 					as="span"
