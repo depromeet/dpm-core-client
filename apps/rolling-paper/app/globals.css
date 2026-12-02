@@ -8,8 +8,142 @@
 }
 
 @theme static inline {
-	--color-christmas-white: oklch(0.9751 0.0268 85.66); /* #fff6e3 */
-	--color-christmas-pink: oklch(0.9344 0.0356 0.4); /* #ffe0e8 */
+	/* Night */
+	--color-rp-night-950: oklch(0.13779535 0.04785683 264.580495); /* #02071c */
+	--color-rp-night-900: oklch(0.23283412 0.07876914 269.088873); /* #0f1942 */
+	--color-rp-night-850: oklch(0.25379271 0.09649844 268.57513); /* #101c50 */
+	--color-rp-navy: oklch(0.24914623 0.07555763 271.387939); /* #151d45 */
+	--color-rp-night-800: oklch(0.28466628 0.07768349 270.701041); /* #1c2650 */
+	--color-rp-night-700: oklch(0.34165375 0.08746115 274.015936); /* #2b3365 */
+	--color-rp-night-glass: oklch(0.24447577 0.07611831 270.319273 / 0.5); /* #131c44 */
+
+	/* Sora */
+	--color-rp-sora-50: oklch(0.951846 0.02305162 277.956944); /* #ebeeff */
+	--color-rp-sora-100: oklch(0.83698684 0.07509596 276.328514); /* #bcc6fb */
+	--color-rp-sora-150: oklch(0.81076313 0.09495913 274.218377); /* #aebdff */
+	--color-rp-sora: oklch(0.79196316 0.08482454 276.106231); /* #acb7f2 */
+	--color-rp-sora-400: oklch(0.66178287 0.10837948 274.671788); /* #7f8dd5 */
+	--color-rp-sora-muted: oklch(0.57324394 0.07183414 275.377238); /* #6c75a3 */
+
+	/* Blush / Cream */
+	--color-rp-blush-50: oklch(0.95602051 0.02180484 17.540299); /* #ffebeb */
+	--color-rp-blush-100: oklch(0.9343966 0.03563697 0.399871); /* #ffe0e8 */
+	--color-rp-blush-200: oklch(0.88829902 0.04672542 1.31088); /* #f6ced8 */
+	--color-rp-blush-300: oklch(0.85515766 0.06970359 4.005102); /* #f8bdca */
+	--color-rp-blush-400: oklch(0.84446315 0.08902351 5.966553); /* #ffb4c3 */
+	--color-rp-blush-450: oklch(0.81050923 0.06554974 5.315986); /* #e7b0bb */
+	--color-rp-cream: oklch(0.9751119 0.02675457 85.664133); /* #fff6e3 */
+	--color-rp-cream-a14: oklch(0.9751119 0.02675457 85.664133 / 0.14); /* #fff6e3 */
+
+	/* 편지지 색상 */
+	--color-rp-paper-a-start: oklch(0.51688138 0.19301981 27.35358); /* #be1f1f */
+	--color-rp-paper-a-end: oklch(0.3729446 0.13150381 26.413127); /* #771616 */
+	--color-rp-paper-b-start: oklch(0.62533764 0.17824215 357.619578); /* #d74f88 */
+	--color-rp-paper-b-end: oklch(0.78375032 0.13211287 5.709069); /* #ff93ac */
+	--color-rp-paper-b-end-sm: oklch(0.57037798 0.16713621 2.399516); /* #c2426f */
+	--color-rp-paper-c: oklch(0.51307171 0.09719493 162.439038); /* #237856 */
+	--color-rp-paper-d-start: oklch(0.56542422 0.148845 255.245938); /* #3076cb */
+	--color-rp-paper-d-end: oklch(0.74092097 0.11495265 243.351427); /* #66b3ee */
+	--color-rp-paper-d-end-sm: oklch(0.53730967 0.13188423 253.9001); /* #2f6fb8 */
+
+	/* 오버레이 */
+	--color-rp-dim-frost: oklch(0.71732283 0.08859887 268.128541 / 0.59); /* #8ca2dc */
+	--color-rp-dim-night: oklch(0.13779535 0.04785683 264.580495 / 0.6); /* #02071c */
+	--color-rp-toast: oklch(0.27807804 0.02959564 256.847952 / 0.9); /* #1f2937 */
+
+	/* 배경 */
+	--color-rp-background-night-raised: var(--color-rp-night-700);
+	--color-rp-background-night-glass: var(--color-rp-night-glass);
+	--color-rp-background-blush: var(--color-rp-blush-100);
+	--color-rp-background-blush-strong: var(--color-rp-blush-200);
+	--color-rp-background-dim: var(--color-rp-dim-frost);
+	--color-rp-background-dimmer-night: var(--color-rp-dim-night);
+
+	/* 텍스트 */
+	--color-rp-label-night: oklch(1 0 0); /* #ffffff */
+	--color-rp-label-night-accent: var(--color-rp-sora);
+	--color-rp-label-night-assistive: oklch(0.7136601 0.01917569 261.324645); /* #9ca3af */
+	--color-rp-label-on-sora: var(--color-rp-navy);
+	--color-rp-label-on-navy: oklch(1 0 0); /* #ffffff */
+	--color-rp-label-kv: var(--color-rp-cream);
+	--color-rp-label-blush: var(--color-rp-navy);
+	--color-rp-label-blush-title: var(--color-rp-night-950);
+	--color-rp-label-guide-desc: oklch(0.446112 0.02631248 256.801751); /* #4b5563 */
+	--color-rp-label-letter-placeholder: oklch(1 0 0 / 0.7); /* #ffffff */
+
+	/* 강조 */
+	--color-rp-accent-normal: var(--color-rp-sora);
+	--color-rp-accent-disabled: var(--color-rp-sora-muted);
+
+	/* 그림자 / 블러 */
+	--shadow-rp-letter-text: 0 4px 14px oklch(0.13291715 0.04082745 272.678338 / 0.1); /* #040618 */
+	--shadow-rp-glow: 0 0 23px oklch(0.79196316 0.08482454 276.106231 / 0.4); /* #acb7f2 */
+	--shadow-rp-inset-highlight: inset 0 1px 0 oklch(1 0 0 / 0.07); /* #ffffff */
+	--blur-rp-footer: 47px;
+	--blur-rp-frost: 67px;
+
+	/* 그라데이션 */
+	--background-image-rp-night: linear-gradient(
+		180deg in srgb,
+		oklch(0.13779535 0.04785683 264.580495) 76% /* #02071c */,
+		oklch(0.28466628 0.07768349 270.701041) 100% /* #1c2650 */
+	);
+	--background-image-rp-accent: linear-gradient(
+		178.8deg in srgb,
+		oklch(0.951846 0.02305162 277.956944) 9% /* #ebeeff */,
+		oklch(0.83698684 0.07509596 276.328514) 93% /* #bcc6fb */
+	);
+	--background-image-rp-kv: linear-gradient(
+		180deg in srgb,
+		oklch(0.13779535 0.04785683 264.580495) 43.3% /* #02071c */,
+		oklch(0.23283412 0.07876914 269.088873) 59.1% /* #0f1942 */,
+		oklch(0.66178287 0.10837948 274.671788) 79.3% /* #7f8dd5 */,
+		oklch(0.84446315 0.08902351 5.966553) 94.7% /* #ffb4c3 */
+	);
+	--background-image-rp-banner: linear-gradient(
+		-79.4deg in srgb,
+		oklch(0.81050923 0.06554974 5.315986) 1.8% /* #e7b0bb */,
+		oklch(0.66178287 0.10837948 274.671788) 21.4% /* #7f8dd5 */,
+		oklch(0.24677577 0.07710188 272.232679) 46% /* #151c45 */
+	);
+	--background-image-rp-footer-blush: linear-gradient(
+		180deg in srgb,
+		oklch(0.95602051 0.02180484 17.540299 / 0) /* #ffebeb */,
+		oklch(0.95602051 0.02180484 17.540299) 25% /* #ffebeb */
+	);
+	--background-image-rp-footer-night: linear-gradient(
+		180deg in srgb,
+		oklch(0.14351338 0.046816 266.150815 / 0) /* #03081d */,
+		oklch(0.14351338 0.046816 266.150815 / 0.7) /* #03081d */
+	);
+
+	/* 편지지 배경 */
+	--background-image-rp-paper-a: linear-gradient(
+		180deg in srgb,
+		oklch(0.51688138 0.19301981 27.35358) 52.6% /* #be1f1f */,
+		oklch(0.3729446 0.13150381 26.413127) 152.6% /* #771616 */
+	);
+	--background-image-rp-paper-b: linear-gradient(
+		180deg in srgb,
+		oklch(0.62533764 0.17824215 357.619578) 24% /* #d74f88 */,
+		oklch(0.78375032 0.13211287 5.709069) 100% /* #ff93ac */
+	);
+	--background-image-rp-paper-b-sm: linear-gradient(
+		180deg in srgb,
+		oklch(0.62533764 0.17824215 357.619578) 24% /* #d74f88 */,
+		oklch(0.57037798 0.16713621 2.399516) 100% /* #c2426f */
+	);
+	--rp-paper-c: oklch(0.51307171 0.09719493 162.439038) /* #237856 */;
+	--background-image-rp-paper-d: linear-gradient(
+		180deg in srgb,
+		oklch(0.56542422 0.148845 255.245938) 54.8% /* #3076cb */,
+		oklch(0.74092097 0.11495265 243.351427) 100% /* #66b3ee */
+	);
+	--background-image-rp-paper-d-sm: linear-gradient(
+		180deg in srgb,
+		oklch(0.56542422 0.148845 255.245938) 54.8% /* #3076cb */,
+		oklch(0.53730967 0.13188423 253.9001) 100% /* #2f6fb8 */
+	);
 }
 
 @layer base {

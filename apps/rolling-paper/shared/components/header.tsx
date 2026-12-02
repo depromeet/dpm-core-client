@@ -102,7 +102,7 @@ function HeaderBack({ onBack, fallback, ...props }: HeaderBackProps) {
 
 	return (
 		<button onClick={handleBack} {...props}>
-			<ChevronLeft />
+			<ChevronLeft className="text-rp-label-night" />
 		</button>
 	);
 }

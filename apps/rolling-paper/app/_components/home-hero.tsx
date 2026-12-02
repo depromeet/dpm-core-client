@@ -18,13 +18,13 @@ interface HomeHeroProps {
 
 export function HomeHero({ mailboxFormat }: HomeHeroProps) {
 	return (
-		<div className={cn(styles.hero, 'text-christmas-white text-center')}>
+		<div className={cn(styles.hero, 'text-rp-label-kv text-center')}>
 			<Snowfall />
 			<HomeHeader />
 			<Txt
 				variant="caption1"
 				weight="bold"
-				className="bg-christmas-white/24 mx-auto w-fit rounded-full px-2 py-1"
+				className="bg-rp-cream-a14 mx-auto w-fit rounded-full px-2 py-1"
 			>
 				{/* TODO: 날짜 수정하기 */}
 				11.24 - 12.25

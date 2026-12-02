@@ -15,7 +15,7 @@ export const ChevronLeft = forwardRef<SVGSVGElement, ComponentPropsWithoutRef<'s
 				<title>chevron-left</title>
 				<path
 					d="M15 18L9 12L15 6"
-					stroke="white"
+					stroke="currentColor"
 					strokeWidth={2.2}
 					strokeLinecap="round"
 					strokeLinejoin="round"

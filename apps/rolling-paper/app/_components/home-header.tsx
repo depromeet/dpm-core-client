@@ -38,7 +38,7 @@ export function HomeHeader() {
 			leftAddon={isApp ? <Header.Back onBack={handleBack} /> : null}
 			rightAddon={
 				<button onClick={handleOpenExternalUrl}>
-					<Txt className="text-white" variant="body2">
+					<Txt className="text-rp-label-night" variant="body2">
 						의견 남기기
 					</Txt>
 				</button>

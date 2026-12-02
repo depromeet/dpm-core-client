@@ -9,7 +9,7 @@ const notices = [
 export function HomeNotice() {
 	return (
 		<section className="mt-7 py-4">
-			<div className="space-y-2 bg-[#F6CED8] px-4 py-6 text-[#151D45]">
+			<div className="bg-rp-background-blush-strong text-rp-label-blush space-y-2 px-4 py-6">
 				<Txt variant="body1" weight="semibold">
 					사용 전 참고해주세요
 				</Txt>
