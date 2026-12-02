@@ -59,6 +59,7 @@ interface HeaderBackWithOnBack {
 	// 뒤로가기 시 경로 이동 외의 다른 커스텀 동작을 넣을 때 사용
 	onBack: () => void;
 	fallback?: never;
+	className?: string;
 }
 
 interface HeaderBackWithFallback {
@@ -102,7 +103,7 @@ function HeaderBack({ onBack, fallback, ...props }: HeaderBackProps) {
 
 	return (
 		<button onClick={handleBack} {...props}>
-			<ChevronLeft className="text-rp-label-night" />
+			<ChevronLeft />
 		</button>
 	);
 }

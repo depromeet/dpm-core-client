@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { Button, Txt } from '@depromeet/dpm-system';
 
 import styles from './home-cta.module.css';
@@ -19,8 +20,8 @@ import styles from './home-cta.module.css';
 export function HomeCta() {
 	return (
 		<footer className={styles.footer}>
-			<Button variant="secondary" size="lg" className="bg-rp-navy text-rp-label-on-navy">
-				롤링페이퍼 쓰기
+			<Button asChild variant="secondary" size="lg" className="bg-rp-navy text-rp-label-on-navy">
+				<Link href="/members">롤링페이퍼 쓰기</Link>
 			</Button>
 			<Button variant="none" size="lg" className="bg-rp-accent-normal text-rp-label-on-sora">
 				내 롤링페이퍼{' '}
