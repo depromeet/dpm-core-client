@@ -15,12 +15,13 @@ interface HeaderProps {
 	leftAddon?: ReactNode;
 	children?: ReactNode;
 	rightAddon?: ReactNode;
+	className?: string;
 }
 
-function HeaderImpl({ children, leftAddon, rightAddon }: HeaderProps) {
+function HeaderImpl({ children, leftAddon, rightAddon, className }: HeaderProps) {
 	return (
 		<HeaderContext.Provider value={true}>
-			<header className="relative h-12 px-4 py-3">
+			<header className={cn('relative h-12 px-4 py-3', className)}>
 				<div className="absolute top-1/2 left-4 flex -translate-y-1/2 items-center">
 					{leftAddon}
 				</div>

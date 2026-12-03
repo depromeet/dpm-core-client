@@ -50,6 +50,8 @@
 	/* 오버레이 */
 	--color-rp-dim-frost: oklch(0.71732283 0.08859887 268.128541 / 0.59); /* #8ca2dc */
 	--color-rp-dim-night: oklch(0.13779535 0.04785683 264.580495 / 0.6); /* #02071c */
+	/* 비밀 카드의 검정 20% 딤 아래에 #040618 10% 그림자가 깔린 색 */
+	--color-rp-letter-secret-dim: rgb(1 2 7 / 28%);
 	--color-rp-toast: oklch(0.27807804 0.02959564 256.847952 / 0.9); /* #1f2937 */
 
 	/* 배경 */
@@ -77,7 +79,7 @@
 	--color-rp-accent-disabled: var(--color-rp-sora-muted);
 
 	/* 그림자 / 블러 */
-	--shadow-rp-letter-text: 0 4px 14px oklch(0.13291715 0.04082745 272.678338 / 0.1); /* #040618 */
+	--drop-shadow-rp-letter: 0 4px 7px oklch(0.13291715 0.04082745 272.678338 / 0.1); /* #040618 */
 	--shadow-rp-glow: 0 0 23px oklch(0.79196316 0.08482454 276.106231 / 0.4); /* #acb7f2 */
 	--shadow-rp-inset-highlight: inset 0 1px 0 oklch(1 0 0 / 0.07); /* #ffffff */
 	--blur-rp-footer: 47px;
@@ -113,9 +115,9 @@
 		oklch(0.95602051 0.02180484 17.540299) 25% /* #ffebeb */
 	);
 	--background-image-rp-footer-night: linear-gradient(
-		180deg in srgb,
-		oklch(0.14351338 0.046816 266.150815 / 0) /* #03081d */,
-		oklch(0.14351338 0.046816 266.150815 / 0.7) /* #03081d */
+		179.72deg in srgb,
+		oklch(0.14351338 0.046816 266.150815 / 0) 0.71% /* #03081d */,
+		oklch(0.14351338 0.046816 266.150815 / 0.7) 17.29% /* #03081d */
 	);
 
 	/* 편지지 배경 */
