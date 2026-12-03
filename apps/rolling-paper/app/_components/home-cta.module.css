@@ -11,6 +11,6 @@
 	pointer-events: none;
 }
 
-.footer > button {
+.footer > :is(button, a) {
 	pointer-events: auto;
 }

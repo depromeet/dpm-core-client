@@ -35,7 +35,7 @@ export function HomeHeader() {
 
 	return (
 		<Header
-			leftAddon={isApp ? <Header.Back onBack={handleBack} /> : null}
+			leftAddon={isApp ? <Header.Back className="text-rp-label-night" onBack={handleBack} /> : null}
 			rightAddon={
 				<button onClick={handleOpenExternalUrl}>
 					<Txt className="text-rp-label-night" variant="body2">
