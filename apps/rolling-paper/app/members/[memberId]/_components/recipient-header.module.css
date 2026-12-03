@@ -1,0 +1,9 @@
+@supports (-webkit-touch-callout: none) {
+	.header {
+		/* Safari 상태바가 상단에 고정된 헤더 배경을 이어 그리게 함 */
+		position: sticky;
+		top: 0;
+		z-index: 10;
+		background-color: var(--color-rp-night-950);
+	}
+}
