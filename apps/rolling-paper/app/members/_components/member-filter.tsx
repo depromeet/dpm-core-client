@@ -20,8 +20,8 @@ import { cn } from '@/shared/utils';
 import { memberPartOptions, memberTeamOptions } from '../_data/member';
 
 const memberFilters = {
-	team: { label: '팀별', options: memberTeamOptions, gap: 'gap-1.5' },
-	part: { label: '파트별', options: memberPartOptions, gap: 'gap-2' },
+	team: { label: '팀별', options: memberTeamOptions },
+	part: { label: '파트별', options: memberPartOptions },
 };
 
 const focusRing =
@@ -50,7 +50,7 @@ export function MemberFilter({ kind, value, onApply }: MemberFilterProps) {
 	const [isOpen, setIsOpen] = useState(false);
 	const [draft, setDraft] = useState(value);
 
-	const { label, options, gap } = memberFilters[kind];
+	const { label, options } = memberFilters[kind];
 	const isApplied = value.values.length > 0 || value.isMyTeamOnly;
 
 	const handleOpenChange = (open: boolean) => {
@@ -93,12 +93,20 @@ export function MemberFilter({ kind, value, onApply }: MemberFilterProps) {
 					<ChevronDown className="text-label-assistive" />
 				</button>
 			</DrawerTrigger>
-			<DrawerContent aria-describedby={undefined} className="pb-safe-area-bottom mx-auto max-w-lg">
+			<DrawerContent
+				aria-describedby={undefined}
+				className={cn(
+					'mx-auto max-w-[calc(var(--container-lg)-2.5rem-var(--spacing-safe-area-left)-var(--spacing-safe-area-right))] rounded-2xl shadow-xl after:hidden',
+					'[--filter-bottom-inset:calc(1.25rem+var(--spacing-safe-area-bottom))] [--initial-transform:calc(100%+var(--filter-bottom-inset))]',
+					'data-[vaul-drawer-direction=bottom]:inset-x-auto data-[vaul-drawer-direction=bottom]:right-[calc(1.25rem+var(--spacing-safe-area-right)+var(--removed-body-scroll-bar-size,0px))] data-[vaul-drawer-direction=bottom]:left-[calc(1.25rem+var(--spacing-safe-area-left))]',
+					'data-[vaul-drawer-direction=bottom]:bottom-(--filter-bottom-inset) data-[vaul-drawer-direction=bottom]:max-h-[calc(100dvh-var(--filter-bottom-inset)-var(--spacing-safe-area-top)-1rem)]',
+				)}
+			>
 				<DrawerHeader
 					showCloseButton={false}
-					className="h-16 flex-row items-center justify-between px-5 pt-0"
+					className="h-16 flex-row items-center justify-between px-4 pt-0"
 				>
-					<DrawerTitle>{label}</DrawerTitle>
+					<DrawerTitle className="text-[18px]/[26px] font-bold">{label}</DrawerTitle>
 					<DrawerClose asChild>
 						<IconButton
 							type="button"
@@ -109,7 +117,7 @@ export function MemberFilter({ kind, value, onApply }: MemberFilterProps) {
 						/>
 					</DrawerClose>
 				</DrawerHeader>
-				<div className={cn('flex flex-wrap px-5 pb-4', gap)}>
+				<div className="flex shrink-0 flex-wrap gap-2 px-4 pb-4">
 					<FilterChip
 						label="내 팀만 보기"
 						checked={draft.isMyTeamOnly}
@@ -124,7 +132,7 @@ export function MemberFilter({ kind, value, onApply }: MemberFilterProps) {
 						/>
 					))}
 				</div>
-				<DrawerFooter className="flex-row px-5">
+				<DrawerFooter className="flex-row">
 					<IconButton
 						type="button"
 						label="필터 초기화"
