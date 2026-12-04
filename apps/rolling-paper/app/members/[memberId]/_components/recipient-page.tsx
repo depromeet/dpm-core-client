@@ -31,19 +31,17 @@ export function RecipientPage({ memberId }: RecipientPageProps) {
 					<RecipientLetters name={member.name} />
 				</div>
 			</div>
-			<div className="sticky bottom-0 z-10">
-				<footer className="bg-rp-footer-night pointer-events-none absolute inset-x-0 bottom-0 flex flex-col items-center px-4 pt-5 pb-[max(3.75rem,calc(1.25rem+var(--spacing-safe-area-bottom)))]">
-					<Button
-						type="button"
-						size="lg"
-						variant="none"
-						disabled
-						className="bg-rp-accent text-rp-label-on-sora w-full max-w-[343px] disabled:opacity-100"
-					>
-						{member.name}님에게 롤링페이퍼 쓰기
-					</Button>
-				</footer>
-			</div>
+			<footer className="pointer-events-none sticky bottom-0 z-10 flex shrink-0 flex-col items-center px-4 pt-5 pb-[max(3.75rem,calc(1.25rem+var(--spacing-safe-area-bottom)))]">
+				<Button
+					type="button"
+					size="lg"
+					variant="none"
+					disabled
+					className="bg-rp-accent text-rp-label-on-sora w-full max-w-[343px] disabled:opacity-100"
+				>
+					{member.name}님에게 롤링페이퍼 쓰기
+				</Button>
+			</footer>
 		</>
 	);
 }
