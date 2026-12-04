@@ -1,7 +1,7 @@
-type LetterPaper = 'holly' | 'tree' | 'bells' | 'snowman';
+import type { LetterPaper } from '@/shared/rolling-paper';
 
 interface LetterPreviewBase {
-	id: number;
+	id: number | string;
 	paper: LetterPaper;
 	writtenByMe: boolean;
 }

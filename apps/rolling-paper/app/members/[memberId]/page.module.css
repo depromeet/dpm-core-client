@@ -3,12 +3,3 @@
 :global(body):has(.page) {
 	background-color: var(--color-rp-night-950);
 }
-
-.page > footer {
-	background-image: linear-gradient(
-		180deg in srgb,
-		oklch(0.14351338 0.046816 266.150815 / 0) 0.71%,
-		oklch(0.14351338 0.046816 266.150815 / 0.7) 17.29%,
-		var(--color-rp-night-950) 100%
-	);
-}

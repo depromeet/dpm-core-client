@@ -5,11 +5,13 @@ import styles from './snowfall.module.css';
 const snowflakes = Array.from({ length: 20 }, (_, index) => {
 	const progress = ((index * 29 + 7) % 97) / 97;
 	const duration = 9 + (index % 5) * 2;
+	const size = 2 + (index % 4);
 
 	return {
 		left: `${3 + ((index * 37 + 11) % 94)}%`,
 		opacity: index % 3 === 0 ? 0.65 : 0.35,
-		'--size': `${2 + (index % 4)}px`,
+		'--size': `${size}px`,
+		'--blur': size < 4 ? '1.5px' : '0.6px',
 		'--position': `${progress * 100}%`,
 		'--duration': `${duration}s`,
 		'--delay': `${-progress * duration}s`,
