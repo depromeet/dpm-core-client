@@ -5,10 +5,11 @@ import { RecipientLetterList } from './recipient-letter-list';
 
 interface RecipientLettersProps {
 	name: string;
+	memberId: string;
 }
 
-export function RecipientLetters({ name }: RecipientLettersProps) {
+export function RecipientLetters({ name, memberId }: RecipientLettersProps) {
 	const letters = mockLetters.map((letter) => ({ ...letter, angle: randomInt(-3, 4) }));
 
-	return <RecipientLetterList name={name} letters={letters} />;
+	return <RecipientLetterList name={name} letters={letters} memberId={memberId} />;
 }

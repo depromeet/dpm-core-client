@@ -1,19 +1,68 @@
 'use client';
 
-import { useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { Txt } from '@depromeet/dpm-system';
+
+import { Check } from '@/shared/components/icons';
+import { useSentLetters } from '@/shared/rolling-paper';
 
 import type { TiltedLetterPreview } from '../_data/mock-letters';
 import { RecipientLetterCard } from './recipient-letter-card';
 
+const sentDateFormat = new Intl.DateTimeFormat('en-US', {
+	month: '2-digit',
+	day: '2-digit',
+	timeZone: 'Asia/Seoul',
+});
+
+function updateLetterFilter(checked: boolean) {
+	const url = new URL(window.location.href);
+
+	if (checked) {
+		url.searchParams.set('filter', 'mine');
+	} else {
+		url.searchParams.delete('filter');
+	}
+
+	window.history.replaceState(null, '', url);
+}
+
 interface RecipientLetterListProps {
 	name: string;
+	memberId: string;
 	letters: TiltedLetterPreview[];
 }
 
-export function RecipientLetterList({ name, letters }: RecipientLetterListProps) {
-	const [showOnlyMine, setShowOnlyMine] = useState(false);
-	const visibleLetters = showOnlyMine ? letters.filter((letter) => letter.writtenByMe) : letters;
+export function RecipientLetterList({ name, memberId, letters }: RecipientLetterListProps) {
+	const sentLetters = useSentLetters();
+	const searchParams = useSearchParams();
+	const showOnlyMine = searchParams.get('filter') === 'mine';
+	const sentPreviews = sentLetters
+		.filter(({ recipientId }) => recipientId === memberId)
+		.map(({ id, paper, isSecret, message, sentAt }): TiltedLetterPreview => {
+			const preview = {
+				id,
+				paper,
+				writtenByMe: true,
+				angle: (Number.parseInt(id.slice(0, 4), 16) % 7) - 3,
+			};
+
+			if (isSecret) {
+				return { ...preview, isSecret: true };
+			}
+
+			return {
+				...preview,
+				isSecret: false,
+				sender: '홍길동',
+				message,
+				date: sentDateFormat.format(new Date(sentAt)).replace('/', '.'),
+			};
+		});
+	const allLetters = [...sentPreviews, ...letters];
+	const visibleLetters = showOnlyMine
+		? allLetters.filter((letter) => letter.writtenByMe)
+		: allLetters;
 
 	return (
 		<section>
@@ -30,22 +79,14 @@ export function RecipientLetterList({ name, letters }: RecipientLetterListProps)
 						type="checkbox"
 						className="peer sr-only forced-colors:not-sr-only"
 						checked={showOnlyMine}
-						onChange={(event) => setShowOnlyMine(event.currentTarget.checked)}
+						onChange={(event) => updateLetterFilter(event.currentTarget.checked)}
 					/>
 					<span className="bg-rp-navy text-rp-sora-muted peer-checked:bg-rp-sora peer-checked:text-rp-navy peer-focus-visible:outline-rp-sora grid size-4.5 place-items-center rounded-full peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 forced-colors:hidden">
-						<svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-							<path
-								d="M2.5 6L5 8.5L9.5 3.5"
-								stroke="currentColor"
-								strokeWidth="1.75"
-								strokeLinecap="round"
-								strokeLinejoin="round"
-							/>
-						</svg>
+						<Check />
 					</span>
 				</label>
 			</div>
-			<ul className="mt-5 grid grid-cols-[repeat(2,minmax(0,164px))] gap-3">
+			<ul className="mt-5 grid grid-cols-2 gap-3">
 				{visibleLetters.map((letter) => (
 					<RecipientLetterCard key={letter.id} letter={letter} />
 				))}

@@ -1,5 +1,7 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
+
 import { Header } from '@/shared/components';
 import { cn } from '@/shared/utils';
 import { useAppConfig } from '@/shared/webview';
@@ -8,10 +10,14 @@ import styles from './recipient-header.module.css';
 
 interface RecipientHeaderProps {
 	name: string;
+	isReply: boolean;
 }
 
-export function RecipientHeader({ name }: RecipientHeaderProps) {
+export function RecipientHeader({ name, isReply }: RecipientHeaderProps) {
 	const { isApp } = useAppConfig();
+	const router = useRouter();
+
+	const listHref = isReply ? '/me' : '/members';
 
 	return (
 		<div className={cn(styles.header, isApp && 'pt-safe-area-top')}>
@@ -19,9 +25,8 @@ export function RecipientHeader({ name }: RecipientHeaderProps) {
 				leftAddon={
 					<Header.Back
 						className="text-rp-label-night-assistive"
-						fallback="/members"
+						onBack={() => router.replace(listHref)}
 						aria-label="뒤로가기"
-						type="button"
 					/>
 				}
 			>

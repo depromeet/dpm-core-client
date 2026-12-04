@@ -19,7 +19,7 @@ export function RecipientLetterCard({ letter }: RecipientLetterCardProps) {
 				src={`/letter-assets/${letter.paper}-card.webp`}
 				alt=""
 				fill
-				sizes="(max-width: 372px) calc(50vw - 22px), 164px"
+				sizes="(max-width: 512px) calc(50vw - 22px), 234px"
 				className="-z-10 object-cover"
 			/>
 			{letter.isSecret ? (

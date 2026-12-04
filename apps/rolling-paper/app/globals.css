@@ -55,6 +55,35 @@
 	--color-rp-toast: oklch(0.27807804 0.02959564 256.847952 / 0.9); /* #1f2937 */
 
 	/* 배경 */
+	--color-rp-editor-top: #59628e;
+	--color-rp-editor-bottom: #7187b3;
+	--background-image-rp-editor:
+		linear-gradient(
+			var(--color-rp-editor-top) 3rem,
+			transparent min(8rem, 50%),
+			transparent 72%,
+			var(--color-rp-editor-bottom)
+		),
+		linear-gradient(var(--color-rp-background-dim), var(--color-rp-background-dim)),
+		radial-gradient(
+			ellipse 70% 56% at 20% 104% in srgb,
+			rgb(205 90 139),
+			rgb(205 90 139 / 28%) 55%,
+			transparent
+		),
+		radial-gradient(
+			ellipse 62% 38% at 74% 105% in srgb,
+			rgb(58 114 199),
+			rgb(58 114 199 / 47%) 55%,
+			transparent
+		),
+		radial-gradient(
+			ellipse 50% 50% at 17% 71% in srgb,
+			rgb(89 5 15),
+			rgb(89 5 15 / 60%) 55%,
+			transparent
+		),
+		linear-gradient(in srgb, #110e2f, #1c5448);
 	--color-rp-background-night-raised: var(--color-rp-night-700);
 	--color-rp-background-night-glass: var(--color-rp-night-glass);
 	--color-rp-background-blush: var(--color-rp-blush-100);
@@ -115,7 +144,7 @@
 		oklch(0.95602051 0.02180484 17.540299) 25% /* #ffebeb */
 	);
 	--background-image-rp-footer-night: linear-gradient(
-		179.72deg in srgb,
+		179.76deg in srgb,
 		oklch(0.14351338 0.046816 266.150815 / 0) 0.71% /* #03081d */,
 		oklch(0.14351338 0.046816 266.150815 / 0.7) 17.29% /* #03081d */
 	);
@@ -147,6 +176,26 @@
 		oklch(0.56542422 0.148845 255.245938) 54.8% /* #3076cb */,
 		oklch(0.53730967 0.13188423 253.9001) 100% /* #2f6fb8 */
 	);
+}
+
+/* TODO: 좀 더 세련된 방법으로 수정하기 */
+html:has([data-rp-night-page]),
+body:has([data-rp-night-page]) {
+	background-color: var(--color-rp-night-950);
+}
+
+html:has(dialog[data-rp-compose-editor]:modal),
+body:has(dialog[data-rp-compose-editor]:modal) {
+	overflow: clip;
+	overscroll-behavior-y: none;
+}
+
+html:has([data-rp-night-page] dialog[data-rp-compose-editor]:modal) {
+	background-color: var(--color-rp-editor-top);
+}
+
+body:has([data-rp-night-page] dialog[data-rp-compose-editor]:modal) {
+	background-color: var(--color-rp-editor-bottom);
 }
 
 @layer base {
