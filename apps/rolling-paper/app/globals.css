@@ -232,25 +232,11 @@ body:has([data-rp-night-page]) {
 	background-color: var(--color-rp-night-950);
 }
 
-html:has(dialog[data-rp-compose-editor]:modal),
-body:has(dialog[data-rp-compose-editor]:modal) {
-	overflow: clip;
-	overscroll-behavior-y: none;
-}
-
-html:has([data-rp-night-page] dialog[data-rp-compose-editor]:modal) {
+html:has([data-rp-inbox-detail], [data-rp-compose-editor]) {
 	background-color: var(--color-rp-editor-top);
 }
 
-body:has([data-rp-night-page] dialog[data-rp-compose-editor]:modal) {
-	background-color: var(--color-rp-editor-bottom);
-}
-
-html:has([data-rp-inbox-detail]) {
-	background-color: var(--color-rp-editor-top);
-}
-
-body:has([data-rp-inbox-detail]) {
+body:has([data-rp-inbox-detail], [data-rp-compose-editor]) {
 	background-color: var(--color-rp-editor-bottom);
 }
 

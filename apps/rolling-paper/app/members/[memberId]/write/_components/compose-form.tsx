@@ -1,9 +1,21 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import type { ChangeEvent, CompositionEvent, MouseEvent } from 'react';
-import { useEffect, useId, useRef, useState } from 'react';
-import { Button, Textarea, Txt, toast } from '@depromeet/dpm-system';
+import type { ChangeEvent, CompositionEvent, FormEvent, MouseEvent } from 'react';
+import { useCallback, useState } from 'react';
+import {
+	Button,
+	Dialog,
+	DialogClose,
+	DialogContent,
+	DialogOverlay,
+	DialogPortal,
+	DialogTitle,
+	DialogTrigger,
+	Textarea,
+	Txt,
+	toast,
+} from '@depromeet/dpm-system';
 
 import { Header } from '@/shared/components';
 import { ChevronLeft, CircleAlert } from '@/shared/components/icons';
@@ -22,6 +34,39 @@ const messagePlaceholder = '이곳을 눌러 메세지를 작성해주세요.';
 const messageClassName =
 	'text-rp-label-night min-h-0 flex-1 overflow-hidden text-base/6 font-normal wrap-break-word whitespace-pre-wrap';
 
+function handleOpenAutoFocus(event: Event) {
+	const dialog = event.target;
+	if (!(dialog instanceof HTMLFormElement)) {
+		return;
+	}
+	const input = dialog.elements.namedItem('message');
+	if (input instanceof HTMLTextAreaElement) {
+		event.preventDefault();
+		input.focus({ preventScroll: true });
+	}
+}
+
+function handleCloseAutoFocus(event: Event) {
+	const dialog = event.target;
+	if (!(dialog instanceof HTMLFormElement) || !dialog.id) {
+		return;
+	}
+
+	const trigger = dialog.ownerDocument.querySelector<HTMLButtonElement>(
+		`button[aria-controls="${CSS.escape(dialog.id)}"]`,
+	);
+	if (trigger) {
+		event.preventDefault();
+		trigger.focus({ preventScroll: true });
+	}
+}
+
+function handleEditorSurfaceMouseDown(event: MouseEvent<HTMLElement>) {
+	if (!(event.target instanceof HTMLTextAreaElement)) {
+		event.preventDefault();
+	}
+}
+
 interface ComposeFormProps {
 	member: Member;
 	isReply: boolean;
@@ -32,35 +77,35 @@ export function ComposeForm({ member, isReply }: ComposeFormProps) {
 	const [editingMessage, setEditingMessage] = useState('');
 	const [paper, setPaper] = useState<LetterPaper>('holly');
 	const [isSecret, setIsSecret] = useState(false);
-	const dialogRef = useRef<HTMLDialogElement>(null);
-	const messageRef = useRef<HTMLTextAreaElement>(null);
-	const dialogId = useId();
+	const [isEditorOpen, setIsEditorOpen] = useState(false);
 
 	const router = useRouter();
-
-	useEffect(() => {
-		const dialog = dialogRef.current;
-		const viewport = window.visualViewport;
-
-		if (!dialog || !viewport) {
-			return;
-		}
-
-		const updateEditorViewport = () => {
-			dialog.style.setProperty('--compose-editor-height', `${viewport.height}px`);
-			dialog.style.setProperty('--compose-editor-offset', `${viewport.offsetTop}px`);
-		};
-
-		updateEditorViewport();
-		viewport.addEventListener('resize', updateEditorViewport);
-
-		return () => viewport.removeEventListener('resize', updateEditorViewport);
-	}, []);
 
 	const recipientHref = `/members/${member.id}`;
 	const backHref = isReply ? '/me' : recipientHref;
 	const characterCount = Array.from(editingMessage).length;
 	const canSend = Boolean(message.trim());
+
+	const syncEditorViewport = useCallback((dialog: HTMLFormElement | null) => {
+		const viewport = window.visualViewport;
+		if (!dialog || !viewport) {
+			return;
+		}
+
+		const updateViewport = () => {
+			dialog.style.setProperty('--letter-dialog-height', `${viewport.height}px`);
+			dialog.style.setProperty('--letter-dialog-offset', `${viewport.offsetTop}px`);
+		};
+
+		updateViewport();
+		viewport.addEventListener('resize', updateViewport);
+		viewport.addEventListener('scroll', updateViewport);
+
+		return () => {
+			viewport.removeEventListener('resize', updateViewport);
+			viewport.removeEventListener('scroll', updateViewport);
+		};
+	}, []);
 
 	const handleMessageChange = (event: ChangeEvent<HTMLTextAreaElement>) => {
 		const { currentTarget, nativeEvent } = event;
@@ -74,30 +119,22 @@ export function ComposeForm({ member, isReply }: ComposeFormProps) {
 		setEditingMessage(Array.from(event.currentTarget.value).slice(0, maxCharacters).join(''));
 	};
 
-	const handleStartEditing = (event: MouseEvent<HTMLButtonElement>) => {
-		setEditingMessage(message);
-		event.currentTarget.focus({ preventScroll: true });
-		dialogRef.current?.showModal();
-		messageRef.current?.focus({ preventScroll: true });
-	};
-
-	const handleEditorSurfaceMouseDown = (event: MouseEvent<HTMLElement>) => {
-		if (event.target !== messageRef.current) {
-			event.preventDefault();
+	const handleEditorOpenChange = (open: boolean) => {
+		if (open) {
+			setEditingMessage(message);
 		}
+		setIsEditorOpen(open);
 	};
 
-	const handleCancelEditing = () => {
-		dialogRef.current?.close();
-	};
-
-	const handleFinishEditing = () => {
+	const handleFinishEditing = (event: FormEvent<HTMLFormElement>) => {
+		event.preventDefault();
+		const value = new FormData(event.currentTarget).get('message');
 		setMessage(
-			Array.from(messageRef.current?.value ?? editingMessage)
+			Array.from(String(value ?? ''))
 				.slice(0, maxCharacters)
 				.join(''),
 		);
-		dialogRef.current?.close();
+		setIsEditorOpen(false);
 	};
 
 	const handleBack = (event: MouseEvent<HTMLButtonElement>) => {
@@ -122,13 +159,13 @@ export function ComposeForm({ member, isReply }: ComposeFormProps) {
 		});
 		toast.success('롤페를 보냈어요', {
 			position: 'bottom-center',
-			style: { marginBottom: '112px' },
+			style: { marginBottom: '7rem' },
 		});
 		router.replace(`${recipientHref}?filter=mine${isReply ? '&from=me' : ''}`);
 	};
 
 	return (
-		<>
+		<Dialog open={isEditorOpen} onOpenChange={handleEditorOpenChange}>
 			<div className="relative z-10 flex min-h-0 flex-1 flex-col">
 				<Header
 					className="supports-[-webkit-touch-callout:none]:bg-rp-night-950 supports-[-webkit-touch-callout:none]:sticky supports-[-webkit-touch-callout:none]:top-0 supports-[-webkit-touch-callout:none]:z-10"
@@ -155,18 +192,17 @@ export function ComposeForm({ member, isReply }: ComposeFormProps) {
 							<p className={messageClassName}>
 								{message || <span className="text-rp-label-night/50">{messagePlaceholder}</span>}
 							</p>
-							<button
-								type="button"
-								aria-label="롤링페이퍼 메시지 작성"
-								aria-haspopup="dialog"
-								aria-controls={dialogId}
-								className="focus-visible:outline-rp-sora absolute inset-0 rounded-[20px] focus-visible:outline-2 focus-visible:-outline-offset-2"
-								onClick={handleStartEditing}
-							/>
+							<DialogTrigger asChild>
+								<button
+									type="button"
+									aria-label="롤링페이퍼 메시지 작성"
+									className="focus-visible:outline-rp-sora absolute inset-0 rounded-[1.25rem] focus-visible:outline-2 focus-visible:-outline-offset-2"
+								/>
+							</DialogTrigger>
 						</ComposeLetter>
 						<Txt
 							variant="caption1"
-							className="text-rp-label-night-assistive flex w-full max-w-75.75 items-center gap-1 text-[12px]/[16px] tracking-[-0.12px]"
+							className="text-rp-label-night-assistive flex w-full items-center gap-1 text-xs/4 tracking-[-0.01em]"
 						>
 							<CircleAlert className="shrink-0" />
 							실명으로 보내지고, 보낸 뒤에는 고치거나 삭제할 수 없어요
@@ -186,7 +222,7 @@ export function ComposeForm({ member, isReply }: ComposeFormProps) {
 									size="lg"
 									variant="none"
 									type="button"
-									className="bg-rp-accent text-rp-label-on-sora focus-visible:outline-rp-sora w-full focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-100 in-[body:has([data-rp-compose-confirmation])]:opacity-0"
+									className="bg-rp-accent text-rp-label-on-sora focus-visible:outline-rp-sora w-full focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-100 in-[body:has([data-rp-compose-confirmation])]:rounded-2xl"
 									disabled={!canSend}
 								>
 									보내기
@@ -196,57 +232,67 @@ export function ComposeForm({ member, isReply }: ComposeFormProps) {
 					</div>
 				</div>
 			</div>
-			<dialog
-				ref={dialogRef}
-				id={dialogId}
-				aria-labelledby={`${dialogId}-title`}
-				data-rp-compose-editor
-				className={cn(
-					'group fixed inset-x-0 top-(--compose-editor-offset,0px) bottom-auto mx-auto h-(--compose-editor-height,100dvh) max-h-none w-full max-w-lg grid-rows-[auto_minmax(0,1fr)] overflow-clip open:grid',
-					'backdrop:bg-rp-editor-bottom backdrop:bg-rp-editor bg-transparent text-inherit backdrop:touch-none',
-				)}
+			<DialogPortal>
+				<DialogOverlay className="rp-editor-glow bg-rp-editor-bottom bg-rp-editor motion-safe:data-[state=open]:fade-in-100 motion-safe:data-[state=closed]:animate-none!" />
+			</DialogPortal>
+			<DialogContent
+				asChild
+				data-rp-compose-editor=""
+				showOverlay={false}
+				showCloseButton={false}
+				aria-describedby={undefined}
+				className="text-rp-label-night motion-safe:data-[state=open]:zoom-in-100 inset-x-0 top-(--letter-dialog-offset,0px) right-(--removed-body-scroll-bar-size,0px) mx-auto h-(--letter-dialog-height,100dvh) max-h-none w-auto max-w-lg translate-none grid-rows-[auto_minmax(0,1fr)] gap-0 overflow-clip rounded-none bg-transparent p-0 shadow-none motion-safe:data-[state=closed]:animate-none!"
+				onOpenAutoFocus={handleOpenAutoFocus}
+				onCloseAutoFocus={handleCloseAutoFocus}
+				onInteractOutside={(event) => event.preventDefault()}
 			>
-				<Header
-					className="bg-rp-editor-top sticky top-0"
-					leftAddon={
-						<button type="button" className="min-h-11 text-body2" onClick={handleCancelEditing}>
-							취소
-						</button>
-					}
-					rightAddon={
-						<button type="button" className="min-h-11 text-body2" onClick={handleFinishEditing}>
-							완료
-						</button>
-					}
-				>
-					<Header.Title id={`${dialogId}-title`} className="sr-only">
-						{member.name}님에게 롤페 쓰기
-					</Header.Title>
-				</Header>
-				<section
-					onMouseDown={handleEditorSurfaceMouseDown}
-					className="scrollbar-none flex min-h-0 flex-col items-center gap-2 overflow-x-hidden overflow-y-auto overscroll-y-none px-9 py-2 motion-safe:translate-y-3 motion-safe:transition-transform motion-safe:duration-240 motion-safe:group-open:translate-y-0 starting:motion-safe:group-open:translate-y-3"
-				>
-					<ComposeLetter recipient={member.name} sender={sender} paper={paper} className="shrink-0">
-						<Textarea
-							ref={messageRef}
-							rows={4}
-							className={cn(
-								messageClassName,
-								'placeholder:text-rp-label-night/50 touch-pan-y resize-none rounded-none border-0 bg-transparent p-0',
-							)}
-							aria-label="롤링페이퍼 메시지"
-							placeholder={messagePlaceholder}
-							value={editingMessage}
-							onChange={handleMessageChange}
-							onCompositionEnd={handleCompositionEnd}
-						/>
-					</ComposeLetter>
-					<output aria-label="메시지 글자 수" className="shrink-0 text-[14px]/[20px] tabular-nums">
-						{Math.min(characterCount, maxCharacters)}/{maxCharacters}
-					</output>
-				</section>
-			</dialog>
-		</>
+				<form ref={syncEditorViewport} onSubmit={handleFinishEditing}>
+					<DialogTitle className="sr-only">{member.name}님에게 롤페 쓰기</DialogTitle>
+					<Header
+						className="bg-rp-editor-top sticky top-0"
+						leftAddon={
+							<DialogClose asChild>
+								<button type="button" className="min-h-11 text-body2">
+									취소
+								</button>
+							</DialogClose>
+						}
+						rightAddon={
+							<button type="submit" className="min-h-11 text-body2">
+								완료
+							</button>
+						}
+					/>
+					<section
+						onMouseDown={handleEditorSurfaceMouseDown}
+						className="scrollbar-none flex min-h-0 flex-col items-center gap-2 overflow-x-hidden overflow-y-auto overscroll-y-none px-9 py-2"
+					>
+						<ComposeLetter
+							recipient={member.name}
+							sender={sender}
+							paper={paper}
+							className="shrink-0"
+						>
+							<Textarea
+								name="message"
+								rows={4}
+								className={cn(
+									messageClassName,
+									'placeholder:text-rp-label-night/50 touch-pan-y resize-none rounded-none border-0 bg-transparent p-0',
+								)}
+								aria-label="롤링페이퍼 메시지"
+								placeholder={messagePlaceholder}
+								value={editingMessage}
+								onChange={handleMessageChange}
+								onCompositionEnd={handleCompositionEnd}
+							/>
+						</ComposeLetter>
+						<output aria-label="메시지 글자 수" className="shrink-0 text-sm/5 tabular-nums">
+							{Math.min(characterCount, maxCharacters)}/{maxCharacters}
+						</output>
+					</section>
+				</form>
+			</DialogContent>
+		</Dialog>
 	);
 }

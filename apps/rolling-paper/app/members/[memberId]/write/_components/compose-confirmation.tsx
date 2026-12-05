@@ -58,7 +58,7 @@ export function ComposeConfirmation({ kind, children, onConfirm }: ComposeConfir
 				className="top-auto bottom-[max(1.25rem,var(--spacing-safe-area-bottom))] left-[calc((100%-var(--removed-body-scroll-bar-size,0px)+var(--spacing-safe-area-left)-var(--spacing-safe-area-right))/2)] w-[calc(100%-2rem-var(--removed-body-scroll-bar-size,0px)-var(--spacing-safe-area-left)-var(--spacing-safe-area-right))] max-w-[calc(var(--container-lg)-2rem-var(--spacing-safe-area-left)-var(--spacing-safe-area-right))] translate-y-0 gap-5 rounded-2xl p-5"
 				onOpenAutoFocus={(event) => {
 					event.preventDefault();
-					cancelRef.current?.focus();
+					cancelRef.current?.focus({ preventScroll: true });
 				}}
 			>
 				<DialogHeader className="gap-2 text-left">
