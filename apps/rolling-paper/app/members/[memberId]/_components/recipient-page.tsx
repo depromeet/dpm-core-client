@@ -21,9 +21,7 @@ export function RecipientPage({ memberId, isReply }: RecipientPageProps) {
 
 	return (
 		<>
-			<div className="pointer-events-none absolute inset-0 -z-1">
-				<Snowfall />
-			</div>
+			<Snowfall />
 			<RecipientHeader name={member.name} isReply={isReply} />
 			<div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
 				<div className="flex shrink-0 flex-col gap-6 px-4 pt-3">

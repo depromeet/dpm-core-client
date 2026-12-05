@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import Script from 'next/script';
-import { type MouseEvent, useRef } from 'react';
+import { type MouseEvent, useId, useRef } from 'react';
 import {
 	Drawer,
 	DrawerContent,
@@ -13,45 +13,32 @@ import {
 	toast,
 } from '@depromeet/dpm-system';
 
-import { Button, LinkIcon } from '@/shared/components';
 import { env } from '@/shared/config';
 
+import { LinkIcon } from '../components/icons';
+import type { ButtonProps } from '../components/ui';
+import { Button } from '../components/ui';
 import {
 	getInvitationImagePath,
 	getInvitationPath,
 	getInvitationTitle,
 	invitationImageSize,
-} from '../invite/invitation';
+} from './invitation';
 
-const invitationSheetId = 'home-invitation-sheet';
 const invitationName = '홍길동';
 const kakaoJavaScriptKey = env.NEXT_PUBLIC_KAKAO_JAVASCRIPT_KEY;
 
-interface KakaoShareSdk {
-	init: (key: string) => void;
-	isInitialized: () => boolean;
-	Share: {
-		sendDefault: (message: {
-			objectType: 'feed';
-			content: {
-				title: string;
-				description: string;
-				imageUrl: string;
-				imageWidth: number;
-				imageHeight: number;
-				link: { mobileWebUrl: string; webUrl: string };
-			};
-			buttons: { title: string; link: { mobileWebUrl: string; webUrl: string } }[];
-		}) => void | Promise<void>;
-	};
+interface InvitationShareSheetProps {
+	buttonVariant: ButtonProps['variant'];
 }
 
-export function HomeInvitationSheet() {
+export function InvitationShareSheet({ buttonVariant }: InvitationShareSheetProps) {
+	const invitationSheetId = useId();
 	const invitationId = useRef<string | null>(null);
 
 	const handleShareOnKakaoTalk = async () => {
 		try {
-			const kakao = (window as Window & { Kakao?: KakaoShareSdk }).Kakao;
+			const kakao = window.Kakao;
 
 			if (!kakao) {
 				throw new Error('Kakao SDK unavailable');
@@ -118,7 +105,7 @@ export function HomeInvitationSheet() {
 				/>
 			) : null}
 			<DrawerTrigger asChild aria-controls={invitationSheetId}>
-				<Button type="button" variant="navy">
+				<Button type="button" variant={buttonVariant}>
 					초대장 보내기
 				</Button>
 			</DrawerTrigger>

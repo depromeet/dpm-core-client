@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ImageResponse } from 'next/og';
 
-import { invitationImageSize } from '../../invitation';
+import { invitationImageSize } from '@/shared/invitation';
 
 const { width, height } = invitationImageSize;
 const textWidth = 458;

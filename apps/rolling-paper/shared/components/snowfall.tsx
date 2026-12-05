@@ -20,7 +20,7 @@ const snowflakes = Array.from({ length: 20 }, (_, index) => {
 
 export function Snowfall() {
 	return (
-		<div className={styles.snowfall} aria-hidden="true">
+		<div className="pointer-events-none absolute inset-0 -z-1 overflow-hidden" aria-hidden="true">
 			{snowflakes.map((style) => (
 				<span key={style.left} className={styles.flake} style={style} />
 			))}

@@ -19,9 +19,7 @@ export function ComposePage({ memberId, isReply }: ComposePageProps) {
 
 	return (
 		<>
-			<div className="pointer-events-none absolute inset-0 -z-1">
-				<Snowfall />
-			</div>
+			<Snowfall />
 			<ComposeForm member={member} isReply={isReply} />
 		</>
 	);

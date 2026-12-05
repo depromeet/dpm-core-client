@@ -2,14 +2,15 @@ import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import Image from 'next/image';
 
-import { AppLayout } from '@/shared/layout';
-
 import {
 	getInvitationImagePath,
 	getInvitationName,
 	getInvitationTitle,
 	invitationImageSize,
-} from '../invitation';
+} from '@/shared/invitation';
+import { KakaoStartFooter } from '@/shared/kakao';
+import { AppLayout } from '@/shared/layout';
+
 import { getRequestOrigin } from '../request-origin';
 
 interface InvitationPageProps {
@@ -51,22 +52,26 @@ export async function generateMetadata({
 	};
 }
 
+// TODO: 초대장 화면 리팩토링 예정
 export default async function Page({ params, searchParams }: InvitationPageProps) {
 	const [{ slug }, { name: rawName }] = await Promise.all([params, searchParams]);
 	const name = getInvitationName(rawName);
 	const title = getInvitationTitle(name);
 
 	return (
-		<AppLayout className="bg-rp-night-950 items-center justify-center px-4">
-			<h1 className="sr-only">{title}</h1>
-			<Image
-				src={getInvitationImagePath(slug, name)}
-				alt={description}
-				{...invitationImageSize}
-				priority
-				unoptimized
-				className="h-auto w-full"
-			/>
+		<AppLayout data-rp-night-page className="bg-rp-night-950 items-center px-4">
+			<div className="flex flex-1 flex-col justify-center">
+				<h1 className="sr-only">{title}</h1>
+				<Image
+					src={getInvitationImagePath(slug, name)}
+					alt={description}
+					{...invitationImageSize}
+					priority
+					unoptimized
+					className="h-auto w-full"
+				/>
+			</div>
+			<KakaoStartFooter source="invite" />
 		</AppLayout>
 	);
 }

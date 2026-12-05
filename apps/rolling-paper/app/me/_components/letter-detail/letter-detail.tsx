@@ -14,8 +14,8 @@ import {
 	toast,
 } from '@depromeet/dpm-system';
 
-import { Button } from '@/shared/components';
 import { ChevronLeft } from '@/shared/components/icons';
+import { Button } from '@/shared/components/ui';
 import { AppLayout } from '@/shared/layout';
 
 import { type InboxLetter, myName } from '../../_data/letters';

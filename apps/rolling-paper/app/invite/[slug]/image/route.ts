@@ -1,6 +1,7 @@
 import type { NextRequest } from 'next/server';
 
-import { getInvitationName } from '../../invitation';
+import { getInvitationName } from '@/shared/invitation';
+
 import { createInvitationImage } from './invitation-image';
 
 export function GET(request: NextRequest) {
