@@ -4,7 +4,7 @@ import { MemberSearchPage } from './_components';
 
 export default function Page() {
 	return (
-		<AppLayout className="bg-background-normal" safeAreaEdges={['right', 'bottom', 'left']}>
+		<AppLayout className="bg-background-normal">
 			<MemberSearchPage />
 		</AppLayout>
 	);

@@ -8,9 +8,19 @@ import { Providers } from '@/shared/providers';
 import './globals.css';
 import { parseDPMAppUserAgent } from '@/shared/webview';
 
+const title = '디프만 롤링페이퍼';
+const description = '올해가 가기 전에 디프만에서 함께한 친구에게 따뜻한 한마디를 전해보세요.';
+
 export const metadata: Metadata = {
-	title: '디프만 | 롤링페이퍼',
-	description: '친구들과 롤링페이퍼를 나눠보세요!',
+	title,
+	description,
+	openGraph: {
+		type: 'website',
+		locale: 'ko_KR',
+		siteName: title,
+		title,
+		description,
+	},
 };
 
 export const viewport: Viewport = { viewportFit: 'cover' };

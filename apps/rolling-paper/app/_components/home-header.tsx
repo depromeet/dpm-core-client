@@ -2,11 +2,14 @@
 
 import { Txt } from '@depromeet/dpm-system';
 
-import { Header } from '@/shared/components';
+import { AppLayout } from '@/shared/layout';
 import { useAppConfig, useOpenExternalUrl } from '@/shared/webview';
 
 // TODO: 유의미한 링크로 수정하기
 const EXTERNAL_URL = 'https://naver.com';
+
+// TODO: 유저 인증 이후 디퍼가 아니면 마이페이지 보여주기
+const showMyPage = false;
 
 export function HomeHeader() {
 	const { isApp } = useAppConfig();
@@ -34,14 +37,31 @@ export function HomeHeader() {
 	};
 
 	return (
-		<Header
-			leftAddon={isApp ? <Header.Back className="text-rp-label-night" onBack={handleBack} /> : null}
+		<AppLayout.Header
+			className="bg-rp-night-950"
+			leftAddon={
+				isApp ? (
+					<AppLayout.Header.Back
+						className="text-rp-label-night"
+						onBack={handleBack}
+						aria-label="뒤로가기"
+					/>
+				) : null
+			}
 			rightAddon={
-				<button onClick={handleOpenExternalUrl}>
-					<Txt className="text-rp-label-night" variant="body2">
-						의견 남기기
-					</Txt>
-				</button>
+				showMyPage ? (
+					<button type="button" aria-disabled="true" className="text-rp-label-night min-h-11">
+						<Txt as="span" variant="body1">
+							마이페이지
+						</Txt>
+					</button>
+				) : (
+					<button type="button" onClick={handleOpenExternalUrl}>
+						<Txt as="span" className="text-rp-label-night" variant="body2">
+							의견 남기기
+						</Txt>
+					</button>
+				)
 			}
 		/>
 	);

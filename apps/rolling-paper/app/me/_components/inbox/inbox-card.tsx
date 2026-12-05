@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import { type FocusEventHandler, type MouseEventHandler, useId } from 'react';
+import { type MouseEventHandler, useId } from 'react';
 import { Txt } from '@depromeet/dpm-system';
 
 import { formatLetterDate, type InboxLetter } from '../../_data/letters';
@@ -9,16 +9,9 @@ interface InboxCardProps {
 	isReceived: boolean;
 	prioritizeImage: boolean;
 	onClick: MouseEventHandler<HTMLButtonElement>;
-	onFocus: FocusEventHandler<HTMLButtonElement>;
 }
 
-export function InboxCard({
-	letter,
-	isReceived,
-	prioritizeImage,
-	onClick,
-	onFocus,
-}: InboxCardProps) {
+export function InboxCard({ letter, isReceived, prioritizeImage, onClick }: InboxCardProps) {
 	const newBadgeId = useId();
 	const { counterpart, message, paper, angle, sentAt, isNew } = letter;
 	const heading = isReceived ? `From. ${counterpart.name}` : `To. ${counterpart.name}님`;
@@ -30,7 +23,6 @@ export function InboxCard({
 			aria-describedby={isNew ? newBadgeId : undefined}
 			aria-haspopup="dialog"
 			onClick={onClick}
-			onFocus={onFocus}
 			className="focus-visible:outline-rp-sora relative isolate flex aspect-square w-full cursor-pointer flex-col gap-1.5 overflow-hidden rounded-[1.25rem] px-4 py-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 min-[22.5rem]:px-5 min-[22.5rem]:py-4.5"
 			style={{ rotate: `${angle}deg` }}
 		>

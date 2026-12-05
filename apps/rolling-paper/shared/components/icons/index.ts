@@ -4,6 +4,7 @@ export { ChevronDown } from './chevron-down';
 export { ChevronLeft } from './chevron-left';
 export { CircleAlert } from './circle-alert';
 export { Close } from './close';
+export { LinkIcon } from './link-icon';
 export { Lock } from './lock';
 export { RotateCw } from './rotate-cw';
 export { Search } from './search';

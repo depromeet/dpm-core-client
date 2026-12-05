@@ -4,7 +4,6 @@ import { Snowfall } from '@/shared/components';
 import { cn } from '@/shared/utils';
 
 import type { MailBoxFormat } from '../_utils/get-mailbox-format';
-import { HomeHeader } from './home-header';
 import styles from './home-hero.module.css';
 
 const mailboxVideoSources = {
@@ -20,14 +19,12 @@ export function HomeHero({ mailboxFormat }: HomeHeroProps) {
 	return (
 		<div className={cn(styles.hero, 'rp-wide-background text-rp-label-kv text-center')}>
 			<Snowfall />
-			<HomeHeader />
 			<Txt
 				variant="caption1"
 				weight="bold"
 				className="bg-rp-cream-a14 mx-auto w-fit rounded-full px-2 py-1"
 			>
-				{/* TODO: 날짜 수정하기 */}
-				11.24 - 12.25
+				12.14 - 12.31
 			</Txt>
 			<Txt variant="headline1" weight="bold" className="mx-auto my-2.5 w-fit">
 				메리크리스마스!
