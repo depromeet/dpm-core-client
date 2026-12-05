@@ -17,6 +17,7 @@ import {
 import { ChevronLeft } from '@/shared/components/icons';
 import { Button } from '@/shared/components/ui';
 import { AppLayout } from '@/shared/layout';
+import { letterImages } from '@/shared/rolling-paper';
 
 import { type InboxLetter, myName } from '../../_data/letters';
 import { ReportSheet } from './report-sheet';
@@ -148,7 +149,7 @@ function LetterDetailContent({ selection, onReport }: LetterDetailContentProps) 
 				</div>
 				<div className="pointer-events-auto relative isolate flex aspect-square flex-col gap-3 overflow-hidden rounded-[1.25rem] px-5 py-8">
 					<Image
-						src={`/letter-assets/${paper}-letter.webp`}
+						src={letterImages[paper]}
 						alt=""
 						fill
 						sizes="calc((min(100vw, 32rem) - 4.5rem) * 1.188)"

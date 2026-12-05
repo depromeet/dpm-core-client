@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import { Txt } from '@depromeet/dpm-system';
 
+import mailbox from '@/public/mailbox.webp';
 import { Snowfall } from '@/shared/components';
 
 import { SignupCompleteFooter } from './signup-complete-footer';
@@ -11,7 +12,7 @@ export function SignupCompletePage() {
 			<Snowfall />
 			<div className="flex flex-col items-center gap-5 px-4 pt-[clamp(2rem,calc(50dvh-16rem),8.125rem)] pb-12 text-center">
 				<Image
-					src="/mailbox.webp"
+					src={mailbox}
 					alt=""
 					width={200}
 					height={200}

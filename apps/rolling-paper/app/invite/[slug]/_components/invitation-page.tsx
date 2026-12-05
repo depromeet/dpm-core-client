@@ -4,6 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Txt } from '@depromeet/dpm-system';
 
+import mailbox from '@/public/mailbox.webp';
 import { Snowfall } from '@/shared/components';
 import { Button } from '@/shared/components/ui';
 import { AppLayout } from '@/shared/layout';
@@ -47,7 +48,7 @@ export function InvitationPage({ name, writeHref }: InvitationPageProps) {
 				</div>
 				<div className="relative size-50 max-w-full shrink-0 overflow-hidden">
 					<Image
-						src="/mailbox.webp"
+						src={mailbox}
 						alt=""
 						width={750}
 						height={760}

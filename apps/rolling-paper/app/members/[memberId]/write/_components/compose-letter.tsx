@@ -2,7 +2,7 @@ import Image from 'next/image';
 import type { ReactNode } from 'react';
 import { Txt } from '@depromeet/dpm-system';
 
-import type { LetterPaper } from '@/shared/rolling-paper';
+import { letterImages, type LetterPaper } from '@/shared/rolling-paper';
 import { cn } from '@/shared/utils';
 
 interface ComposeLetterProps {
@@ -29,7 +29,7 @@ export function ComposeLetter({
 			data-letter-card
 		>
 			<Image
-				src={`/letter-assets/${paper}-letter.webp`}
+				src={letterImages[paper]}
 				alt=""
 				fill
 				sizes="calc((min(100vw, 32rem) - 4.5rem) * 1.18812)"

@@ -2,6 +2,7 @@ import Image from 'next/image';
 import { Txt } from '@depromeet/dpm-system';
 
 import { Lock } from '@/shared/components/icons';
+import { letterCardImages } from '@/shared/rolling-paper';
 
 import type { TiltedLetterPreview } from '../_data/mock-letters';
 
@@ -16,7 +17,7 @@ export function RecipientLetterCard({ letter }: RecipientLetterCardProps) {
 			style={{ rotate: `${letter.angle}deg` }}
 		>
 			<Image
-				src={`/letter-assets/${letter.paper}-card.webp`}
+				src={letterCardImages[letter.paper]}
 				alt=""
 				fill
 				sizes="(max-width: 512px) calc(50vw - 22px), 234px"

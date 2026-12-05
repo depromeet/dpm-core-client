@@ -2,6 +2,8 @@ import Image from 'next/image';
 import { type MouseEventHandler, useId } from 'react';
 import { Txt } from '@depromeet/dpm-system';
 
+import { letterCardImages } from '@/shared/rolling-paper';
+
 import { formatLetterDate, type InboxLetter } from '../../_data/letters';
 
 interface InboxCardProps {
@@ -27,7 +29,7 @@ export function InboxCard({ letter, isReceived, prioritizeImage, onClick }: Inbo
 			style={{ rotate: `${angle}deg` }}
 		>
 			<Image
-				src={`/letter-assets/${paper}-card.webp`}
+				src={letterCardImages[paper]}
 				alt=""
 				fill
 				priority={prioritizeImage}

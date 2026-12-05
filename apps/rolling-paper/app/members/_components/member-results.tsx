@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Avatar, Separator, Txt } from '@depromeet/dpm-system';
 
+import avatarRibbon from '@/public/depromeet/avatar-ribbon.webp';
 import { Asterisk } from '@/shared/components/icons';
 import { cn } from '@/shared/utils';
 
@@ -40,7 +41,7 @@ export function MemberResults({ members }: MemberResultsProps) {
 						className="flex items-center gap-3 rounded-xl bg-background-normal px-4 py-3.5 focus-visible:outline-2 focus-visible:outline-primary-normal"
 					>
 						<Avatar className="size-11 items-center justify-center bg-background-strong">
-							<Image src="/member-assets/avatar-ribbon.webp" alt="" width={32} height={32} />
+							<Image src={avatarRibbon} alt="" width={32} height={32} />
 						</Avatar>
 						<div className="flex min-w-0 flex-col gap-0.75">
 							<Txt

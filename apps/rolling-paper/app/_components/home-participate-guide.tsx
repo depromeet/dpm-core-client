@@ -1,26 +1,32 @@
 import Image from 'next/image';
 import { Txt } from '@depromeet/dpm-system';
 
-const giftBox = '/gift-box.svg';
+import giftBox from '@/public/gift-box.svg';
+import guide1 from '@/public/guides/guide-1.webp';
+import guide2 from '@/public/guides/guide-2.webp';
+import guide3 from '@/public/guides/guide-3.webp';
+import guide4 from '@/public/guides/guide-4.webp';
+import guide5 from '@/public/guides/guide-5.webp';
+import guide6 from '@/public/guides/guide-6.webp';
 
 const deeperGuides = [
 	{
-		image: '/guide-1.webp',
+		image: guide1,
 		title: '디퍼를 찾아 롤링페이퍼를 써요',
 		description: '보내는 사람과 받는 사람 모두 본명으로만 전달돼요',
 	},
 	{
-		image: '/guide-2.webp',
+		image: guide2,
 		title: '공개 여부를 고를 수 있어요',
 		description: '공개는 누구나, 비밀은 받는 사람만 읽을 수 있어요',
 	},
 	{
-		image: '/guide-3.webp',
+		image: guide3,
 		title: '누군가 내게 롤링페이퍼를 쓰면 알림이 와요',
 		description: '롤링페이퍼를 주고받을 수 있어요',
 	},
 	{
-		image: '/guide-4.webp',
+		image: guide4,
 		title: '작성자는 기프티콘 이벤트에 자동 응모돼요',
 		description: '다른 디퍼에게 안부도 전하고 기프티콘도 받아가요',
 	},
@@ -28,17 +34,17 @@ const deeperGuides = [
 
 const nonDeeperGuides = [
 	{
-		image: '/guide-5.webp',
+		image: guide5,
 		title: '초대장을 보내 롤링페이퍼를 받아요',
 		description: '카카오톡이나 링크로 친구에게 내 롤링페이퍼를 알려요',
 	},
 	{
-		image: '/guide-6.webp',
+		image: guide6,
 		title: '받은 초대장으로 나도 써줄 수 있어요',
 		description: '친구가 보낸 초대장을 누르면 친구에게 롤링페이퍼를 써요',
 	},
 	{
-		image: '/guide-2.webp',
+		image: guide2,
 		title: '메시지의 공개 여부는 고를 수 있어요',
 		description: '공개는 누구나, 비밀은 받는 사람만 읽을 수 있어요',
 	},
@@ -57,7 +63,7 @@ export function HomeParticipateGuide() {
 					롤링페이퍼 참여 방법
 				</Txt>
 			</div>
-			{guides.map((guide, index) => (
+			{guides.map((guide) => (
 				<div key={guide.title} className="flex flex-col gap-4">
 					<Image
 						alt=""

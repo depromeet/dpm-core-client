@@ -2,7 +2,7 @@ import Image from 'next/image';
 import { Txt } from '@depromeet/dpm-system';
 
 import { Check } from '@/shared/components/icons';
-import type { LetterPaper } from '@/shared/rolling-paper';
+import { letterThumbnailImages, type LetterPaper } from '@/shared/rolling-paper';
 
 const papers = [
 	{ value: 'holly', label: '홀리 편지지' },
@@ -54,7 +54,7 @@ export function ComposeOptions({
 							/>
 							<span className="sr-only">{label}</span>
 							<Image
-								src={`/letter-assets/${value}-thumbnail.webp`}
+								src={letterThumbnailImages[value]}
 								alt=""
 								fill
 								sizes="(max-width: 512px) calc((100vw - 68px) / 4), 111px"

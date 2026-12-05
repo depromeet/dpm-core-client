@@ -13,6 +13,7 @@ import {
 	toast,
 } from '@depromeet/dpm-system';
 
+import kakaoShare from '@/public/kakao/kakao-share.png';
 import { env } from '@/shared/config';
 
 import { LinkIcon } from '../components/icons';
@@ -133,7 +134,7 @@ export function InvitationShareSheet({ buttonVariant }: InvitationShareSheetProp
 						className="flex flex-col items-center gap-2 text-sm text-label-tertiary"
 					>
 						<span className="bg-kakao grid size-14 place-items-center rounded-full pt-0.75">
-							<Image src="/kakao-share.png" alt="" width={31} height={31} />
+							<Image src={kakaoShare} alt="" width={31} height={31} />
 						</span>
 						카카오톡
 					</button>
