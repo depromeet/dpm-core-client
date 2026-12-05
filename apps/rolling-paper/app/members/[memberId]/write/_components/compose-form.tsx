@@ -85,10 +85,10 @@ function handleEditorSurfaceMouseDown(event: MouseEvent<HTMLElement>) {
 
 interface ComposeFormProps {
 	member: Member;
-	isReply: boolean;
+	from?: 'me' | 'invite';
 }
 
-export function ComposeForm({ member, isReply }: ComposeFormProps) {
+export function ComposeForm({ member, from }: ComposeFormProps) {
 	const [message, setMessage] = useState('');
 	const [paper, setPaper] = useState<LetterPaper>('holly');
 	const [isSecret, setIsSecret] = useState(false);
@@ -96,6 +96,7 @@ export function ComposeForm({ member, isReply }: ComposeFormProps) {
 
 	const router = useRouter();
 
+	const isReply = from === 'me';
 	const recipientHref = `/members/${member.id}`;
 	const backHref = isReply ? '/me' : recipientHref;
 	const canSend = Boolean(message.trim());
@@ -152,7 +153,7 @@ export function ComposeForm({ member, isReply }: ComposeFormProps) {
 			isSecret,
 			sentAt: new Date().toISOString(),
 		});
-		toast.success('롤페를 보냈어요', {
+		toast.success(from === 'invite' ? '롤링페이퍼를 보냈어요' : '롤페를 보냈어요', {
 			position: 'bottom-center',
 			style: { marginBottom: 'calc(2.5rem + max(1.25rem, var(--spacing-safe-area-bottom)))' },
 		});

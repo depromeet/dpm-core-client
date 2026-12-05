@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
-import Image from 'next/image';
 
 import {
 	getInvitationImagePath,
@@ -8,22 +7,20 @@ import {
 	getInvitationTitle,
 	invitationImageSize,
 } from '@/shared/invitation';
-import { KakaoStartFooter } from '@/shared/kakao';
 import { AppLayout } from '@/shared/layout';
 
+import { mockMembers } from '../../members/_data/mock-members';
 import { getRequestOrigin } from '../request-origin';
+import { InvitationPage, SelfInvitationRedirect } from './_components';
 
-interface InvitationPageProps {
+interface PageProps {
 	params: Promise<{ slug: string }>;
-	searchParams: Promise<{ name?: string | string[] }>;
+	searchParams: Promise<{ name?: string | string[]; viewer?: string | string[] }>;
 }
 
 const description = '올해가 가기 전 말하지 못한 따뜻한 마음을 전해보세요';
 
-export async function generateMetadata({
-	params,
-	searchParams,
-}: InvitationPageProps): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: PageProps): Promise<Metadata> {
 	const [{ slug }, { name: rawName }, requestHeaders] = await Promise.all([
 		params,
 		searchParams,
@@ -52,26 +49,30 @@ export async function generateMetadata({
 	};
 }
 
-// TODO: 초대장 화면 리팩토링 예정
-export default async function Page({ params, searchParams }: InvitationPageProps) {
-	const [{ slug }, { name: rawName }] = await Promise.all([params, searchParams]);
-	const name = getInvitationName(rawName);
-	const title = getInvitationTitle(name);
+// TODO: queryClient로 query해서 분기치기
+// 가져오는 동안 로딩 보여주고, 상태에 맞는 화면 보여주기
+export default async function Page({ searchParams }: PageProps) {
+	const { name: rawName, viewer } = await searchParams;
+	const invitationName = getInvitationName(rawName);
+	const [fallbackOwner] = mockMembers;
+	const owner =
+		rawName === undefined
+			? fallbackOwner
+			: mockMembers.find((member) => member.name === invitationName);
+	const name = invitationName ?? fallbackOwner.name;
+	const writeHref =
+		viewer === 'member' && owner ? `/members/${owner.id}/write?from=invite` : '/?login=invite';
 
 	return (
-		<AppLayout data-rp-night-page className="bg-rp-night-950 items-center px-4">
-			<div className="flex flex-1 flex-col justify-center">
-				<h1 className="sr-only">{title}</h1>
-				<Image
-					src={getInvitationImagePath(slug, name)}
-					alt={description}
-					{...invitationImageSize}
-					priority
-					unoptimized
-					className="h-auto w-full"
-				/>
-			</div>
-			<KakaoStartFooter source="invite" />
+		<AppLayout
+			data-rp-night-page
+			className="rp-wide-background bg-rp-night-950 text-rp-label-kv relative isolate [--rp-wide-background-image:var(--background-image-rp-kv)]"
+		>
+			{viewer === 'self' ? (
+				<SelfInvitationRedirect />
+			) : (
+				<InvitationPage name={name} writeHref={writeHref} />
+			)}
 		</AppLayout>
 	);
 }

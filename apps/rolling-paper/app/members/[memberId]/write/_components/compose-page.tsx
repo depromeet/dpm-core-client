@@ -7,10 +7,10 @@ import { ComposeForm } from './compose-form';
 
 interface ComposePageProps {
 	memberId: string;
-	isReply: boolean;
+	from?: 'me' | 'invite';
 }
 
-export function ComposePage({ memberId, isReply }: ComposePageProps) {
+export function ComposePage({ memberId, from }: ComposePageProps) {
 	const member = mockMembers.find(({ id }) => String(id) === memberId);
 
 	if (!member) {
@@ -20,7 +20,7 @@ export function ComposePage({ memberId, isReply }: ComposePageProps) {
 	return (
 		<>
 			<Snowfall />
-			<ComposeForm member={member} isReply={isReply} />
+			<ComposeForm member={member} from={from} />
 		</>
 	);
 }
