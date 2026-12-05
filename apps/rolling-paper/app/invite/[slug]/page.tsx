@@ -60,6 +60,7 @@ export default async function Page({ searchParams }: PageProps) {
 			? fallbackOwner
 			: mockMembers.find((member) => member.name === invitationName);
 	const name = invitationName ?? fallbackOwner.name;
+	// TODO: 보러가기 클릭 시 상대방 롤페 목록 -> 롤페 쓰기로 보내기
 	const writeHref =
 		viewer === 'member' && owner ? `/members/${owner.id}/write?from=invite` : '/?login=invite';
 

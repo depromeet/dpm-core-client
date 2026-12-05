@@ -69,7 +69,7 @@ export function InvitationPage({ name, writeHref }: InvitationPageProps) {
 					variant="navy"
 					className="min-h-12 px-3 text-center wrap-break-word whitespace-normal"
 				>
-					<Link href={writeHref}>{name}님에게 롤링페이퍼 쓰기</Link>
+					<Link href={writeHref}>{name}님 롤링페이퍼 보러가기</Link>
 				</Button>
 				<Link href="/" className="text-rp-navy flex min-h-10 items-center justify-center">
 					<Txt as="span" variant="body2" weight="semibold">
