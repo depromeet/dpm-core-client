@@ -7,8 +7,8 @@ import type { MailBoxFormat } from '../_utils/get-mailbox-format';
 import styles from './home-hero.module.css';
 
 const mailboxVideoSources = {
-	hevc: { src: '/mailbox-540-hevc.mp4', type: 'video/mp4; codecs="hvc1"' },
-	webm: { src: '/mailbox-540.webm', type: 'video/webm; codecs="vp9"' },
+	hevc: { src: '/mailbox-540-hevc-261206.mp4', type: 'video/mp4; codecs="hvc1"' },
+	webm: { src: '/mailbox-540-vp9-261206.webm', type: 'video/webm; codecs="vp9"' },
 };
 
 interface HomeHeroProps {
