@@ -90,7 +90,7 @@ export function MemberFilter({ kind, value, onApply }: MemberFilterProps) {
 					<Txt as="span" variant="body2" weight={isApplied ? 'semibold' : 'medium'}>
 						{label}
 					</Txt>
-					<ChevronDown className="text-label-assistive" />
+					<ChevronDown className="size-3 text-label-assistive" />
 				</button>
 			</DrawerTrigger>
 			<DrawerContent
