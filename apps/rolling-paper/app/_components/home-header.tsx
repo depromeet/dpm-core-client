@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { Txt } from '@depromeet/dpm-system';
 
 import { AppLayout } from '@/shared/layout';
@@ -38,6 +39,7 @@ export function HomeHeader() {
 
 	return (
 		<AppLayout.Header
+			sticky={false}
 			className="bg-rp-night-950"
 			leftAddon={
 				isApp ? (
@@ -50,11 +52,11 @@ export function HomeHeader() {
 			}
 			rightAddon={
 				showMyPage ? (
-					<button type="button" aria-disabled="true" className="text-rp-label-night min-h-11">
+					<Link href="/mypage" className="text-rp-label-night flex min-h-11 items-center">
 						<Txt as="span" variant="body1">
 							마이페이지
 						</Txt>
-					</button>
+					</Link>
 				) : (
 					<button type="button" onClick={handleOpenExternalUrl}>
 						<Txt as="span" className="text-rp-label-night" variant="body2">
