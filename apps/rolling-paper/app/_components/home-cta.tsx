@@ -23,16 +23,23 @@ export function HomeCta() {
 			<Button asChild variant="secondary" size="lg" className="bg-rp-navy text-rp-label-on-navy">
 				<Link href="/members">롤링페이퍼 쓰기</Link>
 			</Button>
-			<Button variant="none" size="lg" className="bg-rp-accent-normal text-rp-label-on-sora">
-				내 롤링페이퍼{' '}
-				<Txt
-					as="span"
-					variant="caption1"
-					weight="bold"
-					className="bg-rp-navy text-rp-accent-normal size-4 rounded-full"
-				>
-					2
-				</Txt>
+			<Button
+				asChild
+				variant="none"
+				size="lg"
+				className="bg-rp-accent-normal text-rp-label-on-sora"
+			>
+				<Link href="/me">
+					내 롤링페이퍼{' '}
+					<Txt
+						as="span"
+						variant="caption1"
+						weight="bold"
+						className="bg-rp-navy text-rp-accent-normal grid size-4 place-items-center rounded-full"
+					>
+						2
+					</Txt>
+				</Link>
 			</Button>
 		</footer>
 	);
