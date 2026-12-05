@@ -1,12 +1,8 @@
-import type { Viewport } from 'next';
-
 import { AppLayout } from '@/shared/layout';
 import { cn } from '@/shared/utils';
 
 import { RecipientPage } from './_components';
 import styles from './page.module.css';
-
-export const viewport: Viewport = { themeColor: '#02071c' };
 
 interface PageProps {
 	params: Promise<{ memberId: string }>;

@@ -2,10 +2,11 @@ import Image from 'next/image';
 import type { ReactNode } from 'react';
 import { Txt } from '@depromeet/dpm-system';
 
-import { letterImages, type LetterPaper } from '@/shared/rolling-paper';
-import { cn } from '@/shared/utils';
+import { cn } from '../utils';
+import { letterImages } from './letter-images';
+import type { LetterPaper } from './sent-letters';
 
-interface ComposeLetterProps {
+interface LetterPaperCardProps {
 	recipient: string;
 	sender: string;
 	paper: LetterPaper;
@@ -13,13 +14,13 @@ interface ComposeLetterProps {
 	className?: string;
 }
 
-export function ComposeLetter({
+export function LetterPaperCard({
 	recipient,
 	sender,
 	paper,
 	children,
 	className,
-}: ComposeLetterProps) {
+}: LetterPaperCardProps) {
 	return (
 		<div
 			className={cn(

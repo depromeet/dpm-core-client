@@ -9,43 +9,33 @@ import { useSentLetters } from '@/shared/rolling-paper';
 import type { TiltedLetterPreview } from '../_data/mock-letters';
 import { RecipientLetterCard } from './recipient-letter-card';
 
-const sentDateFormat = new Intl.DateTimeFormat('en-US', {
-	month: '2-digit',
-	day: '2-digit',
-	timeZone: 'Asia/Seoul',
-});
-
 interface RecipientLetterListProps {
 	name: string;
 	memberId: string;
 	letters: TiltedLetterPreview[];
+	writeHref: string;
 }
 
-export function RecipientLetterList({ name, memberId, letters }: RecipientLetterListProps) {
+export function RecipientLetterList({
+	name,
+	memberId,
+	letters,
+	writeHref,
+}: RecipientLetterListProps) {
 	const [showOnlyMine, setShowOnlyMine] = useState(true);
 	const sentLetters = useSentLetters();
 	const sentPreviews = sentLetters
 		.filter(({ recipientId }) => recipientId === memberId)
-		.map(({ id, paper, isSecret, message, sentAt }): TiltedLetterPreview => {
-			const preview = {
-				id,
-				paper,
-				writtenByMe: true,
-				angle: (Number.parseInt(id.slice(0, 4), 16) % 7) - 3,
-			};
-
-			if (isSecret) {
-				return { ...preview, isSecret: true };
-			}
-
-			return {
-				...preview,
-				isSecret: false,
-				sender: '홍길동',
-				message,
-				date: sentDateFormat.format(new Date(sentAt)).replace('/', '.'),
-			};
-		});
+		.map(({ id, paper, isSecret, message, sentAt }): TiltedLetterPreview => ({
+			id,
+			paper,
+			writtenByMe: true,
+			angle: (Number.parseInt(id.slice(0, 4), 16) % 7) - 3,
+			isSecret,
+			sender: '홍길동',
+			message,
+			sentAt,
+		}));
 	const allLetters = [...sentPreviews, ...letters];
 	const visibleLetters = showOnlyMine
 		? allLetters.filter((letter) => letter.writtenByMe)
@@ -75,7 +65,12 @@ export function RecipientLetterList({ name, memberId, letters }: RecipientLetter
 			</div>
 			<ul className="mt-5 grid grid-cols-2 gap-3">
 				{visibleLetters.map((letter) => (
-					<RecipientLetterCard key={letter.id} letter={letter} />
+					<RecipientLetterCard
+						key={letter.id}
+						letter={letter}
+						recipient={name}
+						writeHref={writeHref}
+					/>
 				))}
 			</ul>
 		</section>

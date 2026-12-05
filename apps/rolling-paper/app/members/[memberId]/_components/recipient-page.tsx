@@ -19,6 +19,8 @@ export function RecipientPage({ memberId, isReply }: RecipientPageProps) {
 		notFound();
 	}
 
+	const writeHref = `/members/${memberId}/write${isReply ? '?from=me' : ''}`;
+
 	return (
 		<>
 			<Snowfall />
@@ -26,9 +28,9 @@ export function RecipientPage({ memberId, isReply }: RecipientPageProps) {
 			<div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
 				<div className="flex shrink-0 flex-col gap-6 px-4 pt-3">
 					<RecipientProfile member={member} />
-					<RecipientLetters name={member.name} memberId={memberId} />
+					<RecipientLetters name={member.name} memberId={memberId} writeHref={writeHref} />
 				</div>
-				<RecipientFooter name={member.name} memberId={memberId} isReply={isReply} />
+				<RecipientFooter name={member.name} writeHref={writeHref} />
 			</div>
 		</>
 	);

@@ -34,17 +34,16 @@ export function RecipientHeader({ name, isReply }: RecipientHeaderProps) {
 	);
 }
 
-interface RecipientFooterProps extends RecipientHeaderProps {
-	memberId: string;
+interface RecipientFooterProps {
+	name: string;
+	writeHref: string;
 }
 
-export function RecipientFooter({ memberId, name, isReply }: RecipientFooterProps) {
+export function RecipientFooter({ name, writeHref }: RecipientFooterProps) {
 	return (
 		<AppLayout.Footer className="bg-rp-footer-night pt-5">
 			<Button asChild variant="gradient" className="w-full">
-				<Link href={`/members/${memberId}/write${isReply ? '?from=me' : ''}`}>
-					{name}님에게 롤링페이퍼 쓰기
-				</Link>
+				<Link href={writeHref}>{name}님에게 롤링페이퍼 쓰기</Link>
 			</Button>
 		</AppLayout.Footer>
 	);
