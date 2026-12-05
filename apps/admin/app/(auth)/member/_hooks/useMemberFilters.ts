@@ -20,6 +20,7 @@ export interface MemberFilterState {
 	teamNumbers: number[];
 	memberTypes: ManagedMemberType[];
 	activityStatuses: MemberActivityStatus[];
+	cohorts: any;
 	missingInformationOnly: boolean;
 }
 
@@ -30,6 +31,7 @@ const INITIAL_STATE: MemberFilterState = {
 	teamNumbers: [],
 	memberTypes: ['DEEPER'],
 	activityStatuses: [],
+	cohorts: [],
 	missingInformationOnly: false,
 };
 

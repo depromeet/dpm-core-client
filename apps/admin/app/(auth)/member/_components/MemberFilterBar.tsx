@@ -9,7 +9,7 @@ import type {
 	MemberActivityStatus,
 } from '@dpm-core/api';
 
-import { getCurrentCohortTeamsQuery } from '@/remotes/queries/cohort';
+import { getCohortListQuery, getCurrentCohortTeamsQuery } from '@/remotes/queries/cohort';
 
 import {
 	MEMBER_TYPE_OPTIONS,
@@ -32,10 +32,12 @@ interface MemberFilterBarProps {
 	teamNumbers: number[];
 	memberTypes: ManagedMemberType[];
 	activityStatuses: MemberActivityStatus[];
+	cohorts: any;
 	onPartsChange: (next: ManagedMemberPart[]) => void;
 	onTeamNumbersChange: (next: number[]) => void;
 	onMemberTypesChange: (next: ManagedMemberType[]) => void;
 	onActivityStatusesChange: (next: MemberActivityStatus[]) => void;
+	onCohortsChange: any;
 }
 
 /** 승인 완료 탭의 필터 묶음. 각 필터는 자기 값만 알고 서로를 모른다. */
@@ -44,13 +46,21 @@ export const MemberFilterBar = ({
 	teamNumbers,
 	memberTypes,
 	activityStatuses,
+	cohorts,
 	onPartsChange,
 	onTeamNumbersChange,
 	onMemberTypesChange,
 	onActivityStatusesChange,
+	onCohortsChange,
 }: MemberFilterBarProps) => {
 	const { data: teams } = useQuery(getCurrentCohortTeamsQuery);
+	const { data: cohortsData } = useQuery(getCohortListQuery);
+
 	const teamOptions = useMemo(() => toTeamOptions(teams ?? []), [teams]);
+	const cohortOptions: any = cohortsData?.data.cohorts.map((option) => ({
+		value: option.cohortId,
+		label: `${option.cohortNumber}기`,
+	}));
 
 	return (
 		<div className="flex items-center gap-2">
@@ -77,6 +87,12 @@ export const MemberFilterBar = ({
 				options={MEMBER_TYPE_OPTIONS}
 				value={memberTypes}
 				onChange={onMemberTypesChange}
+			/>
+			<MultiSelectFilter
+				title="기수별"
+				options={cohortOptions}
+				value={cohorts}
+				onChange={onCohortsChange}
 			/>
 		</div>
 	);
