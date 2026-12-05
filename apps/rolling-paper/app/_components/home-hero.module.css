@@ -2,7 +2,7 @@
 	position: relative;
 	isolation: isolate;
 	padding-block-start: var(--spacing-safe-area-top);
-	background-image: var(--background-image-rp-kv);
+	--rp-wide-background-image: var(--background-image-rp-kv);
 }
 
 @media (hover: none) and (pointer: coarse) {

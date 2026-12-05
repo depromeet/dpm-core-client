@@ -1,7 +1,6 @@
 'use client';
 
-import type { ReactNode } from 'react';
-import { useState } from 'react';
+import { type Dispatch, memo, type ReactNode, type SetStateAction, useState } from 'react';
 import { Input, Txt } from '@depromeet/dpm-system';
 
 import { Search } from '@/shared/components/icons';
@@ -39,16 +38,9 @@ export function MemberSearch({ header }: MemberSearchProps) {
 		return matchesName && matchesTeam && matchesPart && matchesMyTeam;
 	});
 
-	const handleApplyFilter = (
-		kind: MemberFilterKind,
-		{ values, isMyTeamOnly }: MemberFilterValue,
-	) => {
-		setFilters((previous) => ({ ...previous, [kind]: values, isMyTeamOnly }));
-	};
-
 	return (
 		<>
-			<div className="pt-safe-area-top sticky top-0 z-10 shrink-0 bg-background-normal">
+			<div className="rp-wide-background pt-safe-area-top sticky top-0 z-10 shrink-0 [--rp-wide-background-color:var(--color-background-normal)]">
 				{header}
 				<search className="flex flex-col gap-4 px-5 pt-5 pb-3">
 					<div className="relative -mr-2">
@@ -72,18 +64,7 @@ export function MemberSearch({ header }: MemberSearchProps) {
 								({matchingMembers.length})
 							</Txt>
 						</p>
-						<div className="flex gap-2">
-							<MemberFilter
-								kind="team"
-								value={{ values: filters.team, isMyTeamOnly: filters.isMyTeamOnly }}
-								onApply={(value) => handleApplyFilter('team', value)}
-							/>
-							<MemberFilter
-								kind="part"
-								value={{ values: filters.part, isMyTeamOnly: filters.isMyTeamOnly }}
-								onApply={(value) => handleApplyFilter('part', value)}
-							/>
-						</div>
+						<MemberSearchFilters filters={filters} setFilters={setFilters} />
 					</div>
 				</search>
 			</div>
@@ -91,3 +72,35 @@ export function MemberSearch({ header }: MemberSearchProps) {
 		</>
 	);
 }
+
+interface MemberSearchFiltersProps {
+	filters: AppliedMemberFilters;
+	setFilters: Dispatch<SetStateAction<AppliedMemberFilters>>;
+}
+
+const MemberSearchFilters = memo(function MemberSearchFilters({
+	filters,
+	setFilters,
+}: MemberSearchFiltersProps) {
+	const handleApplyFilter = (
+		kind: MemberFilterKind,
+		{ values, isMyTeamOnly }: MemberFilterValue,
+	) => {
+		setFilters((previous) => ({ ...previous, [kind]: values, isMyTeamOnly }));
+	};
+
+	return (
+		<div className="flex gap-2">
+			<MemberFilter
+				kind="team"
+				value={{ values: filters.team, isMyTeamOnly: filters.isMyTeamOnly }}
+				onApply={(value) => handleApplyFilter('team', value)}
+			/>
+			<MemberFilter
+				kind="part"
+				value={{ values: filters.part, isMyTeamOnly: filters.isMyTeamOnly }}
+				onApply={(value) => handleApplyFilter('part', value)}
+			/>
+		</div>
+	);
+});

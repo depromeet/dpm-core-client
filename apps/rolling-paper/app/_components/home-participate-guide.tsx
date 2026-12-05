@@ -30,7 +30,7 @@ export function HomeParticipateGuide() {
 	return (
 		<section className="space-y-6 px-4 pt-7">
 			<div className="flex items-center gap-1.5">
-				<Image src={giftBox} alt="" width={24} height={25} />
+				<Image src={giftBox} alt="" width={24} height={26} />
 				<Txt variant="title2" weight="bold" className="text-rp-label-blush-title">
 					롤링페이퍼 참여 방법
 				</Txt>

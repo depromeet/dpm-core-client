@@ -37,7 +37,7 @@ export function RecipientPage({ memberId, isReply }: RecipientPageProps) {
 						asChild
 						size="lg"
 						variant="none"
-						className="bg-rp-accent text-rp-label-on-sora pointer-events-auto w-full max-w-85.75"
+						className="bg-rp-accent text-rp-label-on-sora pointer-events-auto w-full"
 					>
 						<Link href={`/members/${memberId}/write${isReply ? '?from=me' : ''}`}>
 							{member.name}님에게 롤링페이퍼 쓰기
