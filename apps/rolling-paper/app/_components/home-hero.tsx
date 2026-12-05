@@ -15,6 +15,8 @@ interface HomeHeroProps {
 	mailboxFormat: MailBoxFormat;
 }
 
+const isDeeper = true;
+
 export function HomeHero({ mailboxFormat }: HomeHeroProps) {
 	return (
 		<div className={cn(styles.hero, 'rp-wide-background text-rp-label-kv text-center')}>
@@ -29,12 +31,12 @@ export function HomeHero({ mailboxFormat }: HomeHeroProps) {
 			<Txt variant="headline1" weight="bold" className="mx-auto my-2.5 w-fit">
 				메리크리스마스!
 				<br />
-				롤링페이퍼 쓰기
+				{isDeeper ? '롤링페이퍼 쓰기' : '롤링페이퍼 주고받기'}
 			</Txt>
 			<Txt variant="body2" weight="medium" className="mx-auto w-fit">
-				디프만에서의 크리스마스를 기념해
+				{isDeeper ? '디프만에서의 크리스마스를 기념해' : '올해 고마웠던 사람들에게 초대장을 보내고'}
 				<br />
-				말하지 못한 따뜻한 마음을 전해보세요
+				{isDeeper ? '말하지 못한 따뜻한 마음을 전해보세요' : '따뜻한 마음을 주고받아 보세요'}
 			</Txt>
 
 			<video
