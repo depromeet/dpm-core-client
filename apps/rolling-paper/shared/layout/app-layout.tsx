@@ -165,7 +165,7 @@ function AppLayoutFooter({ className, ...props }: AppLayoutFooterProps) {
 				{...props}
 				ref={footerRef}
 				className={cn(
-					'pointer-events-none fixed inset-x-0 right-(--removed-body-scroll-bar-size,0px) bottom-0 z-20 mx-auto flex max-w-lg flex-col gap-1.5 pr-[max(1rem,var(--spacing-safe-area-right))] pb-[max(1.25rem,var(--spacing-safe-area-bottom))] pl-[max(1rem,var(--spacing-safe-area-left))] *:pointer-events-auto',
+					'rp-wide-background pointer-events-none fixed inset-x-0 right-(--removed-body-scroll-bar-size,0px) bottom-0 z-20 mx-auto flex max-w-lg flex-col gap-1.5 pr-[max(1rem,var(--spacing-safe-area-right))] pb-[max(1.25rem,var(--spacing-safe-area-bottom))] pl-[max(1rem,var(--spacing-safe-area-left))] [--rp-wide-background-color:transparent] [--rp-wide-background-image:initial] *:pointer-events-auto',
 					className,
 				)}
 			/>

@@ -98,6 +98,7 @@
 	--color-rp-label-night-assistive: oklch(0.7136601 0.01917569 261.324645); /* #9ca3af */
 	--color-rp-label-on-sora: var(--color-rp-navy);
 	--color-rp-label-on-navy: oklch(1 0 0); /* #ffffff */
+	--color-rp-label-on-navy-disabled: #73778f;
 	--color-rp-label-kv: var(--color-rp-cream);
 	--color-rp-label-blush: var(--color-rp-navy);
 	--color-rp-label-blush-title: var(--color-rp-night-950);
@@ -108,7 +109,8 @@
 	--color-rp-accent-normal: var(--color-rp-sora);
 	--color-rp-accent-disabled: var(--color-rp-sora-muted);
 
-	--color-kakao: oklch(0.9139 0.1909 101.37); /* #FEE500 */
+	--color-kakao: oklch(0.9139 0.1909 101.37); /* #fee500 */
+	--color-rp-red: oklch(0.6406 0.2075 21.05); /* #f04452 */
 
 	/* 그림자 / 블러 */
 	--drop-shadow-rp-letter: 0 4px 7px oklch(0.13291715 0.04082745 272.678338 / 0.1); /* #040618 */
@@ -128,6 +130,12 @@
 		oklch(0.951846 0.02305162 277.956944) 9% /* #ebeeff */,
 		oklch(0.83698684 0.07509596 276.328514) 93% /* #bcc6fb */
 	);
+	--background-image-rp-cta-disabled-overlay: linear-gradient(
+		0deg,
+		color-mix(in srgb, var(--color-rp-night-950) 50%, transparent) 0 100%
+	);
+	--background-image-rp-accent-gradient-disabled:
+		var(--background-image-rp-cta-disabled-overlay), var(--background-image-rp-accent);
 	--background-image-rp-kv: linear-gradient(
 		180deg in srgb,
 		oklch(0.13779535 0.04785683 264.580495) 43.3% /* #02071c */,
@@ -253,8 +261,18 @@ body:has([data-rp-inbox-detail], [data-rp-compose-editor]) {
 	background-color: var(--color-rp-editor-bottom);
 }
 
+body:has([data-rp-compose-editor]) [data-rp-compose-page] {
+	background-color: var(--color-rp-editor-bottom);
+	--rp-wide-background-image: var(--background-image-rp-editor);
+}
+
 body:has([data-rp-inbox-page]) {
 	background-color: var(--color-rp-night-bottom);
+}
+
+html:has([data-rp-mypage]),
+body:has([data-rp-mypage]) {
+	background-color: var(--color-background-inverse);
 }
 
 /* Safari also samples the page behind the portaled dialog for its toolbar colors. */

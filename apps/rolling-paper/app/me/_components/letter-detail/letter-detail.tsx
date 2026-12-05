@@ -3,41 +3,15 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { type MouseEvent, useRef } from 'react';
-import {
-	Dialog,
-	DialogClose,
-	DialogContent,
-	DialogOverlay,
-	DialogPortal,
-	DialogTitle,
-	Txt,
-	toast,
-} from '@depromeet/dpm-system';
+import { Dialog, DialogClose, DialogContent, DialogTitle, Txt, toast } from '@depromeet/dpm-system';
 
 import { ChevronLeft } from '@/shared/components/icons';
 import { Button } from '@/shared/components/ui';
 import { AppLayout } from '@/shared/layout';
+import { formatElapsedTime, LetterDialogOverlay, letterImages } from '@/shared/rolling-paper';
 
 import { type InboxLetter, myName } from '../../_data/letters';
 import { ReportSheet } from './report-sheet';
-
-const relativeTime = new Intl.RelativeTimeFormat('ko');
-
-function formatElapsedTime(sentAt: string) {
-	const minutes = Math.max(0, Math.floor((Date.now() - new Date(sentAt).getTime()) / 60_000));
-
-	if (minutes === 0) {
-		return '방금 전';
-	}
-	if (minutes < 60) {
-		return relativeTime.format(-minutes, 'minute');
-	}
-	if (minutes < 1440) {
-		return relativeTime.format(-Math.floor(minutes / 60), 'hour');
-	}
-
-	return relativeTime.format(-Math.floor(minutes / 1440), 'day');
-}
 
 export interface LetterSelection {
 	letter: InboxLetter;
@@ -90,12 +64,7 @@ export function LetterDetail({ selection, onClose, onRestoreFocus }: LetterDetai
 
 	return (
 		<Dialog open={selection !== null} onOpenChange={handleOpenChange}>
-			<DialogPortal>
-				<DialogOverlay
-					data-rp-inbox-detail-overlay=""
-					className="rp-editor-glow bg-rp-editor-bottom bg-rp-editor motion-safe:data-[state=open]:fade-in-100 motion-safe:data-[state=closed]:animate-none!"
-				/>
-			</DialogPortal>
+			<LetterDialogOverlay />
 			<DialogContent
 				data-rp-inbox-detail=""
 				showOverlay={false}
@@ -148,7 +117,7 @@ function LetterDetailContent({ selection, onReport }: LetterDetailContentProps) 
 				</div>
 				<div className="pointer-events-auto relative isolate flex aspect-square flex-col gap-3 overflow-hidden rounded-[1.25rem] px-5 py-8">
 					<Image
-						src={`/letter-assets/${paper}-letter.webp`}
+						src={letterImages[paper]}
 						alt=""
 						fill
 						sizes="calc((min(100vw, 32rem) - 4.5rem) * 1.188)"

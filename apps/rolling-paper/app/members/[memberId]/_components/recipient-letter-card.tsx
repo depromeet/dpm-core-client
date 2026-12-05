@@ -2,21 +2,31 @@ import Image from 'next/image';
 import { Txt } from '@depromeet/dpm-system';
 
 import { Lock } from '@/shared/components/icons';
+import { letterCardImages } from '@/shared/rolling-paper';
 
 import type { TiltedLetterPreview } from '../_data/mock-letters';
+import { RecipientLetterDetail } from './recipient-letter-detail';
+
+const sentDateFormat = new Intl.DateTimeFormat('en-US', {
+	month: '2-digit',
+	day: '2-digit',
+	timeZone: 'Asia/Seoul',
+});
 
 interface RecipientLetterCardProps {
 	letter: TiltedLetterPreview;
+	recipient: string;
+	writeHref: string;
 }
 
-export function RecipientLetterCard({ letter }: RecipientLetterCardProps) {
+export function RecipientLetterCard({ letter, recipient, writeHref }: RecipientLetterCardProps) {
 	return (
 		<li
 			className="relative isolate flex aspect-square min-w-0 overflow-hidden rounded-[20px]"
 			style={{ rotate: `${letter.angle}deg` }}
 		>
 			<Image
-				src={`/letter-assets/${letter.paper}-card.webp`}
+				src={letterCardImages[letter.paper]}
 				alt=""
 				fill
 				sizes="(max-width: 512px) calc(50vw - 22px), 234px"
@@ -37,15 +47,17 @@ export function RecipientLetterCard({ letter }: RecipientLetterCardProps) {
 					<Txt variant="body2" className="line-clamp-3 min-h-0 wrap-break-word">
 						{letter.message}
 					</Txt>
-					<Txt
-						variant="caption1"
-						weight="medium"
-						className="mt-auto shrink-0 text-right opacity-80"
+					<time
+						dateTime={letter.sentAt}
+						className="mt-auto shrink-0 text-right text-xs/4 font-medium opacity-80"
 					>
-						{letter.date}
-					</Txt>
+						{sentDateFormat.format(new Date(letter.sentAt)).replace('/', '.')}
+					</time>
 				</div>
 			)}
+			{'message' in letter ? (
+				<RecipientLetterDetail letter={letter} recipient={recipient} writeHref={writeHref} />
+			) : null}
 		</li>
 	);
 }

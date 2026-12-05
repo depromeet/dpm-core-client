@@ -3,3 +3,37 @@
 :global(body):has(.page) {
 	background-color: var(--color-rp-night-950);
 }
+
+:global(html):has(.page):has([data-rp-recipient-detail]) {
+	background-color: var(--color-rp-editor-top);
+}
+
+:global(body):has(.page):has([data-rp-recipient-detail]) {
+	background-color: var(--color-rp-editor-bottom);
+}
+
+/* Safari 툴바가 포털 아래의 화면도 샘플링하므로 열린 동안 배경을 맞춤. */
+@supports (-webkit-touch-callout: none) {
+	:global([data-rp-recipient-detail-bottom]) {
+		display: block;
+		position: fixed;
+		inset: auto 0 0;
+		height: max(1.25rem, var(--spacing-safe-area-bottom));
+		background-color: var(--color-rp-editor-bottom);
+	}
+
+	:global(body):has([data-rp-recipient-detail]) .page {
+		background-color: var(--color-rp-editor-top);
+		--rp-wide-background-image: var(--background-image-rp-editor);
+	}
+
+	:global(body):has([data-rp-recipient-detail]) .page > header {
+		background-color: var(--color-rp-editor-top);
+	}
+
+	:global(body):has([data-rp-recipient-detail]) .page [data-app-layout-footer-space] > footer {
+		background: var(--color-rp-editor-bottom);
+		--rp-wide-background-image: initial;
+		--rp-wide-background-color: var(--color-rp-editor-bottom);
+	}
+}

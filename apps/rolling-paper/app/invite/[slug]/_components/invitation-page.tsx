@@ -4,6 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Txt } from '@depromeet/dpm-system';
 
+import mailbox from '@/public/mailbox.webp';
 import { Snowfall } from '@/shared/components';
 import { Button } from '@/shared/components/ui';
 import { AppLayout } from '@/shared/layout';
@@ -47,7 +48,7 @@ export function InvitationPage({ name, writeHref }: InvitationPageProps) {
 				</div>
 				<div className="relative size-50 max-w-full shrink-0 overflow-hidden">
 					<Image
-						src="/mailbox.webp"
+						src={mailbox}
 						alt=""
 						width={750}
 						height={760}
@@ -62,13 +63,13 @@ export function InvitationPage({ name, writeHref }: InvitationPageProps) {
 					</span>
 				</Txt>
 			</div>
-			<AppLayout.Footer className="rp-wide-background gap-0 pt-5 [--rp-wide-background-image:linear-gradient(to_bottom_in_oklab,transparent,color-mix(in_oklab,var(--color-rp-blush-100)_90%,transparent)_40%)]">
+			<AppLayout.Footer className="gap-0 pt-5 [--rp-wide-background-image:linear-gradient(to_bottom_in_oklab,transparent,color-mix(in_oklab,var(--color-rp-blush-100)_90%,transparent)_40%)]">
 				<Button
 					asChild
 					variant="navy"
 					className="min-h-12 px-3 text-center wrap-break-word whitespace-normal"
 				>
-					<Link href={writeHref}>{name}님에게 롤링페이퍼 쓰기</Link>
+					<Link href={writeHref}>{name}님 롤링페이퍼 보러가기</Link>
 				</Button>
 				<Link href="/" className="text-rp-navy flex min-h-10 items-center justify-center">
 					<Txt as="span" variant="body2" weight="semibold">

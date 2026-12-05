@@ -7,8 +7,6 @@ import {
 	Dialog,
 	DialogClose,
 	DialogContent,
-	DialogOverlay,
-	DialogPortal,
 	DialogTitle,
 	DialogTrigger,
 	Textarea,
@@ -19,13 +17,16 @@ import {
 import { ChevronLeft, CircleAlert } from '@/shared/components/icons';
 import { Button } from '@/shared/components/ui';
 import { AppLayout } from '@/shared/layout';
-import type { LetterPaper } from '@/shared/rolling-paper';
-import { saveSentLetter } from '@/shared/rolling-paper';
+import {
+	LetterDialogOverlay,
+	LetterPaperCard,
+	saveSentLetter,
+	type LetterPaper,
+} from '@/shared/rolling-paper';
 import { cn } from '@/shared/utils';
 
 import type { Member } from '../../../_data/member';
 import { ComposeConfirmation } from './compose-confirmation';
-import { ComposeLetter } from './compose-letter';
 import { ComposeOptions } from './compose-options';
 
 const maxCharacters = 200;
@@ -166,7 +167,9 @@ export function ComposeForm({ member, from }: ComposeFormProps) {
 
 	return (
 		<Dialog open={isEditorOpen} onOpenChange={setIsEditorOpen}>
-			<div className="relative z-10 flex min-h-0 flex-1 flex-col">
+			<div
+				className={cn('relative z-10 flex min-h-0 flex-1 flex-col', isEditorOpen && 'invisible')}
+			>
 				<AppLayout.Header
 					className="bg-rp-night-950"
 					leftAddon={
@@ -188,7 +191,7 @@ export function ComposeForm({ member, from }: ComposeFormProps) {
 				</AppLayout.Header>
 				<div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
 					<section className="flex shrink-0 flex-col items-center gap-3 px-9 py-5">
-						<ComposeLetter recipient={member.name} sender={sender} paper={paper}>
+						<LetterPaperCard recipient={member.name} sender={sender} paper={paper}>
 							<p className={messageClassName}>
 								{message || <span className="text-rp-label-night/50">{messagePlaceholder}</span>}
 							</p>
@@ -199,7 +202,7 @@ export function ComposeForm({ member, from }: ComposeFormProps) {
 									className="focus-visible:outline-rp-sora absolute inset-0 rounded-[1.25rem] focus-visible:outline-2 focus-visible:-outline-offset-2"
 								/>
 							</DialogTrigger>
-						</ComposeLetter>
+						</LetterPaperCard>
 						<Txt
 							variant="caption1"
 							className="text-rp-label-night-assistive flex w-full items-center gap-1 text-xs/4 tracking-[-0.01em]"
@@ -229,16 +232,14 @@ export function ComposeForm({ member, from }: ComposeFormProps) {
 					</AppLayout.Footer>
 				</div>
 			</div>
-			<DialogPortal>
-				<DialogOverlay className="rp-editor-glow bg-rp-editor-bottom bg-rp-editor motion-safe:data-[state=open]:fade-in-100 motion-safe:data-[state=closed]:animate-none!" />
-			</DialogPortal>
+			<LetterDialogOverlay className="motion-safe:data-[state=open]:animate-none!" />
 			<DialogContent
 				asChild
 				data-rp-compose-editor=""
 				showOverlay={false}
 				showCloseButton={false}
 				aria-describedby={undefined}
-				className="text-rp-label-night motion-safe:data-[state=open]:zoom-in-100 inset-x-0 top-(--letter-dialog-offset,0px) right-(--removed-body-scroll-bar-size,0px) mx-auto h-(--letter-dialog-height,100dvh) max-h-none w-auto max-w-lg translate-none grid-rows-[auto_minmax(0,1fr)] gap-0 overflow-clip rounded-none bg-transparent p-0 shadow-none motion-safe:data-[state=closed]:animate-none!"
+				className="text-rp-label-night inset-x-0 top-(--letter-dialog-offset,0px) right-(--removed-body-scroll-bar-size,0px) mx-auto h-(--letter-dialog-height,100dvh) max-h-none w-auto max-w-lg translate-none grid-rows-[auto_minmax(0,1fr)] gap-0 overflow-clip rounded-none bg-transparent p-0 shadow-none motion-safe:data-[state=closed]:animate-none! motion-safe:data-[state=open]:animate-none!"
 				onOpenAutoFocus={handleOpenAutoFocus}
 				onCloseAutoFocus={handleCloseAutoFocus}
 				onInteractOutside={(event) => event.preventDefault()}
@@ -294,7 +295,7 @@ function ComposeEditorMessage({ initialMessage, recipient, paper }: ComposeEdito
 			onMouseDown={handleEditorSurfaceMouseDown}
 			className="scrollbar-none flex min-h-0 flex-col items-center gap-2 overflow-x-hidden overflow-y-auto overscroll-y-none px-9 py-2"
 		>
-			<ComposeLetter recipient={recipient} sender={sender} paper={paper} className="shrink-0">
+			<LetterPaperCard recipient={recipient} sender={sender} paper={paper} className="shrink-0">
 				<Textarea
 					name="message"
 					rows={4}
@@ -308,7 +309,7 @@ function ComposeEditorMessage({ initialMessage, recipient, paper }: ComposeEdito
 					onChange={handleMessageChange}
 					onCompositionEnd={handleCompositionEnd}
 				/>
-			</ComposeLetter>
+			</LetterPaperCard>
 			<output aria-label="메시지 글자 수" className="shrink-0 text-sm/5 tabular-nums">
 				{Math.min(characterCount, maxCharacters)}/{maxCharacters}
 			</output>

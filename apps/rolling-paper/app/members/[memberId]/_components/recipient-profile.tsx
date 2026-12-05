@@ -1,6 +1,8 @@
 import Image from 'next/image';
 import { Avatar, Separator, Txt } from '@depromeet/dpm-system';
 
+import avatarRibbon from '@/public/depromeet/avatar-ribbon.webp';
+
 import type { Member } from '../../_data/member';
 
 interface RecipientProfileProps {
@@ -11,7 +13,7 @@ export function RecipientProfile({ member }: RecipientProfileProps) {
 	return (
 		<div className="bg-rp-navy flex items-center gap-3 rounded-xl p-4">
 			<Avatar className="bg-rp-night-950 size-15 shrink-0 items-center justify-center">
-				<Image src="/member-assets/avatar-ribbon.webp" alt="" width={44} height={44} />
+				<Image src={avatarRibbon} alt="" width={44} height={44} />
 			</Avatar>
 			<div className="flex min-w-0 flex-col gap-1">
 				<Txt variant="body1" weight="semibold" className="wrap-break-word">
