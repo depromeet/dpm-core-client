@@ -108,7 +108,8 @@
 	--color-rp-accent-normal: var(--color-rp-sora);
 	--color-rp-accent-disabled: var(--color-rp-sora-muted);
 
-	--color-kakao: oklch(0.9139 0.1909 101.37); /* #FEE500 */
+	--color-kakao: oklch(0.9139 0.1909 101.37); /* #fee500 */
+	--color-rp-red: oklch(0.6406 0.2075 21.05); /* #f04452 */
 
 	/* 그림자 / 블러 */
 	--drop-shadow-rp-letter: 0 4px 7px oklch(0.13291715 0.04082745 272.678338 / 0.1); /* #040618 */
@@ -255,6 +256,11 @@ body:has([data-rp-inbox-detail], [data-rp-compose-editor]) {
 
 body:has([data-rp-inbox-page]) {
 	background-color: var(--color-rp-night-bottom);
+}
+
+html:has([data-rp-mypage]),
+body:has([data-rp-mypage]) {
+	background-color: var(--color-background-inverse);
 }
 
 /* Safari also samples the page behind the portaled dialog for its toolbar colors. */
