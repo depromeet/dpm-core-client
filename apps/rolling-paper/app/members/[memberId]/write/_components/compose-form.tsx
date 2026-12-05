@@ -90,7 +90,6 @@ interface ComposeFormProps {
 
 export function ComposeForm({ member, isReply }: ComposeFormProps) {
 	const [message, setMessage] = useState('');
-	const [editingMessage, setEditingMessage] = useState('');
 	const [paper, setPaper] = useState<LetterPaper>('holly');
 	const [isSecret, setIsSecret] = useState(false);
 	const [isEditorOpen, setIsEditorOpen] = useState(false);
@@ -99,7 +98,6 @@ export function ComposeForm({ member, isReply }: ComposeFormProps) {
 
 	const recipientHref = `/members/${member.id}`;
 	const backHref = isReply ? '/me' : recipientHref;
-	const characterCount = Array.from(editingMessage).length;
 	const canSend = Boolean(message.trim());
 
 	const syncEditorViewport = useCallback((dialog: HTMLFormElement | null) => {
@@ -122,25 +120,6 @@ export function ComposeForm({ member, isReply }: ComposeFormProps) {
 			viewport.removeEventListener('scroll', updateViewport);
 		};
 	}, []);
-
-	const handleMessageChange = (event: ChangeEvent<HTMLTextAreaElement>) => {
-		const { currentTarget, nativeEvent } = event;
-		const isComposing = nativeEvent instanceof InputEvent && nativeEvent.isComposing;
-		const value = currentTarget.value;
-
-		setEditingMessage(isComposing ? value : Array.from(value).slice(0, maxCharacters).join(''));
-	};
-
-	const handleCompositionEnd = (event: CompositionEvent<HTMLTextAreaElement>) => {
-		setEditingMessage(Array.from(event.currentTarget.value).slice(0, maxCharacters).join(''));
-	};
-
-	const handleEditorOpenChange = (open: boolean) => {
-		if (open) {
-			setEditingMessage(message);
-		}
-		setIsEditorOpen(open);
-	};
 
 	const handleFinishEditing = (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
@@ -185,7 +164,7 @@ export function ComposeForm({ member, isReply }: ComposeFormProps) {
 	};
 
 	return (
-		<Dialog open={isEditorOpen} onOpenChange={handleEditorOpenChange}>
+		<Dialog open={isEditorOpen} onOpenChange={setIsEditorOpen}>
 			<div className="relative z-10 flex min-h-0 flex-1 flex-col">
 				<Header
 					className="supports-[-webkit-touch-callout:none]:bg-rp-night-950 supports-[-webkit-touch-callout:none]:sticky supports-[-webkit-touch-callout:none]:top-0 supports-[-webkit-touch-callout:none]:z-10"
@@ -283,36 +262,58 @@ export function ComposeForm({ member, isReply }: ComposeFormProps) {
 							</button>
 						}
 					/>
-					<section
-						onMouseDown={handleEditorSurfaceMouseDown}
-						className="scrollbar-none flex min-h-0 flex-col items-center gap-2 overflow-x-hidden overflow-y-auto overscroll-y-none px-9 py-2"
-					>
-						<ComposeLetter
-							recipient={member.name}
-							sender={sender}
-							paper={paper}
-							className="shrink-0"
-						>
-							<Textarea
-								name="message"
-								rows={4}
-								className={cn(
-									messageClassName,
-									'placeholder:text-rp-label-night/50 touch-pan-y resize-none rounded-none border-0 bg-transparent p-0',
-								)}
-								aria-label="롤링페이퍼 메시지"
-								placeholder={messagePlaceholder}
-								value={editingMessage}
-								onChange={handleMessageChange}
-								onCompositionEnd={handleCompositionEnd}
-							/>
-						</ComposeLetter>
-						<output aria-label="메시지 글자 수" className="shrink-0 text-sm/5 tabular-nums">
-							{Math.min(characterCount, maxCharacters)}/{maxCharacters}
-						</output>
-					</section>
+					<ComposeEditorMessage initialMessage={message} recipient={member.name} paper={paper} />
 				</form>
 			</DialogContent>
 		</Dialog>
+	);
+}
+
+interface ComposeEditorMessageProps {
+	initialMessage: string;
+	recipient: string;
+	paper: LetterPaper;
+}
+
+function ComposeEditorMessage({ initialMessage, recipient, paper }: ComposeEditorMessageProps) {
+	const [editingMessage, setEditingMessage] = useState(initialMessage);
+	const characterCount = Array.from(editingMessage).length;
+
+	const handleMessageChange = (event: ChangeEvent<HTMLTextAreaElement>) => {
+		const { currentTarget, nativeEvent } = event;
+		const isComposing = nativeEvent instanceof InputEvent && nativeEvent.isComposing;
+		const value = currentTarget.value;
+
+		setEditingMessage(isComposing ? value : Array.from(value).slice(0, maxCharacters).join(''));
+	};
+
+	const handleCompositionEnd = (event: CompositionEvent<HTMLTextAreaElement>) => {
+		setEditingMessage(Array.from(event.currentTarget.value).slice(0, maxCharacters).join(''));
+	};
+
+	return (
+		<section
+			onMouseDown={handleEditorSurfaceMouseDown}
+			className="scrollbar-none flex min-h-0 flex-col items-center gap-2 overflow-x-hidden overflow-y-auto overscroll-y-none px-9 py-2"
+		>
+			<ComposeLetter recipient={recipient} sender={sender} paper={paper} className="shrink-0">
+				<Textarea
+					name="message"
+					rows={4}
+					className={cn(
+						messageClassName,
+						'placeholder:text-rp-label-night/50 touch-pan-y resize-none rounded-none border-0 bg-transparent p-0',
+					)}
+					aria-label="롤링페이퍼 메시지"
+					placeholder={messagePlaceholder}
+					value={editingMessage}
+					onChange={handleMessageChange}
+					onCompositionEnd={handleCompositionEnd}
+				/>
+			</ComposeLetter>
+			<output aria-label="메시지 글자 수" className="shrink-0 text-sm/5 tabular-nums">
+				{Math.min(characterCount, maxCharacters)}/{maxCharacters}
+			</output>
+		</section>
 	);
 }

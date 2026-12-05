@@ -1,6 +1,6 @@
 'use client';
 
-import { type FormEvent, useCallback, useId, useRef, useState } from 'react';
+import { type FormEvent, useCallback, useRef, useState } from 'react';
 import {
 	Button,
 	Drawer,
@@ -11,8 +11,6 @@ import {
 	DrawerHeader,
 	DrawerTitle,
 	DrawerTrigger,
-	RadioGroup,
-	RadioGroupItem,
 	Textarea,
 	Txt,
 } from '@depromeet/dpm-system';
@@ -40,8 +38,6 @@ export function ReportSheet({ onReport }: ReportSheetProps) {
 
 	const cancelRef = useRef<HTMLButtonElement>(null);
 	const descriptionRef = useRef<HTMLTextAreaElement>(null);
-
-	const id = useId();
 
 	const isCustomReason = reason === customReason;
 	const canSubmit = reason !== '' && (!isCustomReason || description.trim() !== '');
@@ -166,13 +162,21 @@ export function ReportSheet({ onReport }: ReportSheetProps) {
 							</DrawerHeader>
 
 							<div className="flex flex-col gap-2 p-1">
-								<RadioGroup aria-label="신고 사유" value={reason} onValueChange={setReason}>
+								<fieldset className="flex min-w-0 flex-col gap-3">
+									<legend className="sr-only">신고 사유</legend>
 									{reasons.map(({ value, label }) => (
-										<div key={value} className="flex items-center gap-2">
-											<RadioGroupItem
-												id={`${id}-${value}`}
+										<label key={value} className="flex cursor-pointer items-center gap-2">
+											<input
+												type="radio"
+												name="reason"
 												value={value}
-												className="size-5 border-line-normal shadow-none data-[state=checked]:border-primary-normal data-[state=checked]:bg-primary-normal [&_svg]:size-2 [&_svg]:fill-white [&_svg]:stroke-white"
+												checked={reason === value}
+												onChange={() => setReason(value)}
+												className="peer sr-only forced-colors:not-sr-only"
+											/>
+											<span
+												aria-hidden="true"
+												className="grid size-5 shrink-0 place-items-center rounded-full border border-line-normal peer-checked:border-primary-normal peer-checked:bg-primary-normal peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary-normal peer-checked:before:size-2 peer-checked:before:rounded-full peer-checked:before:bg-white forced-colors:hidden"
 											/>
 											<Txt
 												as="span"
@@ -180,24 +184,19 @@ export function ReportSheet({ onReport }: ReportSheetProps) {
 												weight="medium"
 												className="text-label-tertiary"
 											>
-												<label
-													className="inline-flex cursor-pointer items-center"
-													htmlFor={`${id}-${value}`}
-												>
-													{label}
-													{value === customReason && isCustomReason ? (
-														<span
-															aria-hidden="true"
-															className="ml-1 text-lg/[1.625rem] font-bold text-primary-normal"
-														>
-															*
-														</span>
-													) : null}
-												</label>
+												{label}
+												{value === customReason && isCustomReason ? (
+													<span
+														aria-hidden="true"
+														className="ml-1 text-lg/[1.625rem] font-bold text-primary-normal"
+													>
+														*
+													</span>
+												) : null}
 											</Txt>
-										</div>
+										</label>
 									))}
-								</RadioGroup>
+								</fieldset>
 								{isCustomReason ? (
 									<Textarea
 										ref={descriptionRef}
