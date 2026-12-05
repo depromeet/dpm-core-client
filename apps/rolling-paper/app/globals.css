@@ -98,6 +98,7 @@
 	--color-rp-label-night-assistive: oklch(0.7136601 0.01917569 261.324645); /* #9ca3af */
 	--color-rp-label-on-sora: var(--color-rp-navy);
 	--color-rp-label-on-navy: oklch(1 0 0); /* #ffffff */
+	--color-rp-label-on-navy-disabled: #73778f;
 	--color-rp-label-kv: var(--color-rp-cream);
 	--color-rp-label-blush: var(--color-rp-navy);
 	--color-rp-label-blush-title: var(--color-rp-night-950);
@@ -129,6 +130,12 @@
 		oklch(0.951846 0.02305162 277.956944) 9% /* #ebeeff */,
 		oklch(0.83698684 0.07509596 276.328514) 93% /* #bcc6fb */
 	);
+	--background-image-rp-cta-disabled-overlay: linear-gradient(
+		0deg,
+		color-mix(in srgb, var(--color-rp-night-950) 50%, transparent) 0 100%
+	);
+	--background-image-rp-accent-gradient-disabled:
+		var(--background-image-rp-cta-disabled-overlay), var(--background-image-rp-accent);
 	--background-image-rp-kv: linear-gradient(
 		180deg in srgb,
 		oklch(0.13779535 0.04785683 264.580495) 43.3% /* #02071c */,
