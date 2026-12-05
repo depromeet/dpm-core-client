@@ -24,8 +24,7 @@ export function HomeHero({ mailboxFormat }: HomeHeroProps) {
 				weight="bold"
 				className="bg-rp-cream-a14 mx-auto w-fit rounded-full px-2 py-1"
 			>
-				{/* TODO: 날짜 수정하기 */}
-				11.24 - 12.25
+				12.14 - 12.31
 			</Txt>
 			<Txt variant="headline1" weight="bold" className="mx-auto my-2.5 w-fit">
 				메리크리스마스!

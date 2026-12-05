@@ -108,6 +108,8 @@
 	--color-rp-accent-normal: var(--color-rp-sora);
 	--color-rp-accent-disabled: var(--color-rp-sora-muted);
 
+	--color-kakao: oklch(0.9139 0.1909 101.37); /* #FEE500 */
+
 	/* 그림자 / 블러 */
 	--drop-shadow-rp-letter: 0 4px 7px oklch(0.13291715 0.04082745 272.678338 / 0.1); /* #040618 */
 	--shadow-rp-glow: 0 0 23px oklch(0.79196316 0.08482454 276.106231 / 0.4); /* #acb7f2 */
@@ -270,11 +272,11 @@ body:has([data-rp-inbox-page]) {
 	}
 }
 
-[data-slot='drawer-overlay']:has(+ [data-rp-report-sheet]) {
+/* TODO(End): 좀 더 세련된 방법으로 수정하기 */
+
+[data-slot='drawer-overlay'] {
 	background-color: var(--color-rp-background-dimmer-night);
 }
-
-/* TODO(End): 좀 더 세련된 방법으로 수정하기 */
 
 @layer base {
 	body {
