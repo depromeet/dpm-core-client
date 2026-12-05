@@ -4,7 +4,6 @@ import { Snowfall } from '@/shared/components';
 import { cn } from '@/shared/utils';
 
 import type { MailBoxFormat } from '../_utils/get-mailbox-format';
-import { HomeHeader } from './home-header';
 import styles from './home-hero.module.css';
 
 const mailboxVideoSources = {
@@ -20,7 +19,6 @@ export function HomeHero({ mailboxFormat }: HomeHeroProps) {
 	return (
 		<div className={cn(styles.hero, 'rp-wide-background text-rp-label-kv text-center')}>
 			<Snowfall />
-			<HomeHeader />
 			<Txt
 				variant="caption1"
 				weight="bold"

@@ -1,6 +1,6 @@
 'use client';
 
-import { type Dispatch, memo, type ReactNode, type SetStateAction, useState } from 'react';
+import { type Dispatch, memo, type SetStateAction, useState } from 'react';
 import { Input, Txt } from '@depromeet/dpm-system';
 
 import { Search } from '@/shared/components/icons';
@@ -9,6 +9,7 @@ import { mockMembers, mockMyTeam } from '../_data/mock-members';
 import type { MemberFilterKind, MemberFilterValue } from './member-filter';
 import { MemberFilter } from './member-filter';
 import { MemberResults } from './member-results';
+import { MemberSearchHeader } from './member-search-header';
 
 interface AppliedMemberFilters {
 	team: string[];
@@ -16,11 +17,7 @@ interface AppliedMemberFilters {
 	isMyTeamOnly: boolean;
 }
 
-interface MemberSearchProps {
-	header: ReactNode;
-}
-
-export function MemberSearch({ header }: MemberSearchProps) {
+export function MemberSearch() {
 	const [query, setQuery] = useState('');
 	const [filters, setFilters] = useState<AppliedMemberFilters>({
 		team: [],
@@ -40,8 +37,7 @@ export function MemberSearch({ header }: MemberSearchProps) {
 
 	return (
 		<>
-			<div className="rp-wide-background pt-safe-area-top sticky top-0 z-10 shrink-0 [--rp-wide-background-color:var(--color-background-normal)]">
-				{header}
+			<MemberSearchHeader>
 				<search className="flex flex-col gap-4 px-5 pt-5 pb-3">
 					<div className="relative -mr-2">
 						<Input
@@ -67,7 +63,7 @@ export function MemberSearch({ header }: MemberSearchProps) {
 						<MemberSearchFilters filters={filters} setFilters={setFilters} />
 					</div>
 				</search>
-			</div>
+			</MemberSearchHeader>
 			<MemberResults members={matchingMembers} />
 		</>
 	);

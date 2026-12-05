@@ -2,7 +2,7 @@
 
 import { Txt } from '@depromeet/dpm-system';
 
-import { Header } from '@/shared/components';
+import { AppLayout } from '@/shared/layout';
 import { useAppConfig, useOpenExternalUrl } from '@/shared/webview';
 
 // TODO: 유의미한 링크로 수정하기
@@ -34,8 +34,17 @@ export function HomeHeader() {
 	};
 
 	return (
-		<Header
-			leftAddon={isApp ? <Header.Back className="text-rp-label-night" onBack={handleBack} /> : null}
+		<AppLayout.Header
+			className="bg-rp-night-950"
+			leftAddon={
+				isApp ? (
+					<AppLayout.Header.Back
+						className="text-rp-label-night"
+						onBack={handleBack}
+						aria-label="뒤로가기"
+					/>
+				) : null
+			}
 			rightAddon={
 				<button onClick={handleOpenExternalUrl}>
 					<Txt className="text-rp-label-night" variant="body2">

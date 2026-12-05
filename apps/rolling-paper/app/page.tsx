@@ -11,7 +11,7 @@ export default async function Page() {
 	const mailboxFormat = await getMailBoxFormat();
 
 	return (
-		<AppLayout safeAreaEdges={['left', 'right']}>
+		<AppLayout>
 			<HomePage mailboxFormat={mailboxFormat} />
 		</AppLayout>
 	);

@@ -22,7 +22,6 @@ export default async function Page({ params, searchParams }: PageProps) {
 				'rp-wide-background bg-rp-night-950 text-rp-label-night relative isolate h-dvh min-h-0 overflow-clip [--rp-wide-background-image:var(--background-image-rp-night)]',
 				styles.page,
 			)}
-			safeAreaEdges={['right', 'left']}
 		>
 			<RecipientPage memberId={memberId} isReply={from === 'me'} />
 		</AppLayout>

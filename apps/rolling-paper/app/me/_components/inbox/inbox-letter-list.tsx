@@ -1,5 +1,3 @@
-import type { FocusEventHandler } from 'react';
-
 import type { InboxLetter } from '../../_data/letters';
 import { InboxCard } from './inbox-card';
 
@@ -7,15 +5,9 @@ interface InboxLetterListProps {
 	letters: InboxLetter[];
 	isReceived: boolean;
 	onSelectLetter: (letter: InboxLetter, isReceived: boolean, trigger: HTMLButtonElement) => void;
-	onCardFocus: FocusEventHandler<HTMLButtonElement>;
 }
 
-export function InboxLetterList({
-	letters,
-	isReceived,
-	onSelectLetter,
-	onCardFocus,
-}: InboxLetterListProps) {
+export function InboxLetterList({ letters, isReceived, onSelectLetter }: InboxLetterListProps) {
 	const prioritizedPapers = new Set(letters.slice(0, 4).map(({ paper }) => paper));
 
 	return (
@@ -27,7 +19,6 @@ export function InboxLetterList({
 						isReceived={isReceived}
 						prioritizeImage={prioritizedPapers.has(letter.paper)}
 						onClick={({ currentTarget }) => onSelectLetter(letter, isReceived, currentTarget)}
-						onFocus={onCardFocus}
 					/>
 				</li>
 			))}

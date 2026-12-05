@@ -1,0 +1,15 @@
+.layout {
+	--app-layout-header-bar-height: 3rem;
+	--app-layout-footer-height: 0px;
+}
+
+.layout:not(:has([data-app-layout-footer-space])) {
+	padding-block-end: var(--spacing-safe-area-bottom);
+}
+
+.layout
+	:where(a[href], button, input, textarea, select, [tabindex]):not(
+		[data-app-layout-footer-space] *
+	) {
+	scroll-margin-block-end: var(--app-layout-footer-height);
+}

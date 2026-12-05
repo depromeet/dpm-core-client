@@ -1,6 +1,6 @@
 'use client';
 
-import { type FocusEventHandler, memo, useCallback, useRef, useState } from 'react';
+import { memo, useCallback, useRef, useState } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@depromeet/dpm-system';
 
 import type { InboxLetter } from '../../_data/letters';
@@ -52,41 +52,13 @@ interface InboxTabsProps {
 }
 
 const InboxTabs = memo(function InboxTabs({ onSelectLetter }: InboxTabsProps) {
-	const headerRef = useRef<HTMLDivElement>(null);
-
-	const handleCardFocus: FocusEventHandler<HTMLButtonElement> = ({ currentTarget: card }) => {
-		if (!card.matches(':focus-visible')) {
-			return;
-		}
-
-		requestAnimationFrame(() => {
-			if (document.activeElement !== card) {
-				return;
-			}
-
-			const headerBottom = headerRef.current?.getBoundingClientRect().bottom ?? 0;
-			const cardTop = card.getBoundingClientRect().top;
-			if (cardTop >= headerBottom) {
-				return;
-			}
-
-			const panel = card.closest<HTMLElement>('[role="tabpanel"]');
-			const scrollTarget = panel && panel.scrollHeight > panel.clientHeight ? panel : window;
-			scrollTarget.scrollBy({ top: cardTop - headerBottom - 4, behavior: 'instant' });
-		});
-	};
-
 	return (
 		<div className="relative z-10 flex w-full flex-1 flex-col supports-[-webkit-touch-callout:none]:min-h-0">
 			<Tabs
 				defaultValue="received"
 				className="grow supports-[-webkit-touch-callout:none]:flex supports-[-webkit-touch-callout:none]:min-h-0 supports-[-webkit-touch-callout:none]:flex-col"
 			>
-				<div
-					ref={headerRef}
-					className="bg-rp-night-950 pt-safe-area-top sticky top-0 z-10 shrink-0 supports-[-webkit-touch-callout:none]:pt-[calc(3rem+var(--spacing-safe-area-top))]"
-				>
-					<InboxHeader />
+				<InboxHeader>
 					<div className="px-4 py-2">
 						<TabsList
 							aria-label="내 롤링페이퍼"
@@ -104,7 +76,7 @@ const InboxTabs = memo(function InboxTabs({ onSelectLetter }: InboxTabsProps) {
 							))}
 						</TabsList>
 					</div>
-				</div>
+				</InboxHeader>
 				{tabs.map(({ id, letters }) => (
 					<TabsContent
 						key={id}
@@ -115,7 +87,6 @@ const InboxTabs = memo(function InboxTabs({ onSelectLetter }: InboxTabsProps) {
 							letters={letters}
 							isReceived={id === 'received'}
 							onSelectLetter={onSelectLetter}
-							onCardFocus={handleCardFocus}
 						/>
 					</TabsContent>
 				))}

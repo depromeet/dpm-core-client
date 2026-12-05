@@ -4,7 +4,6 @@ import { useRouter } from 'next/navigation';
 import type { ChangeEvent, CompositionEvent, FormEvent, MouseEvent } from 'react';
 import { useCallback, useState } from 'react';
 import {
-	Button,
 	Dialog,
 	DialogClose,
 	DialogContent,
@@ -17,8 +16,9 @@ import {
 	toast,
 } from '@depromeet/dpm-system';
 
-import { Header } from '@/shared/components';
+import { Button } from '@/shared/components';
 import { ChevronLeft, CircleAlert } from '@/shared/components/icons';
+import { AppLayout } from '@/shared/layout';
 import type { LetterPaper } from '@/shared/rolling-paper';
 import { saveSentLetter } from '@/shared/rolling-paper';
 import { cn } from '@/shared/utils';
@@ -154,7 +154,7 @@ export function ComposeForm({ member, isReply }: ComposeFormProps) {
 		});
 		toast.success('롤페를 보냈어요', {
 			position: 'bottom-center',
-			style: { marginBottom: '7rem' },
+			style: { marginBottom: 'calc(2.5rem + max(1.25rem, var(--spacing-safe-area-bottom)))' },
 		});
 		if (!isReply && canReturnToRecipient(recipientHref)) {
 			router.back();
@@ -166,8 +166,8 @@ export function ComposeForm({ member, isReply }: ComposeFormProps) {
 	return (
 		<Dialog open={isEditorOpen} onOpenChange={setIsEditorOpen}>
 			<div className="relative z-10 flex min-h-0 flex-1 flex-col">
-				<Header
-					className="supports-[-webkit-touch-callout:none]:bg-rp-night-950 supports-[-webkit-touch-callout:none]:sticky supports-[-webkit-touch-callout:none]:top-0 supports-[-webkit-touch-callout:none]:z-10"
+				<AppLayout.Header
+					className="bg-rp-night-950"
 					leftAddon={
 						<ComposeConfirmation kind="discard" onConfirm={() => router.replace(backHref)}>
 							<button
@@ -181,10 +181,10 @@ export function ComposeForm({ member, isReply }: ComposeFormProps) {
 						</ComposeConfirmation>
 					}
 				>
-					<Header.Title className="max-w-[calc(100%-6rem)] truncate">
+					<AppLayout.Header.Title className="max-w-[calc(100%-6rem)] truncate">
 						{member.name}님에게 롤페 쓰기
-					</Header.Title>
-				</Header>
+					</AppLayout.Header.Title>
+				</AppLayout.Header>
 				<div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
 					<section className="flex shrink-0 flex-col items-center gap-3 px-9 py-5">
 						<ComposeLetter recipient={member.name} sender={sender} paper={paper}>
@@ -214,21 +214,18 @@ export function ComposeForm({ member, isReply }: ComposeFormProps) {
 						onPaperChange={setPaper}
 						onVisibilityChange={setIsSecret}
 					/>
-					<div className="sticky bottom-0">
-						<footer className="mt-auto shrink-0 px-4 pt-3 pb-[calc(1.25rem+var(--spacing-safe-area-bottom))]">
-							<ComposeConfirmation kind="send" onConfirm={handleSend}>
-								<Button
-									size="lg"
-									variant="none"
-									type="button"
-									className="bg-rp-accent text-rp-label-on-sora focus-visible:outline-rp-sora w-full focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-100 in-[body:has([data-rp-compose-confirmation])]:rounded-2xl"
-									disabled={!canSend}
-								>
-									보내기
-								</Button>
-							</ComposeConfirmation>
-						</footer>
-					</div>
+					<AppLayout.Footer className="pt-3">
+						<ComposeConfirmation kind="send" onConfirm={handleSend}>
+							<Button
+								variant="gradient"
+								type="button"
+								className="focus-visible:outline-rp-sora w-full focus-visible:outline-2 focus-visible:outline-offset-2 in-[body:has([data-rp-compose-confirmation])]:rounded-2xl"
+								disabled={!canSend}
+							>
+								보내기
+							</Button>
+						</ComposeConfirmation>
+					</AppLayout.Footer>
 				</div>
 			</div>
 			<DialogPortal>
@@ -247,8 +244,8 @@ export function ComposeForm({ member, isReply }: ComposeFormProps) {
 			>
 				<form ref={syncEditorViewport} onSubmit={handleFinishEditing}>
 					<DialogTitle className="sr-only">{member.name}님에게 롤페 쓰기</DialogTitle>
-					<Header
-						className="bg-rp-editor-top sticky top-0"
+					<AppLayout.Header
+						className="bg-rp-editor-top"
 						leftAddon={
 							<DialogClose asChild>
 								<button type="button" className="min-h-11 text-body2">

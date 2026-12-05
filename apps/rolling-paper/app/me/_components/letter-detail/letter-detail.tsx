@@ -4,7 +4,6 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { type MouseEvent, useRef } from 'react';
 import {
-	Button,
 	Dialog,
 	DialogClose,
 	DialogContent,
@@ -15,8 +14,9 @@ import {
 	toast,
 } from '@depromeet/dpm-system';
 
-import { Header } from '@/shared/components';
+import { Button } from '@/shared/components';
 import { ChevronLeft } from '@/shared/components/icons';
+import { AppLayout } from '@/shared/layout';
 
 import { type InboxLetter, myName } from '../../_data/letters';
 import { ReportSheet } from './report-sheet';
@@ -105,24 +105,22 @@ export function LetterDetail({ selection, onClose, onRestoreFocus }: LetterDetai
 				onCloseAutoFocus={handleCloseAutoFocus}
 			>
 				<DialogTitle className="sr-only">롤링페이퍼 상세</DialogTitle>
-				<div className="bg-rp-editor-top pt-safe-area-top pointer-events-none absolute inset-x-0 top-0 z-10 supports-[-webkit-touch-callout:none]:fixed">
-					<Header
-						className="pointer-events-auto mx-auto max-w-lg"
-						leftAddon={
-							<DialogClose asChild>
-								<button
-									type="button"
-									aria-label="상세 닫기"
-									className="text-rp-label-night-assistive"
-								>
-									<ChevronLeft />
-								</button>
-							</DialogClose>
-						}
-					>
-						<Header.Title>내 롤링페이퍼</Header.Title>
-					</Header>
-				</div>
+				<AppLayout.Header
+					className="bg-rp-editor-top pointer-events-none absolute inset-x-0 top-0 z-10 supports-[-webkit-touch-callout:none]:fixed [&>div]:pointer-events-auto"
+					leftAddon={
+						<DialogClose asChild>
+							<button
+								type="button"
+								aria-label="상세 닫기"
+								className="text-rp-label-night-assistive"
+							>
+								<ChevronLeft />
+							</button>
+						</DialogClose>
+					}
+				>
+					<AppLayout.Header.Title>내 롤링페이퍼</AppLayout.Header.Title>
+				</AppLayout.Header>
 				<div
 					className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain"
 					onClick={handleBackgroundClick}
@@ -172,7 +170,7 @@ function LetterDetailContent({ selection, onReport }: LetterDetailContentProps) 
 			</div>
 			{isReceived ? (
 				<div className="flex w-full flex-col items-center gap-4">
-					<Button asChild variant="none" size="lg" className="bg-rp-accent text-rp-label-on-sora">
+					<Button asChild variant="gradient">
 						<Link
 							href={`/members/${counterpart.id}/write?from=me`}
 							className="pointer-events-auto w-full"
