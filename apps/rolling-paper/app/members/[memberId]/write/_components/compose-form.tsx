@@ -167,7 +167,9 @@ export function ComposeForm({ member, from }: ComposeFormProps) {
 
 	return (
 		<Dialog open={isEditorOpen} onOpenChange={setIsEditorOpen}>
-			<div className="relative z-10 flex min-h-0 flex-1 flex-col">
+			<div
+				className={cn('relative z-10 flex min-h-0 flex-1 flex-col', isEditorOpen && 'invisible')}
+			>
 				<AppLayout.Header
 					className="bg-rp-night-950"
 					leftAddon={
@@ -230,14 +232,14 @@ export function ComposeForm({ member, from }: ComposeFormProps) {
 					</AppLayout.Footer>
 				</div>
 			</div>
-			<LetterDialogOverlay />
+			<LetterDialogOverlay className="motion-safe:data-[state=open]:animate-none!" />
 			<DialogContent
 				asChild
 				data-rp-compose-editor=""
 				showOverlay={false}
 				showCloseButton={false}
 				aria-describedby={undefined}
-				className="text-rp-label-night motion-safe:data-[state=open]:zoom-in-100 inset-x-0 top-(--letter-dialog-offset,0px) right-(--removed-body-scroll-bar-size,0px) mx-auto h-(--letter-dialog-height,100dvh) max-h-none w-auto max-w-lg translate-none grid-rows-[auto_minmax(0,1fr)] gap-0 overflow-clip rounded-none bg-transparent p-0 shadow-none motion-safe:data-[state=closed]:animate-none!"
+				className="text-rp-label-night inset-x-0 top-(--letter-dialog-offset,0px) right-(--removed-body-scroll-bar-size,0px) mx-auto h-(--letter-dialog-height,100dvh) max-h-none w-auto max-w-lg translate-none grid-rows-[auto_minmax(0,1fr)] gap-0 overflow-clip rounded-none bg-transparent p-0 shadow-none motion-safe:data-[state=closed]:animate-none! motion-safe:data-[state=open]:animate-none!"
 				onOpenAutoFocus={handleOpenAutoFocus}
 				onCloseAutoFocus={handleCloseAutoFocus}
 				onInteractOutside={(event) => event.preventDefault()}
