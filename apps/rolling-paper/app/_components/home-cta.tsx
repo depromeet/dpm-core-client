@@ -1,11 +1,11 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
-import { Button as DpmButton, Txt } from '@depromeet/dpm-system';
+import { Txt } from '@depromeet/dpm-system';
 
 import { Button } from '@/shared/components/ui';
 import { InvitationShareSheet } from '@/shared/invitation';
+import { KakaoStartFooter } from '@/shared/kakao';
 import { AppLayout } from '@/shared/layout';
 import { cn } from '@/shared/utils';
 
@@ -22,20 +22,7 @@ export function HomeCta() {
 	// 유저 확인하는동안 버튼 스켈레톤으로 보여주기
 
 	if (audience === 'guest') {
-		return (
-			<AppLayout.Footer className={`pt-7 ${homeFooterBackground}`}>
-				<DpmButton
-					type="button"
-					variant="none"
-					size="lg"
-					className="bg-kakao gap-2 text-black/85"
-					aria-disabled="true"
-				>
-					<Image src="/kakao-login.svg" alt="" width={24} height={24} />
-					카카오로 시작하기
-				</DpmButton>
-			</AppLayout.Footer>
-		);
+		return <KakaoStartFooter source="home" className={cn('pt-7', homeFooterBackground)} />;
 	}
 
 	return (
