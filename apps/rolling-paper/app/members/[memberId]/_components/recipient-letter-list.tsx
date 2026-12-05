@@ -1,6 +1,6 @@
 'use client';
 
-import { useSearchParams } from 'next/navigation';
+import { useState } from 'react';
 import { Txt } from '@depromeet/dpm-system';
 
 import { Check } from '@/shared/components/icons';
@@ -15,18 +15,6 @@ const sentDateFormat = new Intl.DateTimeFormat('en-US', {
 	timeZone: 'Asia/Seoul',
 });
 
-function updateLetterFilter(checked: boolean) {
-	const url = new URL(window.location.href);
-
-	if (checked) {
-		url.searchParams.set('filter', 'mine');
-	} else {
-		url.searchParams.delete('filter');
-	}
-
-	window.history.replaceState(null, '', url);
-}
-
 interface RecipientLetterListProps {
 	name: string;
 	memberId: string;
@@ -34,9 +22,8 @@ interface RecipientLetterListProps {
 }
 
 export function RecipientLetterList({ name, memberId, letters }: RecipientLetterListProps) {
+	const [showOnlyMine, setShowOnlyMine] = useState(true);
 	const sentLetters = useSentLetters();
-	const searchParams = useSearchParams();
-	const showOnlyMine = searchParams.get('filter') === 'mine';
 	const sentPreviews = sentLetters
 		.filter(({ recipientId }) => recipientId === memberId)
 		.map(({ id, paper, isSecret, message, sentAt }): TiltedLetterPreview => {
@@ -79,7 +66,7 @@ export function RecipientLetterList({ name, memberId, letters }: RecipientLetter
 						type="checkbox"
 						className="peer sr-only forced-colors:not-sr-only"
 						checked={showOnlyMine}
-						onChange={(event) => updateLetterFilter(event.currentTarget.checked)}
+						onChange={(event) => setShowOnlyMine(event.currentTarget.checked)}
 					/>
 					<span className="bg-rp-navy text-rp-sora-muted peer-checked:bg-rp-sora peer-checked:text-rp-navy peer-focus-visible:outline-rp-sora grid size-4.5 place-items-center rounded-full peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 forced-colors:hidden">
 						<Check />

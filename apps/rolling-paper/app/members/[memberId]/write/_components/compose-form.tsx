@@ -34,6 +34,22 @@ const messagePlaceholder = '이곳을 눌러 메세지를 작성해주세요.';
 const messageClassName =
 	'text-rp-label-night min-h-0 flex-1 overflow-hidden text-base/6 font-normal wrap-break-word whitespace-pre-wrap';
 
+interface BrowserNavigation {
+	canGoBack: boolean;
+	currentEntry: Pick<NavigationHistoryEntry, 'index'> | null;
+	entries: () => Pick<NavigationHistoryEntry, 'url'>[];
+}
+
+function canReturnToRecipient(recipientHref: string) {
+	const { navigation } = window as Window & { navigation?: BrowserNavigation };
+	if (!navigation?.canGoBack || !navigation.currentEntry) {
+		return false;
+	}
+
+	const previousUrl = navigation.entries()[navigation.currentEntry.index - 1]?.url;
+	return previousUrl ? new URL(previousUrl).pathname === recipientHref : false;
+}
+
 function handleOpenAutoFocus(event: Event) {
 	const dialog = event.target;
 	if (!(dialog instanceof HTMLFormElement)) {
@@ -161,7 +177,11 @@ export function ComposeForm({ member, isReply }: ComposeFormProps) {
 			position: 'bottom-center',
 			style: { marginBottom: '7rem' },
 		});
-		router.replace(`${recipientHref}?filter=mine${isReply ? '&from=me' : ''}`);
+		if (!isReply && canReturnToRecipient(recipientHref)) {
+			router.back();
+			return;
+		}
+		router.replace(isReply ? `${recipientHref}?from=me` : recipientHref);
 	};
 
 	return (
