@@ -2,14 +2,14 @@ import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import Image from 'next/image';
 
-import { AppLayout } from '@/shared/layout';
-
 import {
 	getInvitationImagePath,
 	getInvitationName,
 	getInvitationTitle,
 	invitationImageSize,
-} from '../invitation';
+} from '@/shared/invitation';
+import { AppLayout } from '@/shared/layout';
+
 import { getRequestOrigin } from '../request-origin';
 
 interface InvitationPageProps {

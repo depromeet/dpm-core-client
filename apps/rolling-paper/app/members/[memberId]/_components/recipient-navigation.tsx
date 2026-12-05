@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
-import { Button } from '@/shared/components';
+import { Button } from '@/shared/components/ui';
 import { AppLayout } from '@/shared/layout';
 
 interface RecipientHeaderProps {

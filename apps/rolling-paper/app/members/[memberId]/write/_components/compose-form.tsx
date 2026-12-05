@@ -16,8 +16,8 @@ import {
 	toast,
 } from '@depromeet/dpm-system';
 
-import { Button } from '@/shared/components';
 import { ChevronLeft, CircleAlert } from '@/shared/components/icons';
+import { Button } from '@/shared/components/ui';
 import { AppLayout } from '@/shared/layout';
 import type { LetterPaper } from '@/shared/rolling-paper';
 import { saveSentLetter } from '@/shared/rolling-paper';

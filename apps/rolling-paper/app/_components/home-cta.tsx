@@ -4,11 +4,10 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Button as DpmButton, Txt } from '@depromeet/dpm-system';
 
-import { Button } from '@/shared/components';
+import { Button } from '@/shared/components/ui';
+import { InvitationShareSheet } from '@/shared/invitation';
 import { AppLayout } from '@/shared/layout';
 import { cn } from '@/shared/utils';
-
-import { HomeInvitationSheet } from './home-invitation-sheet';
 
 const homeFooterBackground =
 	'rp-wide-background [--rp-wide-background-image:var(--background-image-rp-footer-blush)]';
@@ -42,7 +41,7 @@ export function HomeCta() {
 	return (
 		<AppLayout.Footer className={cn('pt-11', homeFooterBackground)}>
 			{audience === 'non-dipper' ? (
-				<HomeInvitationSheet />
+				<InvitationShareSheet buttonVariant="navy" />
 			) : (
 				<Button asChild variant="navy">
 					<Link href="/members">롤링페이퍼 쓰기</Link>
