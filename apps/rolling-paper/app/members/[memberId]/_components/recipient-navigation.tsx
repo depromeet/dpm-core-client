@@ -41,7 +41,7 @@ interface RecipientFooterProps {
 
 export function RecipientFooter({ name, writeHref }: RecipientFooterProps) {
 	return (
-		<AppLayout.Footer className="bg-rp-footer-night pt-5">
+		<AppLayout.Footer className="pt-5 [--rp-wide-background-image:var(--background-image-rp-footer-night)]">
 			<Button asChild variant="gradient" className="w-full">
 				<Link href={writeHref}>{name}님에게 롤링페이퍼 쓰기</Link>
 			</Button>

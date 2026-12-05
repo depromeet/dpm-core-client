@@ -9,8 +9,7 @@ import { KakaoStartFooter } from '@/shared/kakao';
 import { AppLayout } from '@/shared/layout';
 import { cn } from '@/shared/utils';
 
-const homeFooterBackground =
-	'rp-wide-background [--rp-wide-background-image:var(--background-image-rp-footer-blush)]';
+const homeFooterBackground = '[--rp-wide-background-image:var(--background-image-rp-footer-blush)]';
 
 // TODO: 유저 값에 따라서 텍스트 다르게 보여주기
 // GET /v3/rolling-papers/me의 isDeeper로 디퍼/외부인 화면을 분기 처리

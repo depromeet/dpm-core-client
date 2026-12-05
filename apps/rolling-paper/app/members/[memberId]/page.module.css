@@ -33,5 +33,7 @@
 
 	:global(body):has([data-rp-recipient-detail]) .page [data-app-layout-footer-space] > footer {
 		background: var(--color-rp-editor-bottom);
+		--rp-wide-background-image: initial;
+		--rp-wide-background-color: var(--color-rp-editor-bottom);
 	}
 }

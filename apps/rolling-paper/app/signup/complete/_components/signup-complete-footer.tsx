@@ -21,7 +21,7 @@ export function SignupCompleteFooter() {
 	const invitationOwner = getSignupSource() === 'invite' ? mockInvitationOwner : null;
 
 	return (
-		<AppLayout.Footer className="bg-rp-footer-night gap-0 pt-5">
+		<AppLayout.Footer className="gap-0 pt-5 [--rp-wide-background-image:var(--background-image-rp-footer-night)]">
 			<>
 				{invitationOwner ? (
 					<Button asChild variant="gradient">

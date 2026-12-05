@@ -63,7 +63,7 @@ export function InvitationPage({ name, writeHref }: InvitationPageProps) {
 					</span>
 				</Txt>
 			</div>
-			<AppLayout.Footer className="rp-wide-background gap-0 pt-5 [--rp-wide-background-image:linear-gradient(to_bottom_in_oklab,transparent,color-mix(in_oklab,var(--color-rp-blush-100)_90%,transparent)_40%)]">
+			<AppLayout.Footer className="gap-0 pt-5 [--rp-wide-background-image:linear-gradient(to_bottom_in_oklab,transparent,color-mix(in_oklab,var(--color-rp-blush-100)_90%,transparent)_40%)]">
 				<Button
 					asChild
 					variant="navy"
