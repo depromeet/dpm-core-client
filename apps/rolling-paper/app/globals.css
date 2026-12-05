@@ -179,6 +179,17 @@
 	);
 }
 
+@layer utilities {
+	.rp-wide-background {
+		/* 셸의 너비와 스크롤 영역은 유지하고 배경만 좌우로 확장함. */
+		border-image: var(
+				--rp-wide-background-image,
+				linear-gradient(var(--rp-wide-background-color), var(--rp-wide-background-color))
+			)
+			0 fill / 0 / 0 100vmax;
+	}
+}
+
 @utility rp-editor-glow {
 	overflow: clip;
 

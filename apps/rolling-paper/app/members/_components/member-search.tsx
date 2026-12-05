@@ -48,7 +48,7 @@ export function MemberSearch({ header }: MemberSearchProps) {
 
 	return (
 		<>
-			<div className="pt-safe-area-top sticky top-0 z-10 shrink-0 bg-background-normal">
+			<div className="rp-wide-background pt-safe-area-top sticky top-0 z-10 shrink-0 [--rp-wide-background-color:var(--color-background-normal)]">
 				{header}
 				<search className="flex flex-col gap-4 px-5 pt-5 pb-3">
 					<div className="relative -mr-2">

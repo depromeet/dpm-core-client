@@ -19,7 +19,7 @@ import styles from './home-cta.module.css';
  */
 export function HomeCta() {
 	return (
-		<footer className={styles.footer}>
+		<footer className={`rp-wide-background ${styles.footer}`}>
 			<Button asChild variant="secondary" size="lg" className="bg-rp-navy text-rp-label-on-navy">
 				<Link href="/members">롤링페이퍼 쓰기</Link>
 			</Button>

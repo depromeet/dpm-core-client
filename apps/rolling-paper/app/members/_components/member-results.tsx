@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { Avatar, Separator, Txt } from '@depromeet/dpm-system';
 
 import { Asterisk } from '@/shared/components/icons';
+import { cn } from '@/shared/utils';
 
 import type { Member } from '../_data/member';
 
@@ -10,10 +11,18 @@ interface MemberResultsProps {
 	members: Member[];
 }
 
+const resultsBackground =
+	'rp-wide-background [--rp-wide-background-color:var(--color-background-subtle)]';
+
 export function MemberResults({ members }: MemberResultsProps) {
 	if (members.length === 0) {
 		return (
-			<div className="flex flex-1 flex-col items-center justify-center gap-2 bg-background-subtle p-4 text-center">
+			<div
+				className={cn(
+					resultsBackground,
+					'flex flex-1 flex-col items-center justify-center gap-2 p-4 text-center',
+				)}
+			>
 				<Asterisk className="text-icon-strong opacity-20" />
 				<Txt variant="body1" weight="medium" className="text-label-assistive">
 					조건에 맞는 멤버를 찾을 수 없어요
@@ -23,7 +32,7 @@ export function MemberResults({ members }: MemberResultsProps) {
 	}
 
 	return (
-		<ul className="flex flex-1 flex-col gap-2.5 bg-background-subtle p-5">
+		<ul className={cn(resultsBackground, 'flex flex-1 flex-col gap-2.5 p-5')}>
 			{members.map(({ id, name, team, part }) => (
 				<li key={id}>
 					<Link

@@ -18,7 +18,7 @@ interface HomeHeroProps {
 
 export function HomeHero({ mailboxFormat }: HomeHeroProps) {
 	return (
-		<div className={cn(styles.hero, 'text-rp-label-kv text-center')}>
+		<div className={cn(styles.hero, 'rp-wide-background text-rp-label-kv text-center')}>
 			<Snowfall />
 			<HomeHeader />
 			<Txt

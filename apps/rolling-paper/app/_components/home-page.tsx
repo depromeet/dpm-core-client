@@ -10,13 +10,13 @@ interface HomePageProps {
 
 export function HomePage({ mailboxFormat }: HomePageProps) {
 	return (
-		<div className="bg-rp-background-blush flex flex-1 flex-col">
+		<div className="rp-wide-background flex flex-1 flex-col [--rp-wide-background-color:var(--color-rp-background-blush)]">
 			<HomeHero mailboxFormat={mailboxFormat} />
-			<div className="bg-rp-background-blush relative z-10 -mt-4 rounded-t-2xl">
+			<div className="bg-rp-background-blush relative z-10 -mt-4 rounded-t-2xl shadow">
 				<HomeParticipateGuide />
 				<HomeNotice />
+				<HomeCta />
 			</div>
-			<HomeCta />
 		</div>
 	);
 }
