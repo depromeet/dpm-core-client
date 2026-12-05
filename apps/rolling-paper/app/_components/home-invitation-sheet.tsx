@@ -75,7 +75,8 @@ export function HomeInvitationSheet() {
 				objectType: 'feed',
 				content: {
 					title: getInvitationTitle(invitationName),
-					description: '올해가 가기 전에 따뜻한 한마디를 남겨주세요.',
+					description:
+						'내 롤링페이퍼에 너의 흔적을 남겨줘! 너도 만들면 나도 한 줄 남기러 갈게 ㅎㅎ',
 					imageUrl: imageUrl.href,
 					imageWidth: invitationImageSize.width,
 					imageHeight: invitationImageSize.height,
@@ -144,7 +145,7 @@ export function HomeInvitationSheet() {
 						onClick={handleShareOnKakaoTalk}
 						className="flex flex-col items-center gap-2 text-sm text-label-tertiary"
 					>
-						<span className="grid size-14 place-items-center rounded-full bg-[#fbd83d] pt-0.75">
+						<span className="bg-kakao grid size-14 place-items-center rounded-full pt-0.75">
 							<Image src="/kakao-share.png" alt="" width={31} height={31} />
 						</span>
 						카카오톡
