@@ -5,7 +5,7 @@ import { Txt } from '@depromeet/dpm-system';
 
 import { Button } from '@/shared/components/ui';
 import { useHasMounted } from '@/shared/hooks';
-import { InvitationShareSheet } from '@/shared/invitation';
+import { InvitationShareBottomSheet } from '@/shared/invitation';
 import { AppLayout } from '@/shared/layout';
 import { getSignupSource } from '@/shared/rolling-paper';
 
@@ -30,7 +30,11 @@ export function SignupCompleteFooter() {
 						</Link>
 					</Button>
 				) : (
-					<InvitationShareSheet buttonVariant="gradient" />
+					<InvitationShareBottomSheet>
+						<Button type="button" variant="gradient">
+							초대장 보내기
+						</Button>
+					</InvitationShareBottomSheet>
 				)}
 
 				<Link

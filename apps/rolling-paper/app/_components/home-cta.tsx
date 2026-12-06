@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { Txt } from '@depromeet/dpm-system';
 
 import { Button } from '@/shared/components/ui';
-import { InvitationShareSheet } from '@/shared/invitation';
+import { InvitationShareBottomSheet } from '@/shared/invitation';
 import { KakaoStartFooter } from '@/shared/kakao';
 import { AppLayout } from '@/shared/layout';
 import { cn } from '@/shared/utils';
@@ -27,7 +27,11 @@ export function HomeCta() {
 	return (
 		<AppLayout.Footer className={cn('pt-11', homeFooterBackground)}>
 			{audience === 'non-dipper' ? (
-				<InvitationShareSheet buttonVariant="navy" />
+				<InvitationShareBottomSheet>
+					<Button type="button" variant="navy">
+						초대장 보내기
+					</Button>
+				</InvitationShareBottomSheet>
 			) : (
 				<Button asChild variant="navy">
 					<Link href="/members">롤링페이퍼 쓰기</Link>
