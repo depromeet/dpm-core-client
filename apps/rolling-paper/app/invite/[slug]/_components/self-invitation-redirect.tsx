@@ -8,7 +8,7 @@ export function SelfInvitationRedirect() {
 	const router = useRouter();
 
 	useEffect(() => {
-		toast.success('내 초대장이에요. 친구에게 보내보세요', {
+		toast.info('내 초대장이에요. 친구에게 보내보세요', {
 			id: 'self-invitation',
 			position: 'bottom-center',
 		});
