@@ -1,4 +1,5 @@
 export { AppConfigProvider, useAppConfig } from './app-config-provider';
+export { AppSessionBootstrap } from './app-session-bootstrap';
 export {
 	BridgeProvider,
 	useBridgeEventListener,
