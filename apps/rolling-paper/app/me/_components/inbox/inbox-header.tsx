@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
-import { ChevronLeft } from '@/shared/components/icons';
+import { ChevronLeft, Share } from '@/shared/components/icons';
+import { InvitationShareBottomSheet } from '@/shared/invitation';
 import { AppLayout } from '@/shared/layout';
 
 interface InboxHeaderProps {
@@ -23,6 +24,17 @@ export function InboxHeader({ children }: InboxHeaderProps) {
 				>
 					<ChevronLeft aria-hidden="true" />
 				</Link>
+			}
+			rightAddon={
+				<InvitationShareBottomSheet>
+					<button
+						type="button"
+						aria-label="초대장 공유"
+						className="relative cursor-pointer after:absolute after:-inset-2.5"
+					>
+						<Share aria-hidden="true" />
+					</button>
+				</InvitationShareBottomSheet>
 			}
 		>
 			<AppLayout.Header.Title>내 롤링페이퍼</AppLayout.Header.Title>
