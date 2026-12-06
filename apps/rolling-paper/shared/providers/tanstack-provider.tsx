@@ -8,7 +8,13 @@ let queryClient: QueryClient | undefined;
 export function getQueryClient() {
 	// 서버이거나 queryClient 최초 생성 시 인스턴스를 생성 후 return
 	if (!queryClient || typeof window === 'undefined') {
-		queryClient = new QueryClient();
+		queryClient = new QueryClient({
+			defaultOptions: {
+				queries: {
+					throwOnError: true,
+				},
+			},
+		});
 		return queryClient;
 	}
 
