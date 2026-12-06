@@ -1,14 +1,13 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
-import { type MouseEvent, useRef } from 'react';
+import type { MouseEvent } from 'react';
 import { Dialog, DialogClose, DialogContent, DialogTitle, Txt, toast } from '@depromeet/dpm-system';
 
 import { ChevronLeft } from '@/shared/components/icons';
 import { Button } from '@/shared/components/ui';
 import { AppLayout } from '@/shared/layout';
-import { formatElapsedTime, LetterDialogOverlay, letterImages } from '@/shared/rolling-paper';
+import { formatElapsedTime, LetterDialogOverlay, LetterPaperCard } from '@/shared/rolling-paper';
 
 import { type InboxLetter, myName } from '../../_data/letters';
 import { ReportSheet } from './report-sheet';
@@ -26,34 +25,15 @@ interface LetterDetailContentProps {
 interface LetterDetailProps {
 	selection: LetterSelection | null;
 	onClose: () => void;
-	onRestoreFocus: () => void;
 }
 
-export function LetterDetail({ selection, onClose, onRestoreFocus }: LetterDetailProps) {
-	const didSubmitReport = useRef(false);
-
-	const handleCloseAutoFocus = (event: Event) => {
-		event.preventDefault();
-		onRestoreFocus();
-
-		if (didSubmitReport.current) {
-			didSubmitReport.current = false;
-			toast.success('신고가 완료됐어요', {
-				position: 'bottom-center',
-				style: { marginBottom: '7rem' },
-			});
-		}
-	};
-
+export function LetterDetail({ selection, onClose }: LetterDetailProps) {
 	const handleReport = () => {
-		didSubmitReport.current = true;
 		onClose();
-	};
-
-	const handleOpenChange = (open: boolean) => {
-		if (!open) {
-			onClose();
-		}
+		toast.success('신고가 완료됐어요', {
+			position: 'bottom-center',
+			style: { marginBottom: '7rem' },
+		});
 	};
 
 	const handleBackgroundClick = ({ target, currentTarget }: MouseEvent<HTMLDivElement>) => {
@@ -63,7 +43,14 @@ export function LetterDetail({ selection, onClose, onRestoreFocus }: LetterDetai
 	};
 
 	return (
-		<Dialog open={selection !== null} onOpenChange={handleOpenChange}>
+		<Dialog
+			open={selection !== null}
+			onOpenChange={(open) => {
+				if (!open) {
+					onClose();
+				}
+			}}
+		>
 			<LetterDialogOverlay />
 			<DialogContent
 				data-rp-inbox-detail=""
@@ -71,7 +58,6 @@ export function LetterDetail({ selection, onClose, onRestoreFocus }: LetterDetai
 				showCloseButton={false}
 				aria-describedby={undefined}
 				className="text-rp-label-night motion-safe:data-[state=open]:zoom-in-100 inset-0 right-(--removed-body-scroll-bar-size,0px) mx-auto flex max-h-none w-auto max-w-lg translate-none flex-col gap-0 overflow-hidden rounded-none bg-transparent p-0 shadow-none motion-safe:data-[state=closed]:animate-none!"
-				onCloseAutoFocus={handleCloseAutoFocus}
 			>
 				<DialogTitle className="sr-only">롤링페이퍼 상세</DialogTitle>
 				<AppLayout.Header
@@ -115,27 +101,20 @@ function LetterDetailContent({ selection, onReport }: LetterDetailContentProps) 
 					<span aria-hidden="true" className="h-3.5 w-px bg-white/45" />
 					<span>{isSecret ? '비밀' : '전체 공개'}</span>
 				</div>
-				<div className="pointer-events-auto relative isolate flex aspect-square flex-col gap-3 overflow-hidden rounded-[1.25rem] px-5 py-8">
-					<Image
-						src={letterImages[paper]}
-						alt=""
-						fill
-						sizes="calc((min(100vw, 32rem) - 4.5rem) * 1.188)"
-						className="-z-10 scale-[1.188] object-cover"
-					/>
-					<Txt variant="body1" weight="semibold" className="drop-shadow-rp-letter">
-						To. {recipient}님
-					</Txt>
+				<LetterPaperCard
+					recipient={recipient}
+					sender={sender}
+					paper={paper}
+					className="pointer-events-auto"
+					priority={false}
+				>
 					<Txt
 						variant="body2"
 						className="drop-shadow-rp-letter min-h-0 flex-1 overflow-y-auto overscroll-y-contain wrap-break-word whitespace-pre-wrap"
 					>
 						{message}
 					</Txt>
-					<Txt variant="body1" weight="semibold" className="drop-shadow-rp-letter text-right">
-						From. {sender}
-					</Txt>
-				</div>
+				</LetterPaperCard>
 			</div>
 			{isReceived ? (
 				<div className="flex w-full flex-col items-center gap-4">

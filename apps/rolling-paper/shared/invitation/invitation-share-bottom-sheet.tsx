@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import Script from 'next/script';
-import { type MouseEvent, useId, useRef } from 'react';
+import { type MouseEvent, type ReactElement, useRef } from 'react';
 import {
 	Drawer,
 	DrawerContent,
@@ -17,8 +17,6 @@ import kakaoShare from '@/public/kakao/kakao-share.png';
 import { env } from '@/shared/config';
 
 import { LinkIcon } from '../components/icons';
-import type { ButtonProps } from '../components/ui';
-import { Button } from '../components/ui';
 import {
 	getInvitationImagePath,
 	getInvitationPath,
@@ -29,13 +27,15 @@ import {
 const invitationName = '홍길동';
 const kakaoJavaScriptKey = env.NEXT_PUBLIC_KAKAO_JAVASCRIPT_KEY;
 
-interface InvitationShareSheetProps {
-	buttonVariant: ButtonProps['variant'];
+interface InvitationShareBottomSheetProps {
+	children: ReactElement;
 }
 
-export function InvitationShareSheet({ buttonVariant }: InvitationShareSheetProps) {
-	const invitationSheetId = useId();
+export function InvitationShareBottomSheet({ children }: InvitationShareBottomSheetProps) {
 	const invitationId = useRef<string | null>(null);
+
+	const getInvitationId = () =>
+		(invitationId.current ??= crypto.randomUUID?.() ?? createUuidOnHttp());
 
 	const handleShareOnKakaoTalk = async () => {
 		try {
@@ -53,7 +53,7 @@ export function InvitationShareSheet({ buttonVariant }: InvitationShareSheetProp
 				kakao.init(kakaoJavaScriptKey);
 			}
 
-			const id = (invitationId.current ??= crypto.randomUUID?.() ?? createUuidOnHttp());
+			const id = getInvitationId();
 			const url = new URL(getInvitationPath(id, invitationName), window.location.origin).href;
 			const link = { mobileWebUrl: url, webUrl: url };
 
@@ -81,7 +81,7 @@ export function InvitationShareSheet({ buttonVariant }: InvitationShareSheetProp
 		const button = event.currentTarget;
 
 		try {
-			const id = (invitationId.current ??= crypto.randomUUID?.() ?? createUuidOnHttp());
+			const id = getInvitationId();
 			const url = new URL(getInvitationPath(id, invitationName), window.location.origin).href;
 
 			if (navigator.clipboard?.writeText) {
@@ -105,15 +105,8 @@ export function InvitationShareSheet({ buttonVariant }: InvitationShareSheetProp
 					crossOrigin="anonymous"
 				/>
 			) : null}
-			<DrawerTrigger asChild aria-controls={invitationSheetId}>
-				<Button type="button" variant={buttonVariant}>
-					초대장 보내기
-				</Button>
-			</DrawerTrigger>
-			<DrawerContent
-				id={invitationSheetId}
-				className="mx-auto max-w-lg rounded-t-[1.25rem] pb-[max(1.875rem,var(--spacing-safe-area-bottom))] data-[vaul-drawer-direction=bottom]:right-(--removed-body-scroll-bar-size,0px)"
-			>
+			<DrawerTrigger asChild>{children}</DrawerTrigger>
+			<DrawerContent className="mx-auto max-w-lg rounded-t-[1.25rem] pb-[max(1.875rem,var(--spacing-safe-area-bottom))] data-[vaul-drawer-direction=bottom]:right-(--removed-body-scroll-bar-size,0px)">
 				<div
 					aria-hidden="true"
 					className="mx-auto mt-5 h-1 w-12 shrink-0 rounded-full bg-background-heavy"

@@ -9,3 +9,4 @@ export { LinkIcon } from './link-icon';
 export { Lock } from './lock';
 export { RotateCw } from './rotate-cw';
 export { Search } from './search';
+export { Share } from './share';

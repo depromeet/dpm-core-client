@@ -11,7 +11,7 @@ export function InboxLetterList({ letters, isReceived, onSelectLetter }: InboxLe
 	const prioritizedPapers = new Set(letters.slice(0, 4).map(({ paper }) => paper));
 
 	return (
-		<ul className="grid grid-cols-2 gap-3 px-4 pt-5 pb-15.5">
+		<ul className="grid grid-cols-2 gap-3 px-4 py-5">
 			{letters.map((letter) => (
 				<li key={letter.id}>
 					<InboxCard

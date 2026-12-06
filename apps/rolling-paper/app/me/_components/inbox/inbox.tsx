@@ -3,46 +3,37 @@
 import { memo, useCallback, useRef, useState } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@depromeet/dpm-system';
 
+import { Button } from '@/shared/components/ui';
+import { InvitationShareBottomSheet } from '@/shared/invitation';
+import { AppLayout } from '@/shared/layout';
+
 import type { InboxLetter } from '../../_data/letters';
 import { receivedLetters, sentLetters } from '../../_data/letters';
 import { LetterDetail, type LetterSelection } from '../letter-detail';
+import { InboxEmptyState } from './inbox-empty-state';
 import { InboxHeader } from './inbox-header';
 import { InboxLetterList } from './inbox-letter-list';
 
-const tabs = [
-	{ id: 'received', label: '받은 롤페', letters: receivedLetters },
-	{ id: 'sent', label: '보낸 롤페', letters: sentLetters },
-] as const;
+const hasReceivedLetters = true;
+const hasSentLetters = true;
 
 export function Inbox() {
 	const [selection, setSelection] = useState<LetterSelection | null>(null);
 
-	const triggerRef = useRef<HTMLButtonElement>(null);
+	const letterTriggerRef = useRef<HTMLButtonElement>(null);
 
 	const handleSelectLetter = useCallback(
 		(letter: InboxLetter, isReceived: boolean, trigger: HTMLButtonElement) => {
-			triggerRef.current = trigger;
+			letterTriggerRef.current = trigger;
 			setSelection({ letter, isReceived });
 		},
 		[],
 	);
 
-	const handleCloseLetter = () => {
-		setSelection(null);
-	};
-
-	const handleRestoreFocus = () => {
-		triggerRef.current?.focus({ preventScroll: true });
-	};
-
 	return (
 		<>
 			<InboxTabs onSelectLetter={handleSelectLetter} />
-			<LetterDetail
-				selection={selection}
-				onClose={handleCloseLetter}
-				onRestoreFocus={handleRestoreFocus}
-			/>
+			<LetterDetail selection={selection} onClose={() => setSelection(null)} />
 		</>
 	);
 }
@@ -52,10 +43,19 @@ interface InboxTabsProps {
 }
 
 const InboxTabs = memo(function InboxTabs({ onSelectLetter }: InboxTabsProps) {
+	const [activeTab, setActiveTab] = useState('received');
+
+	const tabs = [
+		{ id: 'received', label: '받은 롤페', letters: hasReceivedLetters ? receivedLetters : [] },
+		{ id: 'sent', label: '보낸 롤페', letters: hasSentLetters ? sentLetters : [] },
+	];
+	const hasActiveLetters = activeTab === 'received' ? hasReceivedLetters : hasSentLetters;
+
 	return (
 		<div className="relative z-10 flex w-full flex-1 flex-col supports-[-webkit-touch-callout:none]:min-h-0">
 			<Tabs
-				defaultValue="received"
+				value={activeTab}
+				onValueChange={setActiveTab}
 				className="grow supports-[-webkit-touch-callout:none]:flex supports-[-webkit-touch-callout:none]:min-h-0 supports-[-webkit-touch-callout:none]:flex-col"
 			>
 				<InboxHeader>
@@ -81,16 +81,29 @@ const InboxTabs = memo(function InboxTabs({ onSelectLetter }: InboxTabsProps) {
 					<TabsContent
 						key={id}
 						value={id}
-						className="supports-[-webkit-touch-callout:none]:min-h-0 supports-[-webkit-touch-callout:none]:flex-1 supports-[-webkit-touch-callout:none]:overflow-y-auto supports-[-webkit-touch-callout:none]:overscroll-y-contain"
+						className="min-h-0 flex-col data-[state=active]:flex supports-[-webkit-touch-callout:none]:overflow-y-auto supports-[-webkit-touch-callout:none]:overscroll-y-contain"
 					>
-						<InboxLetterList
-							letters={letters}
-							isReceived={id === 'received'}
-							onSelectLetter={onSelectLetter}
-						/>
+						{letters.length ? (
+							<InboxLetterList
+								letters={letters}
+								isReceived={id === 'received'}
+								onSelectLetter={onSelectLetter}
+							/>
+						) : (
+							<InboxEmptyState isReceived={id === 'received'} />
+						)}
 					</TabsContent>
 				))}
 			</Tabs>
+			{hasActiveLetters ? (
+				<AppLayout.Footer className="pt-5 [--rp-wide-background-image:var(--background-image-rp-footer-night)]">
+					<InvitationShareBottomSheet>
+						<Button type="button" variant="gradient">
+							나도 초대장 보내기
+						</Button>
+					</InvitationShareBottomSheet>
+				</AppLayout.Footer>
+			) : null}
 		</div>
 	);
 });

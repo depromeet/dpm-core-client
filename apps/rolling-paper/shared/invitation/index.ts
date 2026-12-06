@@ -4,4 +4,4 @@ export {
 	getInvitationTitle,
 	invitationImageSize,
 } from './invitation';
-export { InvitationShareSheet } from './invitation-share-sheet';
+export { InvitationShareBottomSheet } from './invitation-share-bottom-sheet';
