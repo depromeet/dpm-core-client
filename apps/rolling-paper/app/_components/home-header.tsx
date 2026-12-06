@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useSyncExternalStore } from 'react';
 import { Txt } from '@depromeet/dpm-system';
 
 import { FEEDBACK_URL } from '@/shared/constants';
@@ -15,14 +16,23 @@ import {
 // TODO: 유저 인증 이후 디퍼가 아니면 마이페이지 보여주기
 const showMyPage = false;
 
+const subscribeToHydration = () => () => {};
+const getClientSnapshot = () => true;
+const getServerSnapshot = () => false;
+
 export function HomeHeader() {
 	const { isApp } = useAppConfig();
 	const { openExternalUrl } = useOpenExternalUrl();
 
+	const isHydrated = useSyncExternalStore(
+		subscribeToHydration,
+		getClientSnapshot,
+		getServerSnapshot,
+	);
 	const { isWebViewBridgeAvailable, isNativeMethodAvailable } = useBridgeStatus();
 	const closeRollingPaper = useBridgeStore((bridge) => bridge.closeRollingPaper);
 	const canClose =
-		isApp && isWebViewBridgeAvailable && isNativeMethodAvailable('closeRollingPaper');
+		isHydrated && isApp && isWebViewBridgeAvailable && isNativeMethodAvailable('closeRollingPaper');
 
 	return (
 		<AppLayout.Header
