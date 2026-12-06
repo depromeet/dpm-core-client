@@ -20,32 +20,20 @@ const hasSentLetters = true;
 export function Inbox() {
 	const [selection, setSelection] = useState<LetterSelection | null>(null);
 
-	const triggerRef = useRef<HTMLButtonElement>(null);
+	const letterTriggerRef = useRef<HTMLButtonElement>(null);
 
 	const handleSelectLetter = useCallback(
 		(letter: InboxLetter, isReceived: boolean, trigger: HTMLButtonElement) => {
-			triggerRef.current = trigger;
+			letterTriggerRef.current = trigger;
 			setSelection({ letter, isReceived });
 		},
 		[],
 	);
 
-	const handleCloseLetter = () => {
-		setSelection(null);
-	};
-
-	const handleRestoreFocus = () => {
-		triggerRef.current?.focus({ preventScroll: true });
-	};
-
 	return (
 		<>
 			<InboxTabs onSelectLetter={handleSelectLetter} />
-			<LetterDetail
-				selection={selection}
-				onClose={handleCloseLetter}
-				onRestoreFocus={handleRestoreFocus}
-			/>
+			<LetterDetail selection={selection} onClose={() => setSelection(null)} />
 		</>
 	);
 }
