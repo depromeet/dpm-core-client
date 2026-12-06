@@ -2,13 +2,18 @@ import { type NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 
 import { api } from '@/shared/api';
+import {
+	accessCookieName,
+	refreshCookieName,
+	sessionCookieOptions,
+} from '@/shared/api/session-cookie';
 
-const REFRESH_COOKIE = '__Host-rp-refresh';
 const NO_STORE_HEADERS = { 'Cache-Control': 'no-store' };
 
 const reissueResponseSchema = z.object({
 	data: z.object({
 		token: z.string().min(1),
+		expirationTime: z.int().positive(),
 		refreshToken: z.string().min(1),
 		refreshTokenExpirationTime: z.int().positive(),
 	}),
@@ -19,9 +24,9 @@ export async function POST(request: NextRequest) {
 		return new NextResponse(null, { status: 403, headers: NO_STORE_HEADERS });
 	}
 
-	const refreshToken = request.cookies.get(REFRESH_COOKIE)?.value;
+	const refreshToken = request.cookies.get(refreshCookieName)?.value;
 	if (!refreshToken) {
-		return new NextResponse(null, { status: 401, headers: NO_STORE_HEADERS });
+		return expiredSessionResponse();
 	}
 
 	try {
@@ -33,7 +38,7 @@ export async function POST(request: NextRequest) {
 		});
 
 		if (upstream.status === 401 || upstream.status === 403 || upstream.status === 404) {
-			return new NextResponse(null, { status: 401, headers: NO_STORE_HEADERS });
+			return expiredSessionResponse();
 		}
 		if (!upstream.ok) {
 			return new NextResponse(null, { status: 502, headers: NO_STORE_HEADERS });
@@ -45,16 +50,25 @@ export async function POST(request: NextRequest) {
 		}
 
 		const { data } = parsed.data;
-		const response = NextResponse.json({ accessToken: data.token }, { headers: NO_STORE_HEADERS });
-		response.cookies.set(REFRESH_COOKIE, data.refreshToken, {
-			httpOnly: true,
-			secure: true,
-			sameSite: 'lax',
-			path: '/',
+		const response = new NextResponse(null, { status: 204, headers: NO_STORE_HEADERS });
+		response.cookies.set(accessCookieName, data.token, {
+			...sessionCookieOptions,
+			maxAge: data.expirationTime,
+		});
+		response.cookies.set(refreshCookieName, data.refreshToken, {
+			...sessionCookieOptions,
 			maxAge: data.refreshTokenExpirationTime,
 		});
 		return response;
 	} catch {
 		return new NextResponse(null, { status: 502, headers: NO_STORE_HEADERS });
 	}
+}
+
+function expiredSessionResponse() {
+	const response = new NextResponse(null, { status: 401, headers: NO_STORE_HEADERS });
+	const expiredCookieOptions = { ...sessionCookieOptions, maxAge: 0 };
+	response.cookies.set(accessCookieName, '', expiredCookieOptions);
+	response.cookies.set(refreshCookieName, '', expiredCookieOptions);
+	return response;
 }

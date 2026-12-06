@@ -1,6 +1,11 @@
 import type { ReactNode } from 'react';
 
-import { AppConfigProvider, BridgeProvider, type DPMAppInfo } from '@/shared/webview';
+import {
+	AppConfigProvider,
+	AppSessionBootstrap,
+	BridgeProvider,
+	type DPMAppInfo,
+} from '@/shared/webview';
 
 import { TanstckProvider } from './tanstack-provider';
 import { ToastProvider } from './toast-provider';
@@ -16,6 +21,7 @@ export function Providers({ appConfig, children }: ProvidersProps) {
 			<TanstckProvider>
 				<BridgeProvider>
 					<ToastProvider />
+					<AppSessionBootstrap />
 					{children}
 				</BridgeProvider>
 			</TanstckProvider>

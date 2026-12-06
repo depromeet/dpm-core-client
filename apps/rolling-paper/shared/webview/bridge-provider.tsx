@@ -3,7 +3,11 @@
 import { createLinkBridgeProvider } from '@webview-bridge/react';
 import type { BridgeStore } from '@webview-bridge/web';
 
-type AppBridge = BridgeStore<{ openExternalUrl: (url: string) => Promise<void> }>;
+type AppBridge = BridgeStore<{
+	openExternalUrl: (url: string) => Promise<void>;
+	getRollingPaperSession: () => Promise<{ accessToken: string; refreshToken: string } | null>;
+	closeRollingPaper: () => Promise<void>;
+}>;
 
 export const {
 	BridgeProvider,

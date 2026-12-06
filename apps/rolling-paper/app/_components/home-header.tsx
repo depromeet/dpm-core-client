@@ -1,36 +1,48 @@
 'use client';
 
 import Link from 'next/link';
+import { useSyncExternalStore } from 'react';
 import { Txt } from '@depromeet/dpm-system';
 
 import { FEEDBACK_URL } from '@/shared/constants';
 import { AppLayout } from '@/shared/layout';
-import { useAppConfig, useOpenExternalUrl } from '@/shared/webview';
+import {
+	useAppConfig,
+	useBridgeStatus,
+	useBridgeStore,
+	useOpenExternalUrl,
+} from '@/shared/webview';
 
 // TODO: 유저 인증 이후 디퍼가 아니면 마이페이지 보여주기
 const showMyPage = false;
+
+const subscribeToHydration = () => () => {};
+const getClientSnapshot = () => true;
+const getServerSnapshot = () => false;
 
 export function HomeHeader() {
 	const { isApp } = useAppConfig();
 	const { openExternalUrl } = useOpenExternalUrl();
 
-	const handleBack = () => {
-		/**
-		 * TODO
-		 * 웹뷰 브릿지를 이용해서 뒤로가기 메시지를 보내서
-		 * Stack Navigation을 pop하기
-		 */
-	};
+	const isHydrated = useSyncExternalStore(
+		subscribeToHydration,
+		getClientSnapshot,
+		getServerSnapshot,
+	);
+	const { isWebViewBridgeAvailable, isNativeMethodAvailable } = useBridgeStatus();
+	const closeRollingPaper = useBridgeStore((bridge) => bridge.closeRollingPaper);
+	const canClose =
+		isHydrated && isApp && isWebViewBridgeAvailable && isNativeMethodAvailable('closeRollingPaper');
 
 	return (
 		<AppLayout.Header
 			sticky={false}
-			className="bg-rp-night-950"
+			className="bg-rp-night-950 relative z-10"
 			leftAddon={
-				isApp ? (
+				canClose ? (
 					<AppLayout.Header.Back
-						className="text-rp-label-night"
-						onBack={handleBack}
+						className="text-rp-label-night flex size-11 items-center"
+						onBack={closeRollingPaper}
 						aria-label="뒤로가기"
 					/>
 				) : null

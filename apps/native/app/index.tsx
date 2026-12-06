@@ -164,7 +164,8 @@ function WebViewContainer() {
 					allowsBackForwardNavigationGestures={true}
 					webviewDebuggingEnabled={__DEV__ || process.env.EXPO_PUBLIC_WEBVIEW_DEBUG === 'true'}
 				/>
-				<StatusBar barStyle="dark-content" translucent backgroundColor="transparent" />
+				{/* oxlint-disable-next-line react/style-prop-object -- expo-status-bar의 style은 문자열을 받음 */}
+				<StatusBar style="dark" />
 			</KeyboardAvoidingView>
 		</View>
 	);
