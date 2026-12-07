@@ -1,9 +1,15 @@
 'use client';
 
+import { useEffect } from 'react';
+
+import { notifyScreenReady } from '@/shared/webview/notify-screen-ready';
+
 import { RouteError } from './_components/route-error';
 import './globals.css';
 
 export default function GlobalError() {
+	useEffect(notifyScreenReady, []);
+
 	return (
 		<html lang="ko">
 			<head>

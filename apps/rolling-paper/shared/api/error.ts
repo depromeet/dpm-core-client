@@ -12,6 +12,10 @@ export interface ApiError {
 	message: string;
 }
 
+export function getApiErrorStatus(error: unknown): number | null {
+	return isHTTPError(error) ? error.response.status : null;
+}
+
 export async function toApiError(error: unknown): Promise<ApiError> {
 	if (isHTTPError(error)) {
 		const status = error.response.status;

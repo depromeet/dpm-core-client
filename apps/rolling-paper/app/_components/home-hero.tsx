@@ -1,3 +1,4 @@
+import type { Ref } from 'react';
 import { Txt } from '@depromeet/dpm-system';
 
 import { Snowfall } from '@/shared/components';
@@ -13,11 +14,17 @@ const mailboxVideoSources = {
 
 interface HomeHeroProps {
 	mailboxFormat: MailBoxFormat;
+	isDeeper: boolean;
+	eventPeriod: string;
+	mailboxVideoRef: Ref<HTMLVideoElement>;
 }
 
-const isDeeper = true;
+export function HomeHero({ mailboxFormat, isDeeper, eventPeriod, mailboxVideoRef }: HomeHeroProps) {
+	const title = `메리크리스마스!\n${isDeeper ? '롤링페이퍼 쓰기' : '롤링페이퍼 주고받기'}`;
+	const description = isDeeper
+		? '디프만에서의 크리스마스를 기념해\n말하지 못한 따뜻한 마음을 전해보세요'
+		: '올해 고마웠던 사람들에게 초대장을 보내고\n따뜻한 마음을 주고받아 보세요';
 
-export function HomeHero({ mailboxFormat }: HomeHeroProps) {
 	return (
 		<div className={cn(styles.hero, 'rp-wide-background text-rp-label-kv text-center')}>
 			<Snowfall />
@@ -26,20 +33,21 @@ export function HomeHero({ mailboxFormat }: HomeHeroProps) {
 				weight="bold"
 				className="bg-rp-cream-a14 mx-auto w-fit rounded-full px-2 py-1"
 			>
-				12.14 - 12.31
+				{eventPeriod}
 			</Txt>
-			<Txt variant="headline1" weight="bold" className="mx-auto my-2.5 w-fit">
-				메리크리스마스!
-				<br />
-				{isDeeper ? '롤링페이퍼 쓰기' : '롤링페이퍼 주고받기'}
+			<Txt variant="headline1" weight="bold" className="mx-auto my-2.5 w-fit whitespace-pre-line">
+				{title}
 			</Txt>
-			<Txt variant="body2" weight="medium" className="mx-auto w-fit">
-				{isDeeper ? '디프만에서의 크리스마스를 기념해' : '올해 고마웠던 사람들에게 초대장을 보내고'}
-				<br />
-				{isDeeper ? '말하지 못한 따뜻한 마음을 전해보세요' : '따뜻한 마음을 주고받아 보세요'}
+			<Txt
+				variant="body2"
+				weight="medium"
+				className="mx-auto w-fit wrap-break-word whitespace-pre-line"
+			>
+				{description}
 			</Txt>
 
 			<video
+				ref={mailboxVideoRef}
 				aria-hidden="true"
 				width={540}
 				height={548}

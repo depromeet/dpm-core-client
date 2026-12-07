@@ -1,3 +1,12 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+
+import type { EventResponse, MyInfoResponse } from '@/shared/api/rolling-paper';
+import { useMyInfo } from '@/shared/hooks';
+import { useAppConfig, useAppSessionReady } from '@/shared/webview';
+import { notifyScreenReady } from '@/shared/webview/notify-screen-ready';
+
 import type { MailBoxFormat } from '../_utils/get-mailbox-format';
 import { HomeCta } from './home-cta';
 import { HomeHeader } from './home-header';
@@ -7,17 +16,70 @@ import { HomeParticipateGuide } from './home-participate-guide';
 
 interface HomePageProps {
 	mailboxFormat: MailBoxFormat;
+	eventStatus: EventResponse['status'];
+	eventPeriod: string;
+	initialMember: MyInfoResponse | null | undefined;
 }
 
-export function HomePage({ mailboxFormat }: HomePageProps) {
+export function HomePage({
+	mailboxFormat,
+	eventStatus,
+	eventPeriod,
+	initialMember,
+}: HomePageProps) {
+	const mailboxVideoRef = useRef<HTMLVideoElement>(null);
+	const [firstGuideImage, setFirstGuideImage] = useState<HTMLImageElement | null>(null);
+	const { isApp } = useAppConfig();
+	const isAppSessionReady = useAppSessionReady();
+	const isBeforeEvent = eventStatus === 'BEFORE';
+	const { data, isGuest } = useMyInfo(isAppSessionReady);
+	const myInfo = isGuest ? null : data;
+	const member = isAppSessionReady ? myInfo : initialMember;
+	const isDeeper = member?.isDeeper === true;
+	const showCta = isBeforeEvent || member !== undefined;
+	const canShowScreen = isBeforeEvent || (isAppSessionReady && member !== undefined);
+
+	useEffect(() => {
+		if (!isApp || !canShowScreen) {
+			return;
+		}
+
+		const mailboxVideo = mailboxVideoRef.current;
+		if (!mailboxVideo || !firstGuideImage) {
+			return;
+		}
+
+		const poster = new Image();
+		poster.src = mailboxVideo.poster;
+		let isCancelled = false;
+		let cancelScreenReady: (() => void) | undefined;
+
+		// 첫 화면 이미지를 기다리되, 로드 실패 시에도 홈 진입은 막지 않음
+		void Promise.allSettled([poster.decode(), firstGuideImage.decode()]).then(() => {
+			if (!isCancelled) {
+				cancelScreenReady = notifyScreenReady();
+			}
+		});
+
+		return () => {
+			isCancelled = true;
+			cancelScreenReady?.();
+		};
+	}, [isApp, canShowScreen, firstGuideImage]);
+
 	return (
 		<div className="rp-wide-background flex flex-1 flex-col [--rp-wide-background-color:var(--color-rp-background-blush)]">
-			<HomeHeader />
-			<HomeHero mailboxFormat={mailboxFormat} />
+			<HomeHeader showMyPage={!isBeforeEvent && member?.isDeeper === false} />
+			<HomeHero
+				mailboxFormat={mailboxFormat}
+				isDeeper={isDeeper}
+				eventPeriod={eventPeriod}
+				mailboxVideoRef={mailboxVideoRef}
+			/>
 			<div className="bg-rp-background-blush relative z-10 -mt-4 rounded-t-2xl shadow">
-				<HomeParticipateGuide />
+				<HomeParticipateGuide isDeeper={isDeeper} firstImageRef={setFirstGuideImage} />
 				<HomeNotice />
-				<HomeCta />
+				{showCta ? <HomeCta member={member ?? null} isBeforeEvent={isBeforeEvent} /> : null}
 			</div>
 		</div>
 	);
