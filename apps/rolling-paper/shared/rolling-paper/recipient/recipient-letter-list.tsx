@@ -12,15 +12,9 @@ interface RecipientLetterListProps {
 	name: string;
 	letters: RollingPaperPageItem[];
 	receivedCount: number;
-	writeHref: string;
 }
 
-export function RecipientLetterList({
-	name,
-	letters,
-	receivedCount,
-	writeHref,
-}: RecipientLetterListProps) {
+export function RecipientLetterList({ name, letters, receivedCount }: RecipientLetterListProps) {
 	const [showOnlyMine, setShowOnlyMine] = useState(true);
 	const visibleLetters = showOnlyMine ? letters.filter(({ writtenByMe }) => writtenByMe) : letters;
 
@@ -54,12 +48,7 @@ export function RecipientLetterList({
 			) : (
 				<ul className="mt-5 grid grid-cols-2 gap-3">
 					{visibleLetters.map((letter) => (
-						<RecipientLetterCard
-							key={letter.rollingPaperId}
-							letter={letter}
-							recipient={name}
-							writeHref={writeHref}
-						/>
+						<RecipientLetterCard key={letter.rollingPaperId} letter={letter} recipient={name} />
 					))}
 				</ul>
 			)}

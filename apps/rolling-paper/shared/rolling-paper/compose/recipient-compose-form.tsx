@@ -1,28 +1,36 @@
 'use client';
 
 import { redirect } from 'next/navigation';
-import { ErrorBoundary, type ErrorBoundaryFallbackProps, Suspense } from '@suspensive/react';
+import { ErrorBoundary, Suspense, useErrorBoundaryFallbackProps } from '@suspensive/react';
 import { QueryErrorResetBoundary, useSuspenseQueries } from '@tanstack/react-query';
 
-import { RouteError } from '@/app/_components/route-error';
 import { getApiErrorStatus } from '@/shared/api';
 import { rollingPaperQueries } from '@/shared/api/rolling-paper';
+import { RouteError } from '@/shared/components';
 import { Button, Skeleton } from '@/shared/components/ui';
+import { getInvitationPath } from '@/shared/invitation';
 import { AppLayout } from '@/shared/layout';
 
+import type { RecipientTarget } from '../recipient-target';
 import { ComposeForm } from './compose-form';
 
-interface MemberComposeFormProps {
-	memberId: number;
+interface RecipientComposeFormProps {
+	target: RecipientTarget;
 }
 
-export function MemberComposeForm({ memberId }: MemberComposeFormProps) {
+export function RecipientComposeForm({ target }: RecipientComposeFormProps) {
+	const isInvite = 'slug' in target;
+	const errorRedirect = isInvite ? getInvitationPath(target.slug) : '/';
+
 	return (
 		<QueryErrorResetBoundary>
 			{({ reset }) => (
-				<ErrorBoundary onReset={reset} fallback={MemberComposeError}>
-					<Suspense clientOnly fallback={<MemberComposeFormSkeleton />}>
-						<MemberComposeFormContent memberId={memberId} />
+				<ErrorBoundary
+					onReset={reset}
+					fallback={<RecipientComposeError errorRedirect={errorRedirect} isInvite={isInvite} />}
+				>
+					<Suspense clientOnly fallback={<RecipientComposeFormSkeleton />}>
+						<RecipientComposeFormContent target={target} />
 					</Suspense>
 				</ErrorBoundary>
 			)}
@@ -30,20 +38,24 @@ export function MemberComposeForm({ memberId }: MemberComposeFormProps) {
 	);
 }
 
-function MemberComposeFormContent({ memberId }: MemberComposeFormProps) {
+function RecipientComposeFormContent({ target }: RecipientComposeFormProps) {
+	const isInvite = 'slug' in target;
+	const recipientQuery = isInvite
+		? rollingPaperQueries.inviteRollingPapers(target.slug)
+		: rollingPaperQueries.memberRollingPapers(target.memberId);
 	const [recipient, currentMember] = useSuspenseQueries({
-		queries: [rollingPaperQueries.memberRollingPapers(memberId), rollingPaperQueries.myInfo],
+		queries: [recipientQuery, rollingPaperQueries.myInfo],
 	});
 	const name = recipient.data.owner.name ?? '알 수 없는 사용자';
 
 	if (!currentMember.data) {
-		redirect('/');
+		redirect(isInvite ? getInvitationPath(target.slug) : '/');
 	}
 
-	return <ComposeForm member={{ id: memberId, name }} senderName={currentMember.data.name} />;
+	return <ComposeForm target={target} recipientName={name} senderName={currentMember.data.name} />;
 }
 
-function MemberComposeFormSkeleton() {
+function RecipientComposeFormSkeleton() {
 	return (
 		<div aria-busy="true" className="relative z-10 flex min-h-0 flex-1 flex-col">
 			<AppLayout.Header className="bg-rp-night-950" aria-hidden="true">
@@ -88,12 +100,20 @@ function MemberComposeFormSkeleton() {
 	);
 }
 
-function MemberComposeError({ error, reset }: ErrorBoundaryFallbackProps) {
-	const status = getApiErrorStatus(error);
-	const isInvalidMember = status === 400 || status === 404;
+interface RecipientComposeErrorProps {
+	errorRedirect: string;
+	isInvite: boolean;
+}
 
-	if (isInvalidMember) {
-		redirect('/');
+function RecipientComposeError({ errorRedirect, isInvite }: RecipientComposeErrorProps) {
+	const { error, reset } = useErrorBoundaryFallbackProps();
+	const status = getApiErrorStatus(error);
+	const isInvalidRecipient = status === 400 || status === 404;
+	const isUnauthenticatedInvite = isInvite && status === 401;
+	const shouldRedirect = isInvalidRecipient || isUnauthenticatedInvite;
+
+	if (shouldRedirect) {
+		redirect(errorRedirect);
 	}
 
 	return <RouteError onRetry={reset} />;

@@ -7,9 +7,7 @@ import { Button } from '@/shared/components/ui';
 import { useHasMounted } from '@/shared/hooks';
 import { InvitationShareBottomSheet } from '@/shared/invitation';
 import { AppLayout } from '@/shared/layout';
-import { getSignupSource, MemberRouteFrom } from '@/shared/rolling-paper';
-
-const mockInvitationOwner = { id: 1, name: '김나래' };
+import { getSignupInvitationPath } from '@/shared/rolling-paper';
 
 export function SignupCompleteFooter() {
 	const hasMounted = useHasMounted();
@@ -18,16 +16,14 @@ export function SignupCompleteFooter() {
 		return null;
 	}
 
-	const invitationOwner = getSignupSource() === 'invite' ? mockInvitationOwner : null;
+	const invitationPath = getSignupInvitationPath();
 
 	return (
 		<AppLayout.Footer className="gap-0 pt-5 [--rp-wide-background-image:var(--background-image-rp-footer-night)]">
 			<>
-				{invitationOwner ? (
+				{invitationPath ? (
 					<Button asChild variant="gradient">
-						<Link href={`/members/${invitationOwner.id}/write?from=${MemberRouteFrom.Invite}`}>
-							{invitationOwner.name}님에게 롤링페이퍼 쓰기
-						</Link>
+						<Link href={`${invitationPath}/rolling-papers/write`}>롤링페이퍼 쓰기</Link>
 					</Button>
 				) : (
 					<InvitationShareBottomSheet>

@@ -1,47 +1,60 @@
 'use client';
 
 import { redirect } from 'next/navigation';
-import { ErrorBoundary, type ErrorBoundaryFallbackProps, Suspense } from '@suspensive/react';
+import { ErrorBoundary, Suspense, useErrorBoundaryFallbackProps } from '@suspensive/react';
 import { QueryErrorResetBoundary, useSuspenseQuery } from '@tanstack/react-query';
 
-import { RouteError } from '@/app/_components/route-error';
 import { getApiErrorStatus } from '@/shared/api';
 import { rollingPaperQueries } from '@/shared/api/rolling-paper';
-import { Snowfall } from '@/shared/components';
+import { RouteError, Snowfall } from '@/shared/components';
 import { Skeleton } from '@/shared/components/ui';
 import { AppLayout } from '@/shared/layout';
-import { MemberRouteFrom } from '@/shared/rolling-paper';
 
+import type { RecipientTarget } from '../recipient-target';
 import { RecipientLetterList } from './recipient-letter-list';
 import { RecipientFooter, RecipientHeader } from './recipient-navigation';
 import { RecipientProfile } from './recipient-profile';
+import { RecipientWriteHrefContext } from './recipient-write-href';
 
 interface RecipientPageProps {
-	memberId: number;
-	isReply: boolean;
+	target: RecipientTarget;
+	backHref: string;
+	writeHref: string;
 }
 
-export function RecipientPage({ memberId, isReply }: RecipientPageProps) {
+export function RecipientPage({ target, backHref, writeHref }: RecipientPageProps) {
+	const isInvite = 'slug' in target;
+	const errorRedirect = isInvite ? backHref : '/';
+
 	return (
-		<QueryErrorResetBoundary>
-			{({ reset }) => (
-				<ErrorBoundary onReset={reset} fallback={RecipientPageError}>
-					<Suspense clientOnly fallback={<RecipientPageSkeleton isReply={isReply} />}>
-						<RecipientPageContent memberId={memberId} isReply={isReply} />
-					</Suspense>
-				</ErrorBoundary>
-			)}
-		</QueryErrorResetBoundary>
+		<RecipientWriteHrefContext value={writeHref}>
+			<QueryErrorResetBoundary>
+				{({ reset }) => (
+					<ErrorBoundary
+						onReset={reset}
+						fallback={<RecipientPageError errorRedirect={errorRedirect} isInvite={isInvite} />}
+					>
+						<Suspense clientOnly fallback={<RecipientPageSkeleton backHref={backHref} />}>
+							<RecipientPageContent target={target} backHref={backHref} />
+						</Suspense>
+					</ErrorBoundary>
+				)}
+			</QueryErrorResetBoundary>
+		</RecipientWriteHrefContext>
 	);
 }
 
-function RecipientPageContent({ memberId, isReply }: RecipientPageProps) {
-	const { data, error, isFetching } = useSuspenseQuery(
-		rollingPaperQueries.memberRollingPapers(memberId),
-	);
+function RecipientPageContent({
+	target,
+	backHref,
+}: Pick<RecipientPageProps, 'target' | 'backHref'>) {
+	const recipientQuery =
+		'slug' in target
+			? rollingPaperQueries.inviteRollingPapers(target.slug)
+			: rollingPaperQueries.memberRollingPapers(target.memberId);
+	const { data, error, isFetching } = useSuspenseQuery(recipientQuery);
 	const { owner, receivedCount, rollingPapers } = data;
 	const name = owner.name ?? '알 수 없는 사용자';
-	const writeHref = `/members/${memberId}/write${isReply ? `?from=${MemberRouteFrom.Me}` : ''}`;
 	const hasSettledError = error && !isFetching;
 
 	if (hasSettledError) {
@@ -51,38 +64,41 @@ function RecipientPageContent({ memberId, isReply }: RecipientPageProps) {
 	return (
 		<>
 			<Snowfall />
-			<RecipientHeader name={name} isReply={isReply} />
+			<RecipientHeader name={name} backHref={backHref} />
 			<div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
 				<div className="flex shrink-0 flex-col gap-6 px-4 pt-3">
 					<RecipientProfile owner={owner} name={name} />
-					<RecipientLetterList
-						name={name}
-						letters={rollingPapers}
-						receivedCount={receivedCount}
-						writeHref={writeHref}
-					/>
+					<RecipientLetterList name={name} letters={rollingPapers} receivedCount={receivedCount} />
 				</div>
-				<RecipientFooter name={name} writeHref={writeHref} />
+				<RecipientFooter name={name} />
 			</div>
 		</>
 	);
 }
 
-function RecipientPageError({ error, reset }: ErrorBoundaryFallbackProps) {
-	const status = getApiErrorStatus(error);
-	const isInvalidMember = status === 400 || status === 404;
+interface RecipientPageErrorProps {
+	errorRedirect: string;
+	isInvite: boolean;
+}
 
-	if (isInvalidMember) {
-		redirect('/');
+function RecipientPageError({ errorRedirect, isInvite }: RecipientPageErrorProps) {
+	const { error, reset } = useErrorBoundaryFallbackProps();
+	const status = getApiErrorStatus(error);
+	const isInvalidRecipient = status === 400 || status === 404;
+	const isUnauthenticatedInvite = isInvite && status === 401;
+	const shouldRedirect = isInvalidRecipient || isUnauthenticatedInvite;
+
+	if (shouldRedirect) {
+		redirect(errorRedirect);
 	}
 
 	return <RouteError onRetry={reset} />;
 }
 
-function RecipientPageSkeleton({ isReply }: Pick<RecipientPageProps, 'isReply'>) {
+function RecipientPageSkeleton({ backHref }: Pick<RecipientPageProps, 'backHref'>) {
 	return (
 		<>
-			<RecipientHeader isReply={isReply} />
+			<RecipientHeader backHref={backHref} />
 			<output className="sr-only">롤링페이퍼를 불러오는 중이에요</output>
 			<div aria-hidden="true" className="flex min-h-0 flex-1 flex-col overflow-y-auto">
 				<div className="flex shrink-0 flex-col gap-6 px-4 pt-3">

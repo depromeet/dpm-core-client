@@ -1,11 +1,17 @@
-import type { NextRequest } from 'next/server';
-
-import { getInvitationName } from '@/shared/invitation';
-
+import { getInvitationPreview } from '../_utils/get-invitation-preview';
 import { createInvitationImage } from './invitation-image';
 
-export function GET(request: NextRequest) {
-	const name = getInvitationName(request.nextUrl.searchParams.get('name'));
+interface RouteContext {
+	params: Promise<{ slug: string }>;
+}
 
-	return createInvitationImage(name);
+export async function GET(_request: Request, { params }: RouteContext) {
+	const { slug } = await params;
+	const invitation = await getInvitationPreview(slug);
+
+	if (!invitation) {
+		return new Response(null, { status: 404 });
+	}
+
+	return createInvitationImage(invitation.ownerName);
 }

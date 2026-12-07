@@ -14,5 +14,12 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-	matcher: ['/members/:path*', '/me', '/mypage', '/invite/:slug', '/signup/complete'],
+	matcher: [
+		'/members/:path*',
+		'/me',
+		'/mypage',
+		'/invite/:slug',
+		'/invite/:slug/rolling-papers/:path*',
+		'/signup/complete',
+	],
 };

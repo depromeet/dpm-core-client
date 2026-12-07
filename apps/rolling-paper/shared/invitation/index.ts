@@ -1,7 +1,7 @@
 export {
 	getInvitationImagePath,
-	getInvitationName,
 	getInvitationPath,
+	getInvitationRollingPapersPath,
 	getInvitationTitle,
 	invitationImageSize,
 } from './invitation';

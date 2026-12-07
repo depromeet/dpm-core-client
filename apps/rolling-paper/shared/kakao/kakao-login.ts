@@ -13,7 +13,7 @@ export function startKakaoLogin(invitationPath?: string) {
 		return;
 	}
 
-	saveSignupSource(invitationPath ? 'invite' : 'home');
+	saveSignupSource(invitationPath);
 
 	const loginUrl = new URL('/login/kakao', env.NEXT_PUBLIC_API_BASE_URL);
 	loginUrl.searchParams.set('client', 'rolling-paper');

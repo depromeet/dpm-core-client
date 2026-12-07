@@ -6,15 +6,15 @@ import { useRouter } from 'next/navigation';
 import { Button, Skeleton } from '@/shared/components/ui';
 import { AppLayout } from '@/shared/layout';
 
+import { useRecipientWriteHref } from './recipient-write-href';
+
 interface RecipientHeaderProps {
 	name?: string;
-	isReply: boolean;
+	backHref: string;
 }
 
-export function RecipientHeader({ name, isReply }: RecipientHeaderProps) {
+export function RecipientHeader({ name, backHref }: RecipientHeaderProps) {
 	const router = useRouter();
-
-	const listHref = isReply ? '/me' : '/members';
 
 	return (
 		<AppLayout.Header
@@ -22,7 +22,7 @@ export function RecipientHeader({ name, isReply }: RecipientHeaderProps) {
 			leftAddon={
 				<AppLayout.Header.Back
 					className="text-rp-label-night-assistive"
-					onBack={() => router.replace(listHref)}
+					onBack={() => router.replace(backHref)}
 					aria-label="뒤로가기"
 				/>
 			}
@@ -43,10 +43,11 @@ export function RecipientHeader({ name, isReply }: RecipientHeaderProps) {
 
 interface RecipientFooterProps {
 	name: string;
-	writeHref: string;
 }
 
-export function RecipientFooter({ name, writeHref }: RecipientFooterProps) {
+export function RecipientFooter({ name }: RecipientFooterProps) {
+	const writeHref = useRecipientWriteHref();
+
 	return (
 		<AppLayout.Footer className="pt-5 [--rp-wide-background-image:var(--background-image-rp-footer-night)]">
 			<Button asChild variant="gradient" className="w-full">
