@@ -7,7 +7,7 @@ import { Button } from '@/shared/components/ui';
 import { useHasMounted } from '@/shared/hooks';
 import { InvitationShareBottomSheet } from '@/shared/invitation';
 import { AppLayout } from '@/shared/layout';
-import { getSignupSource } from '@/shared/rolling-paper';
+import { getSignupSource, MemberRouteFrom } from '@/shared/rolling-paper';
 
 const mockInvitationOwner = { id: 1, name: '김나래' };
 
@@ -25,7 +25,7 @@ export function SignupCompleteFooter() {
 			<>
 				{invitationOwner ? (
 					<Button asChild variant="gradient">
-						<Link href={`/members/${invitationOwner.id}/write`}>
+						<Link href={`/members/${invitationOwner.id}/write?from=${MemberRouteFrom.Invite}`}>
 							{invitationOwner.name}님에게 롤링페이퍼 쓰기
 						</Link>
 					</Button>

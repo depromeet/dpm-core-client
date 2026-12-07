@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import type { ChangeEvent, CompositionEvent, FormEvent, MouseEvent } from 'react';
-import { useCallback, useState } from 'react';
+import { useRef, useState } from 'react';
 import {
 	Dialog,
 	DialogClose,
@@ -13,7 +13,14 @@ import {
 	Txt,
 	toast,
 } from '@depromeet/dpm-system';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 
+import { toApiError } from '@/shared/api';
+import {
+	rollingPaperMutations,
+	rollingPaperQueries,
+	type WriteRollingPaperRequest,
+} from '@/shared/api/rolling-paper';
 import { ChevronLeft, CircleAlert } from '@/shared/components/icons';
 import { Button } from '@/shared/components/ui';
 import { AppLayout } from '@/shared/layout';
@@ -21,17 +28,21 @@ import {
 	LetterDialogOverlay,
 	LetterPaperCard,
 	MemberRouteFrom,
-	saveSentLetter,
 	type LetterPaper,
 } from '@/shared/rolling-paper';
 import { cn } from '@/shared/utils';
 
-import type { Member } from '../../../_data/member';
 import { ComposeConfirmation } from './compose-confirmation';
 import { ComposeOptions } from './compose-options';
 
 const maxCharacters = 200;
-const sender = '홍길동';
+const mockSenderName = '홍길동';
+const stationeryByPaper = {
+	holly: 'HOLLY',
+	bells: 'BELL',
+	tree: 'TREE',
+	snowman: 'SNOWMAN',
+} satisfies Record<LetterPaper, WriteRollingPaperRequest['body']['stationery']>;
 const messagePlaceholder = '이곳을 눌러 메세지를 작성해주세요.';
 const messageClassName =
 	'text-rp-label-night min-h-0 flex-1 overflow-hidden text-base/6 font-normal wrap-break-word whitespace-pre-wrap';
@@ -85,44 +96,64 @@ function handleEditorSurfaceMouseDown(event: MouseEvent<HTMLElement>) {
 	}
 }
 
+const syncEditorViewport = (dialog: HTMLFormElement | null) => {
+	const viewport = window.visualViewport;
+	if (!dialog || !viewport) {
+		return;
+	}
+
+	const updateViewport = () => {
+		dialog.style.setProperty('--letter-dialog-height', `${viewport.height}px`);
+		dialog.style.setProperty('--letter-dialog-offset', `${viewport.offsetTop}px`);
+	};
+
+	updateViewport();
+	viewport.addEventListener('resize', updateViewport);
+	viewport.addEventListener('scroll', updateViewport);
+
+	return () => {
+		viewport.removeEventListener('resize', updateViewport);
+		viewport.removeEventListener('scroll', updateViewport);
+	};
+};
+
 interface ComposeFormProps {
-	member: Member;
+	member: { id: number; name: string };
+	senderName?: string;
 	from?: MemberRouteFrom;
 }
 
-export function ComposeForm({ member, from }: ComposeFormProps) {
+export function ComposeForm({ member, senderName = mockSenderName, from }: ComposeFormProps) {
 	const [message, setMessage] = useState('');
 	const [paper, setPaper] = useState<LetterPaper>('holly');
 	const [isSecret, setIsSecret] = useState(false);
 	const [isEditorOpen, setIsEditorOpen] = useState(false);
 
+	const requestKey = useRef<string | null>(null);
+
 	const router = useRouter();
+	const queryClient = useQueryClient();
+	const { mutate: writeToMember, isPending } = useMutation({
+		...rollingPaperMutations.writeToMember,
+		onSuccess: () => finishMemberWrite(),
+		onError: async (error) => {
+			const { status, code, message: errorMessage } = await toApiError(error);
+			const wasAlreadySent = status === 409 && code === 'ROLLING_PAPER-409-01';
+
+			if (wasAlreadySent) {
+				await finishMemberWrite();
+				return;
+			}
+
+			toast.error(errorMessage);
+		},
+	});
 
 	const isReply = from === MemberRouteFrom.Me;
 	const recipientHref = `/members/${member.id}`;
 	const backHref = isReply ? '/me' : recipientHref;
-	const canSend = Boolean(message.trim());
-
-	const syncEditorViewport = useCallback((dialog: HTMLFormElement | null) => {
-		const viewport = window.visualViewport;
-		if (!dialog || !viewport) {
-			return;
-		}
-
-		const updateViewport = () => {
-			dialog.style.setProperty('--letter-dialog-height', `${viewport.height}px`);
-			dialog.style.setProperty('--letter-dialog-offset', `${viewport.offsetTop}px`);
-		};
-
-		updateViewport();
-		viewport.addEventListener('resize', updateViewport);
-		viewport.addEventListener('scroll', updateViewport);
-
-		return () => {
-			viewport.removeEventListener('resize', updateViewport);
-			viewport.removeEventListener('scroll', updateViewport);
-		};
-	}, []);
+	const content = message.trim();
+	const canSend = content.length > 0 && !isPending;
 
 	const handleFinishEditing = (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
@@ -144,18 +175,8 @@ export function ComposeForm({ member, from }: ComposeFormProps) {
 		router.replace(backHref);
 	};
 
-	const handleSend = () => {
-		saveSentLetter({
-			id: Array.from(crypto.getRandomValues(new Uint32Array(4)), (value) =>
-				value.toString(16).padStart(8, '0'),
-			).join(''),
-			recipientId: String(member.id),
-			message: message.trim(),
-			paper,
-			isSecret,
-			sentAt: new Date().toISOString(),
-		});
-		toast.success(from === MemberRouteFrom.Invite ? '롤링페이퍼를 보냈어요' : '롤페를 보냈어요', {
+	const finishSending = () => {
+		toast.success('롤링페이퍼를 보냈어요', {
 			position: 'bottom-center',
 			style: { marginBottom: 'calc(2.5rem + max(1.25rem, var(--spacing-safe-area-bottom)))' },
 		});
@@ -164,6 +185,38 @@ export function ComposeForm({ member, from }: ComposeFormProps) {
 			return;
 		}
 		router.replace(isReply ? `${recipientHref}?from=${MemberRouteFrom.Me}` : recipientHref);
+	};
+
+	const finishMemberWrite = async () => {
+		await Promise.all([
+			queryClient.invalidateQueries({
+				queryKey: rollingPaperQueries.memberRollingPapers(member.id).queryKey,
+			}),
+			queryClient.invalidateQueries({ queryKey: rollingPaperQueries.recipients.queryKey }),
+		]);
+		finishSending();
+	};
+
+	const handleSend = () => {
+		if (!canSend) {
+			return;
+		}
+
+		if (from !== undefined) {
+			finishSending();
+			return;
+		}
+
+		requestKey.current ??= crypto.randomUUID();
+		writeToMember({
+			path: { memberId: member.id },
+			body: {
+				content,
+				stationery: stationeryByPaper[paper],
+				visibility: isSecret ? 'PRIVATE' : 'PUBLIC',
+				requestKey: requestKey.current,
+			},
+		});
 	};
 
 	return (
@@ -192,9 +245,13 @@ export function ComposeForm({ member, from }: ComposeFormProps) {
 				</AppLayout.Header>
 				<div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
 					<section className="flex shrink-0 flex-col items-center gap-3 px-9 py-5">
-						<LetterPaperCard recipient={member.name} sender={sender} paper={paper}>
+						<LetterPaperCard recipient={member.name} sender={senderName} paper={paper}>
 							<p className={messageClassName}>
-								{message || <span className="text-rp-label-night/50">{messagePlaceholder}</span>}
+								{message ? (
+									message
+								) : (
+									<span className="text-rp-label-night/50">{messagePlaceholder}</span>
+								)}
 							</p>
 							<DialogTrigger asChild>
 								<button
@@ -220,7 +277,7 @@ export function ComposeForm({ member, from }: ComposeFormProps) {
 						onVisibilityChange={setIsSecret}
 					/>
 					<AppLayout.Footer className="pt-3">
-						<ComposeConfirmation kind="send" onConfirm={handleSend}>
+						<ComposeConfirmation kind="send" onConfirm={handleSend} isPending={isPending}>
 							<Button
 								variant="gradient"
 								type="button"
@@ -262,7 +319,12 @@ export function ComposeForm({ member, from }: ComposeFormProps) {
 							</button>
 						}
 					/>
-					<ComposeEditorMessage initialMessage={message} recipient={member.name} paper={paper} />
+					<ComposeEditorMessage
+						initialMessage={message}
+						recipient={member.name}
+						senderName={senderName}
+						paper={paper}
+					/>
 				</form>
 			</DialogContent>
 		</Dialog>
@@ -272,10 +334,16 @@ export function ComposeForm({ member, from }: ComposeFormProps) {
 interface ComposeEditorMessageProps {
 	initialMessage: string;
 	recipient: string;
+	senderName: string;
 	paper: LetterPaper;
 }
 
-function ComposeEditorMessage({ initialMessage, recipient, paper }: ComposeEditorMessageProps) {
+function ComposeEditorMessage({
+	initialMessage,
+	recipient,
+	senderName,
+	paper,
+}: ComposeEditorMessageProps) {
 	const [editingMessage, setEditingMessage] = useState(initialMessage);
 	const characterCount = Array.from(editingMessage).length;
 
@@ -296,7 +364,7 @@ function ComposeEditorMessage({ initialMessage, recipient, paper }: ComposeEdito
 			onMouseDown={handleEditorSurfaceMouseDown}
 			className="scrollbar-none flex min-h-0 flex-col items-center gap-2 overflow-x-hidden overflow-y-auto overscroll-y-none px-9 py-2"
 		>
-			<LetterPaperCard recipient={recipient} sender={sender} paper={paper} className="shrink-0">
+			<LetterPaperCard recipient={recipient} sender={senderName} paper={paper} className="shrink-0">
 				<Textarea
 					name="message"
 					rows={4}
