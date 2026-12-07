@@ -6,6 +6,9 @@ export const rollingPaperMutations = {
 	writeToMember: mutationOptions({
 		mutationFn: rollingPaperService.writeToMember,
 	}),
+	writeViaInvite: mutationOptions({
+		mutationFn: rollingPaperService.writeViaInvite,
+	}),
 	createInvite: mutationOptions({
 		mutationFn: rollingPaperService.createInvite,
 	}),

@@ -30,6 +30,18 @@ export const rollingPaperQueries = {
 			queryKey: [...allKey, 'members', memberId, 'rolling-papers'],
 			queryFn: () => rollingPaperService.memberRollingPapers(memberId),
 		}),
+	invitationPreview: (slug: string) =>
+		queryOptions({
+			queryKey: [...allKey, 'invites', slug, 'preview'],
+			queryFn: () => rollingPaperService.invitationPreview(slug),
+		}),
+	inviteRollingPapers: (slug: string) => {
+		const queryKey: (string | number)[] = [...allKey, 'invites', slug, 'rolling-papers'];
+		return queryOptions({
+			queryKey,
+			queryFn: () => rollingPaperService.inviteRollingPapers(slug),
+		});
+	},
 	createInvite: queryOptions({
 		queryKey: [...allKey, 'create-invite'],
 		queryFn: rollingPaperService.createInvite,

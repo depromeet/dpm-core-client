@@ -19,6 +19,12 @@ export interface CreateInviteResponse {
 	inviteSlug: string;
 }
 
+export interface InvitationPreviewResponse {
+	ownerName: string;
+	receivedCount: number;
+	isMine: boolean;
+}
+
 export interface RollingPaperRecipient {
 	memberId: number;
 	name: string;
@@ -59,6 +65,13 @@ export interface WriteRollingPaperRequest {
 
 export interface WriteRollingPaperResponse {
 	rollingPaperId: number;
+}
+
+export interface WriteViaInviteRequest {
+	path: {
+		slug: string;
+	};
+	body: WriteRollingPaperRequest['body'];
 }
 
 export interface RollingPaperPageItem {
