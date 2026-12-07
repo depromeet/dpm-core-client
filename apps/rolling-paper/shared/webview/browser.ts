@@ -19,18 +19,11 @@ function parseAppPlatform(value: string | null | undefined): AppPlatform | null 
 
 export function parseDPMAppUserAgent(userAgent: string): DPMAppInfo {
 	const match = userAgent.match(appPattern);
-	if (!match) {
-		return {
-			isApp: false,
-			appVersion: null,
-			platform: null,
-		};
-	}
+	const [, appVersion, platform] = match ?? [];
 
-	const [, appVersion, platform] = match;
 	return {
-		isApp: true,
-		appVersion,
-		platform: parseAppPlatform(platform.toLowerCase()),
+		isApp: match !== null,
+		appVersion: appVersion ?? null,
+		platform: parseAppPlatform(platform?.toLowerCase()),
 	};
 }

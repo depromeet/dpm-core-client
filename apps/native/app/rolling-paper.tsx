@@ -1,8 +1,10 @@
+import { useEffect, useState } from 'react';
 import { bridge, createWebView } from '@webview-bridge/react-native';
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
-import { Linking, Platform, StyleSheet } from 'react-native';
+import { Linking, Platform, StyleSheet, View } from 'react-native';
 
+import { RollingPaperLoading } from '@/components/rolling-paper-loading';
 import { getRollingPaperSession, getRollingPaperUrl } from '@/lib/rolling-paper-session';
 
 const rollingPaperBridge = bridge({
@@ -24,9 +26,19 @@ const rollingPaperBridge = bridge({
 });
 
 const { WebView } = createWebView({ bridge: rollingPaperBridge });
+const screenReadyMessage = JSON.stringify({ type: 'rollingPaperScreenReady' });
 
 export default function RollingPaperScreen() {
+	const [isLoading, setIsLoading] = useState(true);
 	const url = getRollingPaperUrl();
+
+	useEffect(() => {
+		if (!isLoading) {
+			return;
+		}
+		const timeout = setTimeout(() => setIsLoading(false), 15_000);
+		return () => clearTimeout(timeout);
+	}, [isLoading]);
 
 	if (!url) {
 		return null;
@@ -36,21 +48,42 @@ export default function RollingPaperScreen() {
 	const platform = Platform.OS === 'ios' ? 'iOS' : 'Android';
 
 	return (
-		<WebView
-			style={styles.webview}
-			source={{ uri: url.href }}
-			originWhitelist={[url.origin]}
-			onShouldStartLoadWithRequest={({ url: destination }) => {
-				try {
-					return new URL(destination).origin === url.origin;
-				} catch {
-					return false;
-				}
-			}}
-			applicationNameForUserAgent={`DPMApp/${version} (${platform}) DPMRollingPaperWebView`}
-			webviewDebuggingEnabled={__DEV__}
-		/>
+		<View style={styles.container}>
+			<WebView
+				style={styles.webview}
+				source={{ uri: url.href }}
+				allowsInlineMediaPlayback
+				mediaPlaybackRequiresUserAction={Platform.OS !== 'ios'}
+				originWhitelist={[url.origin]}
+				onShouldStartLoadWithRequest={({ url: destination }) => {
+					try {
+						return new URL(destination).origin === url.origin;
+					} catch {
+						return false;
+					}
+				}}
+				applicationNameForUserAgent={`DPMApp/${version} (${platform}) DPMRollingPaperWebView`}
+				accessibilityElementsHidden={isLoading}
+				importantForAccessibility={isLoading ? 'no-hide-descendants' : 'auto'}
+				onMessage={({ nativeEvent }) => {
+					if (nativeEvent.data === screenReadyMessage) {
+						setIsLoading(false);
+					}
+				}}
+				onError={() => setIsLoading(false)}
+				onHttpError={({ nativeEvent }) => {
+					if (nativeEvent.url === url.href) {
+						setIsLoading(false);
+					}
+				}}
+				webviewDebuggingEnabled={__DEV__}
+			/>
+			{isLoading ? <RollingPaperLoading /> : null}
+		</View>
 	);
 }
 
-const styles = StyleSheet.create({ webview: { flex: 1 } });
+const styles = StyleSheet.create({
+	container: { flex: 1, backgroundColor: '#02071c' },
+	webview: { flex: 1 },
+});
