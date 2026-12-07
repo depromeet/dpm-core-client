@@ -1,5 +1,10 @@
 import { api, type BaseResponse } from '../instance';
-import type { CreateInviteResponse, EventResponse, MyInfoResponse } from './models';
+import type {
+	CreateInviteResponse,
+	EventResponse,
+	MyInfoResponse,
+	RecipientsResponse,
+} from './models';
 
 export const rollingPaperService = {
 	event: async () => {
@@ -8,6 +13,12 @@ export const rollingPaperService = {
 	},
 	myInfo: async () => {
 		const { data } = await api.get<BaseResponse<MyInfoResponse>>('v3/rolling-papers/me').json();
+		return data;
+	},
+	recipients: async () => {
+		const { data } = await api
+			.get<BaseResponse<RecipientsResponse>>('v3/rolling-papers/recipients')
+			.json();
 		return data;
 	},
 	createInvite: async () => {
