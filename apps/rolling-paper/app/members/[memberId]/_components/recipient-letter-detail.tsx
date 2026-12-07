@@ -11,26 +11,35 @@ import {
 	Txt,
 } from '@depromeet/dpm-system';
 
+import type { RollingPaperPageItem } from '@/shared/api/rolling-paper';
 import { ChevronLeft } from '@/shared/components/icons';
 import { Button } from '@/shared/components/ui';
 import { AppLayout } from '@/shared/layout';
-import { formatElapsedTime, LetterDialogOverlay, LetterPaperCard } from '@/shared/rolling-paper';
-
-import type { ReadableLetterPreview } from '../_data/mock-letters';
+import {
+	formatElapsedTime,
+	LetterDialogOverlay,
+	type LetterPaper,
+	LetterPaperCard,
+} from '@/shared/rolling-paper';
 
 interface RecipientLetterDetailProps {
-	letter: ReadableLetterPreview;
+	letter: RollingPaperPageItem;
+	paper: LetterPaper;
+	sender: string;
 	recipient: string;
 	writeHref: string;
 }
 
 export function RecipientLetterDetail({
 	letter,
+	paper,
+	sender,
 	recipient,
 	writeHref,
 }: RecipientLetterDetailProps) {
 	const [isOpen, setIsOpen] = useState(false);
-	const { sender, message, paper, sentAt, isSecret } = letter;
+	const { content, createdAt, visibility } = letter;
+	const isPrivate = visibility === 'PRIVATE';
 
 	const handleBackgroundClick = ({ currentTarget, target }: MouseEvent<HTMLDivElement>) => {
 		if (target === currentTarget) {
@@ -43,7 +52,7 @@ export function RecipientLetterDetail({
 			<DialogTrigger asChild>
 				<button
 					type="button"
-					aria-label={`${sender}님이 쓴 ${isSecret ? '비밀 ' : ''}롤링페이퍼 상세 보기`}
+					aria-label={`${sender}님이 쓴 ${isPrivate ? '비밀 ' : ''}롤링페이퍼 상세 보기`}
 					className="focus-visible:outline-rp-sora absolute inset-0 cursor-pointer rounded-[inherit] focus-visible:outline-2 focus-visible:-outline-offset-2"
 				/>
 			</DialogTrigger>
@@ -82,9 +91,13 @@ export function RecipientLetterDetail({
 					<article className="pointer-events-none my-auto flex w-full shrink-0 flex-col gap-8 px-4 py-[calc(3rem+max(var(--spacing-safe-area-top),var(--spacing-safe-area-bottom)))]">
 						<div className="mx-5 flex min-w-0 flex-col gap-3">
 							<div className="flex items-center justify-end gap-1.5 text-xs/4">
-								<time dateTime={sentAt}>{formatElapsedTime(sentAt)}</time>
-								<span aria-hidden="true" className="h-3.5 w-px bg-white/45" />
-								<span>{isSecret ? '비밀' : '전체 공개'}</span>
+								{createdAt && (
+									<>
+										<time dateTime={createdAt}>{formatElapsedTime(createdAt)}</time>
+										<span aria-hidden="true" className="h-3.5 w-px bg-white/45" />
+									</>
+								)}
+								<span>{isPrivate ? '비밀' : '전체 공개'}</span>
 							</div>
 							<LetterPaperCard
 								recipient={recipient}
@@ -96,7 +109,7 @@ export function RecipientLetterDetail({
 									variant="body2"
 									className="drop-shadow-rp-letter min-h-0 flex-1 overflow-y-auto wrap-break-word whitespace-pre-wrap"
 								>
-									{message}
+									{content}
 								</Txt>
 							</LetterPaperCard>
 						</div>

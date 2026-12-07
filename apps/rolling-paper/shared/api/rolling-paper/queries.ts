@@ -25,6 +25,11 @@ export const rollingPaperQueries = {
 		queryFn: rollingPaperService.recipients,
 		staleTime: ms.minutes(3),
 	}),
+	memberRollingPapers: (memberId: number) =>
+		queryOptions({
+			queryKey: [...allKey, 'members', memberId, 'rolling-papers'],
+			queryFn: () => rollingPaperService.memberRollingPapers(memberId),
+		}),
 	createInvite: queryOptions({
 		queryKey: [...allKey, 'create-invite'],
 		queryFn: rollingPaperService.createInvite,

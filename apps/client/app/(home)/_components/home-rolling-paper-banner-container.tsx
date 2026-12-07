@@ -17,7 +17,7 @@ export async function HomeRollingPaperBannerContainer() {
 
 async function getRollingPaperEventStatus(): Promise<RollingPaperEventResponse['status'] | null> {
 	try {
-		const url = new URL('/v3/rolling-papers/event', BASE_URL);
+		const url = new URL('/v1/rolling-papers/event', BASE_URL);
 		const response = await fetch(url, { cache: 'no-store' });
 
 		if (!response.ok) {

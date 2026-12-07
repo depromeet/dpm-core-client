@@ -34,7 +34,7 @@ export default async function Page() {
 				...rollingPaperQueries.myInfo,
 				queryFn: async () => {
 					const { data } = await api
-						.get<BaseResponse<MyInfoResponse>>('v3/rolling-papers/me', {
+						.get<BaseResponse<MyInfoResponse>>('v1/rolling-papers/me', {
 							context: { accessToken },
 							cache: 'no-store',
 							redirect: 'error',

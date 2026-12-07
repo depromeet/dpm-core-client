@@ -384,6 +384,9 @@ importers:
       '@depromeet/dpm-system':
         specifier: 2026.12.1
         version: 2026.12.1(@types/react-dom@19.1.11(@types/react@19.1.17))(@types/react@19.1.17)(react-dom@19.1.10(react@19.1.10))(react@19.1.10)(tailwindcss@4.2.1)
+      '@suspensive/react':
+        specifier: ^3.19.2
+        version: 3.19.2(react@19.1.10)
       '@tanstack/react-query':
         specifier: ^5.108.4
         version: 5.108.4(@types/react@19.1.17)(react@19.1.10)
@@ -11636,6 +11639,10 @@ snapshots:
   '@suspensive/react@3.19.2(react@19.1.0)':
     dependencies:
       react: 19.1.0
+
+  '@suspensive/react@3.19.2(react@19.1.10)':
+    dependencies:
+      react: 19.1.10
 
   '@swc/counter@0.1.3': {}
 

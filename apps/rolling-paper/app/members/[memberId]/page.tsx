@@ -1,4 +1,7 @@
+import { redirect } from 'next/navigation';
+
 import { AppLayout } from '@/shared/layout';
+import { MemberRouteFrom } from '@/shared/rolling-paper';
 import { cn } from '@/shared/utils';
 
 import { RecipientPage } from './_components';
@@ -6,11 +9,19 @@ import styles from './page.module.css';
 
 interface PageProps {
 	params: Promise<{ memberId: string }>;
-	searchParams: Promise<{ from?: string }>;
+	searchParams: Promise<{ from?: string | string[] }>;
 }
 
 export default async function Page({ params, searchParams }: PageProps) {
-	const [{ memberId }, { from }] = await Promise.all([params, searchParams]);
+	const [{ memberId: rawMemberId }, { from }] = await Promise.all([params, searchParams]);
+	const memberId = Number(rawMemberId);
+	const isReply = from === MemberRouteFrom.Me;
+	const isValidFrom = from === undefined || isReply;
+
+	const isInvalidAccess = Number.isNaN(memberId) || !isValidFrom;
+	if (isInvalidAccess) {
+		redirect('/');
+	}
 
 	return (
 		<AppLayout
@@ -19,7 +30,7 @@ export default async function Page({ params, searchParams }: PageProps) {
 				styles.page,
 			)}
 		>
-			<RecipientPage memberId={memberId} isReply={from === 'me'} />
+			<RecipientPage memberId={memberId} isReply={isReply} />
 		</AppLayout>
 	);
 }

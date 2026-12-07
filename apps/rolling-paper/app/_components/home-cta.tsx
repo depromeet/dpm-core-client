@@ -35,7 +35,7 @@ export function HomeCta({ member, isBeforeEvent }: HomeCtaProps) {
 
 	return (
 		<AppLayout.Footer className={cn('pt-11', homeFooterBackground)}>
-			{/* GET /v3/rolling-papers/me의 isDeeper로 디퍼/외부인 화면을 분기 처리 */}
+			{/* GET /v1/rolling-papers/me의 isDeeper로 디퍼/외부인 화면을 분기 처리 */}
 			{member.isDeeper ? (
 				<Button asChild variant="navy">
 					<Link href="/members">롤링페이퍼 쓰기</Link>

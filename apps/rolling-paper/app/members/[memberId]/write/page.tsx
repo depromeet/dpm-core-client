@@ -1,14 +1,25 @@
+import { redirect } from 'next/navigation';
+
 import { AppLayout } from '@/shared/layout';
+import { MemberRouteFrom } from '@/shared/rolling-paper';
 
 import { ComposePage } from './_components';
 
 interface PageProps {
 	params: Promise<{ memberId: string }>;
-	searchParams: Promise<{ from?: 'me' | 'invite' }>;
+	searchParams: Promise<{ from?: string | string[] }>;
 }
 
 export default async function Page({ params, searchParams }: PageProps) {
-	const [{ memberId }, { from }] = await Promise.all([params, searchParams]);
+	const [{ memberId: rawMemberId }, { from }] = await Promise.all([params, searchParams]);
+	const memberId = Number(rawMemberId);
+	const isValidFrom =
+		from === undefined || from === MemberRouteFrom.Me || from === MemberRouteFrom.Invite;
+
+	const isInvalidAccess = Number.isNaN(memberId) || !isValidFrom;
+	if (isInvalidAccess) {
+		redirect('/');
+	}
 
 	return (
 		<AppLayout

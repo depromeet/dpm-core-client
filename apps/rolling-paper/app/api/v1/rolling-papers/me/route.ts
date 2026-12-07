@@ -13,7 +13,7 @@ export async function GET(request: NextRequest) {
 
 	try {
 		const response = await api
-			.get('v3/rolling-papers/recipients', {
+			.get('v1/rolling-papers/me', {
 				context: { accessToken },
 				cache: 'no-store',
 				redirect: 'error',
