@@ -6,7 +6,7 @@ const headers = { 'Cache-Control': 'no-store' };
 
 export async function GET() {
 	try {
-		const response = await api.get('v3/rolling-papers/event', { cache: 'no-store' }).json();
+		const response = await api.get('v1/rolling-papers/event', { cache: 'no-store' }).json();
 		return NextResponse.json(response, { headers });
 	} catch (error) {
 		const apiError = await toApiError(error);

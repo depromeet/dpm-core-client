@@ -15,7 +15,7 @@ export async function POST(request: NextRequest) {
 	}
 
 	try {
-		const response = await api.post('v3/rolling-papers/me/invite', {
+		const response = await api.post('v1/rolling-papers/me/invite', {
 			context: { accessToken },
 			cache: 'no-store',
 			redirect: 'error',
