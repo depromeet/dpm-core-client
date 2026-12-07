@@ -42,10 +42,29 @@ export interface RollingPaperParticipant {
 	part?: Part;
 }
 
+type RollingPaperStationery = 'HOLLY' | 'BELL' | 'TREE' | 'SNOWMAN';
+type RollingPaperVisibility = 'PUBLIC' | 'PRIVATE';
+
+export interface WriteRollingPaperRequest {
+	path: {
+		memberId: number;
+	};
+	body: {
+		stationery: RollingPaperStationery;
+		content: string;
+		visibility: RollingPaperVisibility;
+		requestKey: string;
+	};
+}
+
+export interface WriteRollingPaperResponse {
+	rollingPaperId: number;
+}
+
 export interface RollingPaperPageItem {
 	rollingPaperId: number;
-	stationery: 'HOLLY' | 'BELL' | 'TREE' | 'SNOWMAN';
-	visibility: 'PUBLIC' | 'PRIVATE';
+	stationery: RollingPaperStationery;
+	visibility: RollingPaperVisibility;
 	writtenByMe: boolean;
 	isSecret: boolean;
 	sender?: RollingPaperParticipant | null;
