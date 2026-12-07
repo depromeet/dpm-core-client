@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import Script from 'next/script';
-import { type MouseEvent, type ReactElement, useRef } from 'react';
+import type { ReactElement } from 'react';
 import {
 	Drawer,
 	DrawerContent,
@@ -12,8 +12,10 @@ import {
 	DrawerTrigger,
 	toast,
 } from '@depromeet/dpm-system';
+import { useMutation } from '@tanstack/react-query';
 
 import kakaoShare from '@/public/kakao/kakao-share.png';
+import { rollingPaperMutations } from '@/shared/api/rolling-paper';
 import { env } from '@/shared/config';
 
 import { LinkIcon } from '../components/icons';
@@ -24,20 +26,37 @@ import {
 	invitationImageSize,
 } from './invitation';
 
-const invitationName = '홍길동';
+const mockInvitationName = '홍길동';
 const kakaoJavaScriptKey = env.NEXT_PUBLIC_KAKAO_JAVASCRIPT_KEY;
 
 interface InvitationShareBottomSheetProps {
 	children: ReactElement;
+	// 다른 화면들에서 타입 에러가 나기 때문에 임시로 optional 선언
+	memberName?: string;
 }
 
-export function InvitationShareBottomSheet({ children }: InvitationShareBottomSheetProps) {
-	const invitationId = useRef<string | null>(null);
+export function InvitationShareBottomSheet({
+	children,
+	memberName,
+}: InvitationShareBottomSheetProps) {
+	const { data, isError, isPending, mutate } = useMutation(rollingPaperMutations.createInvite);
+	const isLiveInvite = memberName !== undefined;
+	const invitationName = memberName ?? mockInvitationName;
+	const isInviteReady = !isLiveInvite || !!data;
 
-	const getInvitationId = () =>
-		(invitationId.current ??= crypto.randomUUID?.() ?? createUuidOnHttp());
+	const invitationId = data?.inviteSlug;
+
+	const handleOpenChange = (open: boolean) => {
+		if (open && isLiveInvite && !data && !isPending) {
+			mutate();
+		}
+	};
 
 	const handleShareOnKakaoTalk = async () => {
+		if (!invitationId) {
+			return;
+		}
+
 		try {
 			const kakao = window.Kakao;
 
@@ -53,11 +72,14 @@ export function InvitationShareBottomSheet({ children }: InvitationShareBottomSh
 				kakao.init(kakaoJavaScriptKey);
 			}
 
-			const id = getInvitationId();
-			const url = new URL(getInvitationPath(id, invitationName), window.location.origin).href;
+			const url = new URL(getInvitationPath(invitationId, invitationName), window.location.origin)
+				.href;
 			const link = { mobileWebUrl: url, webUrl: url };
 
-			const imageUrl = new URL(getInvitationImagePath(id, invitationName), window.location.origin);
+			const imageUrl = new URL(
+				getInvitationImagePath(invitationId, invitationName),
+				window.location.origin,
+			);
 
 			await kakao.Share.sendDefault({
 				objectType: 'feed',
@@ -77,19 +99,16 @@ export function InvitationShareBottomSheet({ children }: InvitationShareBottomSh
 		}
 	};
 
-	const handleCopyLink = async (event: MouseEvent<HTMLButtonElement>) => {
-		const button = event.currentTarget;
+	const handleCopyLink = async () => {
+		if (!invitationId) {
+			return;
+		}
 
 		try {
-			const id = getInvitationId();
-			const url = new URL(getInvitationPath(id, invitationName), window.location.origin).href;
+			const url = new URL(getInvitationPath(invitationId, invitationName), window.location.origin)
+				.href;
 
-			if (navigator.clipboard?.writeText) {
-				await navigator.clipboard.writeText(url);
-			} else if (!copyOnHttp(url, button)) {
-				throw new Error('Clipboard copy failed');
-			}
-
+			await navigator.clipboard.writeText(url);
 			toast.success('링크를 복사했어요');
 		} catch {
 			toast.error('링크를 복사할 수 없어요');
@@ -97,7 +116,7 @@ export function InvitationShareBottomSheet({ children }: InvitationShareBottomSh
 	};
 
 	return (
-		<Drawer noBodyStyles repositionInputs={false}>
+		<Drawer noBodyStyles repositionInputs={false} onOpenChange={handleOpenChange}>
 			{kakaoJavaScriptKey ? (
 				<Script
 					src="https://t1.kakaocdn.net/kakao_js_sdk/2.8.5/kakao.min.js"
@@ -120,11 +139,12 @@ export function InvitationShareBottomSheet({ children }: InvitationShareBottomSh
 						친구가 링크로 들어와 내게 롤링페이퍼를 써줄 수 있어요
 					</DrawerDescription>
 				</DrawerHeader>
-				<div className="flex justify-center gap-6 px-4 pt-5">
+				<div className="flex justify-center gap-6 px-4 pt-5" aria-busy={isPending}>
 					<button
 						type="button"
+						disabled={!isInviteReady}
 						onClick={handleShareOnKakaoTalk}
-						className="flex flex-col items-center gap-2 text-sm text-label-tertiary"
+						className="flex flex-col items-center gap-2 text-sm text-label-tertiary disabled:opacity-40"
 					>
 						<span className="bg-kakao grid size-14 place-items-center rounded-full pt-0.75">
 							<Image src={kakaoShare} alt="" width={31} height={31} />
@@ -133,8 +153,9 @@ export function InvitationShareBottomSheet({ children }: InvitationShareBottomSh
 					</button>
 					<button
 						type="button"
+						disabled={!isInviteReady}
 						onClick={handleCopyLink}
-						className="flex flex-col items-center gap-2 text-sm text-label-tertiary"
+						className="flex flex-col items-center gap-2 text-sm text-label-tertiary disabled:opacity-40"
 					>
 						<span className="text-rp-night-900 grid size-14 place-items-center rounded-full border border-line-normal bg-background-normal">
 							<LinkIcon />
@@ -142,45 +163,15 @@ export function InvitationShareBottomSheet({ children }: InvitationShareBottomSh
 						링크 복사
 					</button>
 				</div>
+				{isError ? (
+					<div className="mt-4 px-4 text-center text-sm">
+						<output className="block">초대장 링크를 만들지 못했어요.</output>
+						<button type="button" className="mt-2 underline" onClick={() => mutate()}>
+							다시 시도
+						</button>
+					</div>
+				) : null}
 			</DrawerContent>
 		</Drawer>
 	);
-}
-
-function createUuidOnHttp() {
-	const bytes = crypto.getRandomValues(new Uint8Array(16));
-	const view = new DataView(bytes.buffer);
-	view.setUint8(6, (view.getUint8(6) & 0x0f) | 0x40);
-	view.setUint8(8, (view.getUint8(8) & 0x3f) | 0x80);
-
-	const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
-
-	return [
-		hex.slice(0, 8),
-		hex.slice(8, 12),
-		hex.slice(12, 16),
-		hex.slice(16, 20),
-		hex.slice(20),
-	].join('-');
-}
-
-function copyOnHttp(url: string, button: HTMLButtonElement) {
-	const field = document.createElement('textarea');
-	field.value = url;
-	field.readOnly = true;
-	field.tabIndex = -1;
-	field.style.cssText = 'position:fixed;left:0;top:0;opacity:0;pointer-events:none;font-size:16px';
-	const container = button.closest('[role="dialog"]') ?? document.body;
-	container.append(field);
-
-	try {
-		field.focus({ preventScroll: true });
-		field.select();
-		field.setSelectionRange(0, url.length);
-		// 휴대폰 LAN HTTP에서는 Clipboard API를 사용할 수 없음.
-		return document.execCommand('copy');
-	} finally {
-		field.remove();
-		button.focus({ preventScroll: true });
-	}
 }

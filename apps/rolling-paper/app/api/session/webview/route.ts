@@ -43,6 +43,10 @@ export async function POST(request: NextRequest) {
 		}
 
 		const response = new NextResponse(null, { status: 204, headers });
+		const hasSameSession =
+			request.cookies.get(accessCookieName)?.value === accessToken &&
+			request.cookies.get(refreshCookieName)?.value === refreshToken;
+		response.headers.set('X-Rolling-Paper-Session', hasSameSession ? 'unchanged' : 'changed');
 		response.cookies.set(accessCookieName, accessToken, sessionCookieOptions);
 		response.cookies.set(refreshCookieName, refreshToken, sessionCookieOptions);
 		return response;

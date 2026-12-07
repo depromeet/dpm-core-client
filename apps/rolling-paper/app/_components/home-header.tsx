@@ -13,14 +13,12 @@ import {
 	useOpenExternalUrl,
 } from '@/shared/webview';
 
-// TODO: 유저 인증 이후 디퍼가 아니면 마이페이지 보여주기
-const showMyPage = false;
-
 const subscribeToHydration = () => () => {};
 const getClientSnapshot = () => true;
 const getServerSnapshot = () => false;
 
-export function HomeHeader() {
+// TODO: 유저 인증 이후 디퍼가 아니면 마이페이지 보여주기
+export function HomeHeader({ showMyPage }: { showMyPage: boolean }) {
 	const { isApp } = useAppConfig();
 	const { openExternalUrl } = useOpenExternalUrl();
 
@@ -31,18 +29,20 @@ export function HomeHeader() {
 	);
 	const { isWebViewBridgeAvailable, isNativeMethodAvailable } = useBridgeStatus();
 	const closeRollingPaper = useBridgeStore((bridge) => bridge.closeRollingPaper);
-	const canClose =
-		isHydrated && isApp && isWebViewBridgeAvailable && isNativeMethodAvailable('closeRollingPaper');
+	const hasCloseMethod = isNativeMethodAvailable('closeRollingPaper');
+	const canClose = isHydrated && isWebViewBridgeAvailable && hasCloseMethod;
+	const showBackButton = isApp && (!isHydrated || !isWebViewBridgeAvailable || hasCloseMethod);
 
 	return (
 		<AppLayout.Header
 			sticky={false}
 			className="bg-rp-night-950 relative z-10"
 			leftAddon={
-				canClose ? (
+				showBackButton ? (
 					<AppLayout.Header.Back
 						className="text-rp-label-night flex size-11 items-center"
 						onBack={closeRollingPaper}
+						disabled={!canClose}
 						aria-label="뒤로가기"
 					/>
 				) : null
