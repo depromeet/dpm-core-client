@@ -2,9 +2,9 @@
 
 import { useEffect } from 'react';
 
+import { RouteError } from '@/shared/components';
 import { notifyScreenReady } from '@/shared/webview/notify-screen-ready';
 
-import { RouteError } from './_components/route-error';
 import './globals.css';
 
 export default function GlobalError() {

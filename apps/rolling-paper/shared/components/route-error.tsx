@@ -2,9 +2,9 @@ import Image from 'next/image';
 import { Button as DpmButton } from '@depromeet/dpm-system';
 
 import errorMailbox from '@/public/error-mailbox.webp';
-import { Button } from '@/shared/components/ui';
 
 import { PageFallback } from './page-fallback';
+import { Button } from './ui';
 
 export function RouteError({ onRetry }: { onRetry: () => void }) {
 	return (
