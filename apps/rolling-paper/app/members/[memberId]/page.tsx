@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 
 import { AppLayout } from '@/shared/layout';
@@ -6,6 +7,8 @@ import { cn } from '@/shared/utils';
 
 import { RecipientPage } from './_components';
 import styles from './page.module.css';
+
+export const metadata: Metadata = { title: '친구 롤링페이퍼' };
 
 interface PageProps {
 	params: Promise<{ memberId: string }>;
