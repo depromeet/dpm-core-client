@@ -1,1 +1,1 @@
-export { KakaoStartFooter } from './kakao-start-footer';
+export { consumeKakaoLoginReturnPath, startKakaoLogin } from './kakao-login';
