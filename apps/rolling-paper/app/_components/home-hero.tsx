@@ -1,3 +1,4 @@
+import type { Ref } from 'react';
 import { Txt } from '@depromeet/dpm-system';
 
 import { Snowfall } from '@/shared/components';
@@ -15,9 +16,10 @@ interface HomeHeroProps {
 	mailboxFormat: MailBoxFormat;
 	isDeeper: boolean;
 	eventPeriod: string;
+	mailboxVideoRef: Ref<HTMLVideoElement>;
 }
 
-export function HomeHero({ mailboxFormat, isDeeper, eventPeriod }: HomeHeroProps) {
+export function HomeHero({ mailboxFormat, isDeeper, eventPeriod, mailboxVideoRef }: HomeHeroProps) {
 	const title = `메리크리스마스!\n${isDeeper ? '롤링페이퍼 쓰기' : '롤링페이퍼 주고받기'}`;
 	const description = isDeeper
 		? '디프만에서의 크리스마스를 기념해\n말하지 못한 따뜻한 마음을 전해보세요'
@@ -45,6 +47,7 @@ export function HomeHero({ mailboxFormat, isDeeper, eventPeriod }: HomeHeroProps
 			</Txt>
 
 			<video
+				ref={mailboxVideoRef}
 				aria-hidden="true"
 				width={540}
 				height={548}

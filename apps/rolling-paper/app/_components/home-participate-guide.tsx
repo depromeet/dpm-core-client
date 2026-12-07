@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import type { Ref } from 'react';
 import { Txt } from '@depromeet/dpm-system';
 
 import giftBox from '@/public/gift-box.svg';
@@ -50,7 +51,12 @@ const nonDeeperGuides = [
 	},
 ];
 
-export function HomeParticipateGuide({ isDeeper }: { isDeeper: boolean }) {
+interface HomeParticipateGuideProps {
+	isDeeper: boolean;
+	firstImageRef: Ref<HTMLImageElement>;
+}
+
+export function HomeParticipateGuide({ isDeeper, firstImageRef }: HomeParticipateGuideProps) {
 	const guides = isDeeper ? deeperGuides : nonDeeperGuides;
 
 	return (
@@ -64,6 +70,7 @@ export function HomeParticipateGuide({ isDeeper }: { isDeeper: boolean }) {
 			{guides.map((guide, index) => (
 				<div key={guide.title} className="flex flex-col gap-4">
 					<Image
+						ref={index === 0 ? firstImageRef : undefined}
 						alt=""
 						src={guide.image}
 						width={1029}
