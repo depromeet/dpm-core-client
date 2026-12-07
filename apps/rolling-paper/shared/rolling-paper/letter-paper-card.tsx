@@ -3,8 +3,7 @@ import type { ReactNode } from 'react';
 import { Txt } from '@depromeet/dpm-system';
 
 import { cn } from '../utils';
-import { letterImages } from './letter-images';
-import type { LetterPaper } from './sent-letters';
+import { letterImages, type LetterPaper } from './letter-images';
 
 interface LetterPaperCardProps {
 	recipient: string;

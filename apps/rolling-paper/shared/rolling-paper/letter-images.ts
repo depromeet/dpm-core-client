@@ -13,7 +13,7 @@ import treeCard from '@/public/letter-assets/tree-card.webp';
 import treeLetter from '@/public/letter-assets/tree-letter.webp';
 import treeThumbnail from '@/public/letter-assets/tree-thumbnail.webp';
 
-import type { LetterPaper } from './sent-letters';
+export type LetterPaper = 'holly' | 'bells' | 'tree' | 'snowman';
 
 export const letterCardImages = {
 	bells: bellsCard,

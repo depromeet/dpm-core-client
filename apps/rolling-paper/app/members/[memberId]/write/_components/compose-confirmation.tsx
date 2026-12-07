@@ -37,9 +37,15 @@ interface ComposeConfirmationProps {
 	kind: ComposeConfirmationKind;
 	children: ReactElement;
 	onConfirm: () => void;
+	isPending?: boolean;
 }
 
-export function ComposeConfirmation({ kind, children, onConfirm }: ComposeConfirmationProps) {
+export function ComposeConfirmation({
+	kind,
+	children,
+	onConfirm,
+	isPending,
+}: ComposeConfirmationProps) {
 	const cancelRef = useRef<HTMLButtonElement>(null);
 
 	const copy = confirmationCopy[kind];
@@ -86,7 +92,7 @@ export function ComposeConfirmation({ kind, children, onConfirm }: ComposeConfir
 							</Button>
 						</DialogClose>
 					) : (
-						<Button variant="secondary" size="lg" onClick={onConfirm}>
+						<Button variant="secondary" size="lg" onClick={onConfirm} disabled={isPending}>
 							{copy.confirm}
 						</Button>
 					)}

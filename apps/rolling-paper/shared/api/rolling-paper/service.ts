@@ -5,6 +5,8 @@ import type {
 	MyInfoResponse,
 	RecipientsResponse,
 	RollingPaperPageResponse,
+	WriteRollingPaperRequest,
+	WriteRollingPaperResponse,
 } from './models';
 
 export const rollingPaperService = {
@@ -25,6 +27,14 @@ export const rollingPaperService = {
 	memberRollingPapers: async (memberId: number) => {
 		const { data } = await api
 			.get<BaseResponse<RollingPaperPageResponse>>(`v1/members/${memberId}/rolling-papers`)
+			.json();
+		return data;
+	},
+	writeToMember: async ({ path, body }: WriteRollingPaperRequest) => {
+		const { data } = await api
+			.post<BaseResponse<WriteRollingPaperResponse>>(`v1/members/${path.memberId}/rolling-papers`, {
+				json: body,
+			})
 			.json();
 		return data;
 	},

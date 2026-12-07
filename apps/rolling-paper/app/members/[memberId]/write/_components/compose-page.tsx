@@ -5,6 +5,7 @@ import type { MemberRouteFrom } from '@/shared/rolling-paper';
 
 import { mockMembers } from '../../../_data/mock-members';
 import { ComposeForm } from './compose-form';
+import { MemberComposeForm } from './member-compose-form';
 
 interface ComposePageProps {
 	memberId: number;
@@ -12,16 +13,22 @@ interface ComposePageProps {
 }
 
 export function ComposePage({ memberId, from }: ComposePageProps) {
-	const member = mockMembers.find(({ id }) => id === memberId);
+	const isMemberWrite = from === undefined;
+	const mockMember = isMemberWrite ? undefined : mockMembers.find(({ id }) => id === memberId);
+	const isMissingMockMember = !isMemberWrite && !mockMember;
 
-	if (!member) {
+	if (isMissingMockMember) {
 		redirect('/');
 	}
 
 	return (
 		<>
 			<Snowfall />
-			<ComposeForm member={member} from={from} />
+			{mockMember ? (
+				<ComposeForm member={mockMember} from={from} />
+			) : (
+				<MemberComposeForm memberId={memberId} />
+			)}
 		</>
 	);
 }
