@@ -20,6 +20,7 @@ import { AppLayout } from '@/shared/layout';
 import {
 	LetterDialogOverlay,
 	LetterPaperCard,
+	MemberRouteFrom,
 	saveSentLetter,
 	type LetterPaper,
 } from '@/shared/rolling-paper';
@@ -86,7 +87,7 @@ function handleEditorSurfaceMouseDown(event: MouseEvent<HTMLElement>) {
 
 interface ComposeFormProps {
 	member: Member;
-	from?: 'me' | 'invite';
+	from?: MemberRouteFrom;
 }
 
 export function ComposeForm({ member, from }: ComposeFormProps) {
@@ -97,7 +98,7 @@ export function ComposeForm({ member, from }: ComposeFormProps) {
 
 	const router = useRouter();
 
-	const isReply = from === 'me';
+	const isReply = from === MemberRouteFrom.Me;
 	const recipientHref = `/members/${member.id}`;
 	const backHref = isReply ? '/me' : recipientHref;
 	const canSend = Boolean(message.trim());
@@ -154,7 +155,7 @@ export function ComposeForm({ member, from }: ComposeFormProps) {
 			isSecret,
 			sentAt: new Date().toISOString(),
 		});
-		toast.success(from === 'invite' ? '롤링페이퍼를 보냈어요' : '롤페를 보냈어요', {
+		toast.success(from === MemberRouteFrom.Invite ? '롤링페이퍼를 보냈어요' : '롤페를 보냈어요', {
 			position: 'bottom-center',
 			style: { marginBottom: 'calc(2.5rem + max(1.25rem, var(--spacing-safe-area-bottom)))' },
 		});
@@ -162,7 +163,7 @@ export function ComposeForm({ member, from }: ComposeFormProps) {
 			router.back();
 			return;
 		}
-		router.replace(isReply ? `${recipientHref}?from=me` : recipientHref);
+		router.replace(isReply ? `${recipientHref}?from=${MemberRouteFrom.Me}` : recipientHref);
 	};
 
 	return (

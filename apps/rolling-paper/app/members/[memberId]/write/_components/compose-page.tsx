@@ -1,20 +1,21 @@
-import { notFound } from 'next/navigation';
+import { redirect } from 'next/navigation';
 
 import { Snowfall } from '@/shared/components';
+import type { MemberRouteFrom } from '@/shared/rolling-paper';
 
 import { mockMembers } from '../../../_data/mock-members';
 import { ComposeForm } from './compose-form';
 
 interface ComposePageProps {
-	memberId: string;
-	from?: 'me' | 'invite';
+	memberId: number;
+	from?: MemberRouteFrom;
 }
 
 export function ComposePage({ memberId, from }: ComposePageProps) {
-	const member = mockMembers.find(({ id }) => String(id) === memberId);
+	const member = mockMembers.find(({ id }) => id === memberId);
 
 	if (!member) {
-		notFound();
+		redirect('/');
 	}
 
 	return (

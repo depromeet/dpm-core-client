@@ -3,11 +3,11 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
-import { Button } from '@/shared/components/ui';
+import { Button, Skeleton } from '@/shared/components/ui';
 import { AppLayout } from '@/shared/layout';
 
 interface RecipientHeaderProps {
-	name: string;
+	name?: string;
 	isReply: boolean;
 }
 
@@ -27,9 +27,16 @@ export function RecipientHeader({ name, isReply }: RecipientHeaderProps) {
 				/>
 			}
 		>
-			<AppLayout.Header.Title className="max-w-[calc(100%-6rem)] truncate">
-				{name}님의 롤링페이퍼
-			</AppLayout.Header.Title>
+			{name === undefined ? (
+				<Skeleton
+					aria-hidden="true"
+					className="bg-rp-sora-muted/25 absolute top-1/2 left-1/2 h-4 w-32 -translate-x-1/2 -translate-y-1/2 rounded"
+				/>
+			) : (
+				<AppLayout.Header.Title className="max-w-[calc(100%-6rem)] truncate">
+					{name}님의 롤링페이퍼
+				</AppLayout.Header.Title>
+			)}
 		</AppLayout.Header>
 	);
 }

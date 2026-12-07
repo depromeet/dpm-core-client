@@ -8,6 +8,7 @@ import {
 	invitationImageSize,
 } from '@/shared/invitation';
 import { AppLayout } from '@/shared/layout';
+import { MemberRouteFrom } from '@/shared/rolling-paper';
 
 import { mockMembers } from '../../members/_data/mock-members';
 import { getRequestOrigin } from '../request-origin';
@@ -62,7 +63,9 @@ export default async function Page({ searchParams }: PageProps) {
 	const name = invitationName ?? fallbackOwner.name;
 	// TODO: 보러가기 클릭 시 상대방 롤페 목록 -> 롤페 쓰기로 보내기
 	const writeHref =
-		viewer === 'member' && owner ? `/members/${owner.id}/write?from=invite` : '/?login=invite';
+		viewer === 'member' && owner
+			? `/members/${owner.id}/write?from=${MemberRouteFrom.Invite}`
+			: '/?login=invite';
 
 	return (
 		<AppLayout
