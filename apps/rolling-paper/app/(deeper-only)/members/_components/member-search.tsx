@@ -2,13 +2,16 @@
 
 import { type Dispatch, memo, type SetStateAction, useState } from 'react';
 import { Input, Txt } from '@depromeet/dpm-system';
+import { useQuery } from '@tanstack/react-query';
 
+import { rollingPaperQueries } from '@/shared/api/rolling-paper';
 import { Search } from '@/shared/components/icons';
+import { Skeleton } from '@/shared/components/ui';
+import { formatPart, formatTeam, partOptions, teamOptions } from '@/shared/utils';
 
-import { mockMembers, mockMyTeam } from '../_data/mock-members';
 import type { MemberFilterKind, MemberFilterValue } from './member-filter';
 import { MemberFilter } from './member-filter';
-import { MemberResults } from './member-results';
+import { MemberResults, MemberResultsError, MemberResultsSkeleton } from './member-results';
 import { MemberSearchHeader } from './member-search-header';
 
 interface AppliedMemberFilters {
@@ -25,14 +28,32 @@ export function MemberSearch() {
 		isMyTeamOnly: false,
 	});
 
-	const nameQuery = query.trim().normalize();
-	const matchingMembers = mockMembers.filter(({ name, team, part }) => {
-		const matchesName = name.normalize().includes(nameQuery);
-		const matchesTeam = filters.team.length === 0 || filters.team.includes(team);
-		const matchesPart = filters.part.length === 0 || filters.part.includes(part);
-		const matchesMyTeam = !filters.isMyTeamOnly || team === mockMyTeam;
+	const { data, isLoading, isLoadingError, refetch } = useQuery({
+		...rollingPaperQueries.recipients,
+		throwOnError: false,
+	});
+	const members = data?.recipients ?? [];
+	const myTeamNumber = data?.myTeamNumber;
 
-		return matchesName && matchesTeam && matchesPart && matchesMyTeam;
+	const nameQuery = query.trim().normalize();
+	const filteredMembers = members.filter(({ name, teamNumber, part }) => {
+		if (!name.normalize().includes(nameQuery)) {
+			return false;
+		}
+
+		if (filters.team.length > 0 && !filters.team.includes(formatTeam(teamNumber ?? null))) {
+			return false;
+		}
+
+		if (filters.part.length > 0 && !filters.part.includes(formatPart(part))) {
+			return false;
+		}
+
+		if (filters.isMyTeamOnly && (myTeamNumber == null || teamNumber !== myTeamNumber)) {
+			return false;
+		}
+
+		return true;
 	});
 
 	return (
@@ -52,29 +73,43 @@ export function MemberSearch() {
 						<Search className="pointer-events-none absolute top-1/2 right-4.5 -translate-y-1/2 text-label-assistive" />
 					</div>
 					<div className="flex items-center justify-between gap-2">
-						<p className="flex shrink-0 items-center gap-0.5">
+						<div className="flex shrink-0 items-center gap-0.5">
 							<Txt as="span" variant="title2" weight="bold" className="text-label-subtle">
 								총
 							</Txt>
-							<Txt as="span" variant="body1" weight="semibold" className="text-label-assistive">
-								({matchingMembers.length})
-							</Txt>
-						</p>
-						<MemberSearchFilters filters={filters} setFilters={setFilters} />
+							{data ? (
+								<Txt as="span" variant="body1" weight="semibold" className="text-label-assistive">
+									({filteredMembers.length})
+								</Txt>
+							) : (
+								<Skeleton aria-hidden="true" className="h-4 w-8 rounded-sm" />
+							)}
+						</div>
+						<MemberSearchFilters disabled={!data} filters={filters} setFilters={setFilters} />
 					</div>
 				</search>
 			</MemberSearchHeader>
-			<MemberResults members={matchingMembers} />
+			{(() => {
+				if (isLoading) {
+					return <MemberResultsSkeleton />;
+				}
+				if (isLoadingError) {
+					return <MemberResultsError onRetry={() => refetch()} />;
+				}
+				return <MemberResults members={filteredMembers} />;
+			})()}
 		</>
 	);
 }
 
 interface MemberSearchFiltersProps {
+	disabled: boolean;
 	filters: AppliedMemberFilters;
 	setFilters: Dispatch<SetStateAction<AppliedMemberFilters>>;
 }
 
 const MemberSearchFilters = memo(function MemberSearchFilters({
+	disabled,
 	filters,
 	setFilters,
 }: MemberSearchFiltersProps) {
@@ -89,11 +124,15 @@ const MemberSearchFilters = memo(function MemberSearchFilters({
 		<div className="flex gap-2">
 			<MemberFilter
 				kind="team"
+				options={teamOptions}
+				disabled={disabled}
 				value={{ values: filters.team, isMyTeamOnly: filters.isMyTeamOnly }}
 				onApply={(value) => handleApplyFilter('team', value)}
 			/>
 			<MemberFilter
 				kind="part"
+				options={partOptions}
+				disabled={disabled}
 				value={{ values: filters.part, isMyTeamOnly: filters.isMyTeamOnly }}
 				onApply={(value) => handleApplyFilter('part', value)}
 			/>

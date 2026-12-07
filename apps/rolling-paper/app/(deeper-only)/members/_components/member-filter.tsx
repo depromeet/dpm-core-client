@@ -17,17 +17,15 @@ import {
 import { ChevronDown, Close, RotateCw } from '@/shared/components/icons';
 import { cn } from '@/shared/utils';
 
-import { memberPartOptions, memberTeamOptions } from '../_data/member';
-
-const memberFilters = {
-	team: { label: '팀별', options: memberTeamOptions },
-	part: { label: '파트별', options: memberPartOptions },
+const memberFilterLabels = {
+	team: '팀별',
+	part: '파트별',
 };
 
 const focusRing =
 	'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong';
 
-export type MemberFilterKind = keyof typeof memberFilters;
+export type MemberFilterKind = keyof typeof memberFilterLabels;
 
 export interface MemberFilterValue {
 	values: string[];
@@ -36,6 +34,8 @@ export interface MemberFilterValue {
 
 interface MemberFilterProps {
 	kind: MemberFilterKind;
+	options: string[];
+	disabled: boolean;
 	value: MemberFilterValue;
 	onApply: (value: MemberFilterValue) => void;
 }
@@ -46,11 +46,11 @@ interface FilterChipProps {
 	onChange: (checked: boolean) => void;
 }
 
-export function MemberFilter({ kind, value, onApply }: MemberFilterProps) {
+export function MemberFilter({ kind, options, disabled, value, onApply }: MemberFilterProps) {
 	const [isOpen, setIsOpen] = useState(false);
 	const [draft, setDraft] = useState(value);
 
-	const { label, options } = memberFilters[kind];
+	const label = memberFilterLabels[kind];
 	const isApplied = value.values.length > 0 || value.isMyTeamOnly;
 
 	const handleOpenChange = (open: boolean) => {
@@ -79,6 +79,7 @@ export function MemberFilter({ kind, value, onApply }: MemberFilterProps) {
 			<DrawerTrigger asChild>
 				<button
 					type="button"
+					disabled={disabled}
 					className={cn(
 						'flex h-10 items-center gap-1 rounded-lg border px-4',
 						isApplied

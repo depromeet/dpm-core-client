@@ -1,3 +1,5 @@
+import type { Part } from '@/shared/utils';
+
 export interface EventResponse {
 	startAt: string;
 	endAt: string;
@@ -15,4 +17,17 @@ export interface MyInfoResponse {
 
 export interface CreateInviteResponse {
 	inviteSlug: string;
+}
+
+export interface RollingPaperRecipient {
+	memberId: number;
+	name: string;
+	teamNumber?: number | null;
+	part: Part;
+	alreadyWritten: boolean;
+}
+
+export interface RecipientsResponse {
+	myTeamNumber?: number | null;
+	recipients: RollingPaperRecipient[];
 }
