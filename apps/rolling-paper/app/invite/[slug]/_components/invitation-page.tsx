@@ -7,16 +7,26 @@ import { Txt } from '@depromeet/dpm-system';
 import mailbox from '@/public/mailbox.webp';
 import { Snowfall } from '@/shared/components';
 import { Button } from '@/shared/components/ui';
+import { useMyInfo } from '@/shared/hooks';
+import { startKakaoLogin } from '@/shared/kakao';
 import { AppLayout } from '@/shared/layout';
+import { useAppSessionReady } from '@/shared/webview';
 
 const receivedCount = 4;
+const invitationButtonClassName = 'min-h-12 px-3 text-center wrap-break-word whitespace-normal';
 
 interface InvitationPageProps {
 	name: string;
-	writeHref: string;
+	invitationPath: string;
+	writeHref?: string;
 }
 
-export function InvitationPage({ name, writeHref }: InvitationPageProps) {
+export function InvitationPage({ name, invitationPath, writeHref }: InvitationPageProps) {
+	const isAppSessionReady = useAppSessionReady();
+	const { isGuest, isPending } = useMyInfo(isAppSessionReady);
+	const shouldShowLogin = isGuest || isPending;
+	const canOpenRollingPaper = !shouldShowLogin && writeHref !== undefined;
+
 	return (
 		<>
 			<Snowfall />
@@ -64,13 +74,22 @@ export function InvitationPage({ name, writeHref }: InvitationPageProps) {
 				</Txt>
 			</div>
 			<AppLayout.Footer className="gap-0 pt-5 [--rp-wide-background-image:linear-gradient(to_bottom_in_oklab,transparent,color-mix(in_oklab,var(--color-rp-blush-100)_90%,transparent)_40%)]">
-				<Button
-					asChild
-					variant="navy"
-					className="min-h-12 px-3 text-center wrap-break-word whitespace-normal"
-				>
-					<Link href={writeHref}>{name}님 롤링페이퍼 보러가기</Link>
-				</Button>
+				{shouldShowLogin ? (
+					<Button
+						type="button"
+						variant="navy"
+						className={invitationButtonClassName}
+						disabled={isPending}
+						onClick={() => startKakaoLogin(invitationPath)}
+					>
+						카카오로 시작하기
+					</Button>
+				) : null}
+				{canOpenRollingPaper ? (
+					<Button asChild variant="navy" className={invitationButtonClassName}>
+						<Link href={writeHref}>{name}님 롤링페이퍼 보러가기</Link>
+					</Button>
+				) : null}
 				<Link href="/" className="text-rp-navy flex min-h-10 items-center justify-center">
 					<Txt as="span" variant="body2" weight="semibold">
 						롤링페이퍼 홈으로

@@ -1,23 +1,15 @@
 import { type NextRequest, NextResponse } from 'next/server';
-import { z } from 'zod';
 
 import { api } from '@/shared/api';
 import {
 	accessCookieName,
 	refreshCookieName,
+	reissueResponseSchema,
 	sessionCookieOptions,
+	setSessionCookies,
 } from '@/shared/api/session-cookie';
 
 const NO_STORE_HEADERS = { 'Cache-Control': 'no-store' };
-
-const reissueResponseSchema = z.object({
-	data: z.object({
-		token: z.string().min(1),
-		expirationTime: z.int().positive(),
-		refreshToken: z.string().min(1),
-		refreshTokenExpirationTime: z.int().positive(),
-	}),
-});
 
 export async function POST(request: NextRequest) {
 	if (request.headers.get('origin') !== request.nextUrl.origin) {
@@ -49,16 +41,8 @@ export async function POST(request: NextRequest) {
 			return new NextResponse(null, { status: 502, headers: NO_STORE_HEADERS });
 		}
 
-		const { data } = parsed.data;
 		const response = new NextResponse(null, { status: 204, headers: NO_STORE_HEADERS });
-		response.cookies.set(accessCookieName, data.token, {
-			...sessionCookieOptions,
-			maxAge: data.expirationTime,
-		});
-		response.cookies.set(refreshCookieName, data.refreshToken, {
-			...sessionCookieOptions,
-			maxAge: data.refreshTokenExpirationTime,
-		});
+		setSessionCookies(response, parsed.data.data);
 		return response;
 	} catch {
 		return new NextResponse(null, { status: 502, headers: NO_STORE_HEADERS });

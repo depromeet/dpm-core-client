@@ -4,6 +4,7 @@ import { headers } from 'next/headers';
 import {
 	getInvitationImagePath,
 	getInvitationName,
+	getInvitationPath,
 	getInvitationTitle,
 	invitationImageSize,
 } from '@/shared/invitation';
@@ -52,8 +53,8 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
 
 // TODO: queryClient로 query해서 분기치기
 // 가져오는 동안 로딩 보여주고, 상태에 맞는 화면 보여주기
-export default async function Page({ searchParams }: PageProps) {
-	const { name: rawName, viewer } = await searchParams;
+export default async function Page({ params, searchParams }: PageProps) {
+	const [{ slug }, { name: rawName, viewer }] = await Promise.all([params, searchParams]);
 	const invitationName = getInvitationName(rawName);
 	const [fallbackOwner] = mockMembers;
 	const owner =
@@ -62,10 +63,8 @@ export default async function Page({ searchParams }: PageProps) {
 			: mockMembers.find((member) => member.name === invitationName);
 	const name = invitationName ?? fallbackOwner.name;
 	// TODO: 보러가기 클릭 시 상대방 롤페 목록 -> 롤페 쓰기로 보내기
-	const writeHref =
-		viewer === 'member' && owner
-			? `/members/${owner.id}/write?from=${MemberRouteFrom.Invite}`
-			: '/?login=invite';
+	const writeHref = owner ? `/members/${owner.id}/write?from=${MemberRouteFrom.Invite}` : undefined;
+	const invitationPath = getInvitationPath(slug, invitationName);
 
 	return (
 		<AppLayout
@@ -75,7 +74,7 @@ export default async function Page({ searchParams }: PageProps) {
 			{viewer === 'self' ? (
 				<SelfInvitationRedirect />
 			) : (
-				<InvitationPage name={name} writeHref={writeHref} />
+				<InvitationPage name={name} invitationPath={invitationPath} writeHref={writeHref} />
 			)}
 		</AppLayout>
 	);
