@@ -1,9 +1,12 @@
+import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 
 import { AppLayout } from '@/shared/layout';
 import { MemberRouteFrom } from '@/shared/rolling-paper';
 
 import { ComposePage } from './_components';
+
+export const metadata: Metadata = { title: '롤링페이퍼 쓰기' };
 
 interface PageProps {
 	params: Promise<{ memberId: string }>;

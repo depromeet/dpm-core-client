@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { cookies, headers } from 'next/headers';
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import { isHTTPError } from 'ky';
@@ -11,6 +12,24 @@ import { parseDPMAppUserAgent } from '@/shared/webview/browser';
 
 import { HomePage } from './_components';
 import { getMailBoxFormat } from './_utils/get-mailbox-format';
+
+const homeUrl = 'https://rolling-paper.depromeet.com/';
+const title = '디프만 롤링페이퍼';
+const description = '올해가 가기 전에 디프만에서 함께한 친구에게 따뜻한 한마디를 전해보세요.';
+
+export const metadata: Metadata = {
+	description,
+	alternates: { canonical: homeUrl },
+	robots: null,
+	openGraph: {
+		type: 'website',
+		locale: 'ko_KR',
+		siteName: title,
+		title,
+		description,
+		url: homeUrl,
+	},
+};
 
 const eventDateFormatter = new Intl.DateTimeFormat('en-US', {
 	timeZone: 'Asia/Seoul',

@@ -1,8 +1,11 @@
+import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 
 import { AppLayout } from '@/shared/layout';
 import { MemberRouteFrom } from '@/shared/rolling-paper';
 import { RecipientPage, recipientPageClassName } from '@/shared/rolling-paper/recipient';
+
+export const metadata: Metadata = { title: '친구 롤링페이퍼' };
 
 interface PageProps {
 	params: Promise<{ memberId: string }>;

@@ -1,6 +1,10 @@
+import type { Metadata } from 'next';
+
 import { AppLayout } from '@/shared/layout';
 
 import { MyRollingPaperPage } from './_components';
+
+export const metadata: Metadata = { title: '내 롤링페이퍼' };
 
 export default function Page() {
 	return (
