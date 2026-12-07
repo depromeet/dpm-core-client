@@ -72,14 +72,10 @@ export function InvitationShareBottomSheet({
 				kakao.init(kakaoJavaScriptKey);
 			}
 
-			const url = new URL(getInvitationPath(invitationId, invitationName), window.location.origin)
-				.href;
+			const url = new URL(getInvitationPath(invitationId), window.location.origin).href;
 			const link = { mobileWebUrl: url, webUrl: url };
 
-			const imageUrl = new URL(
-				getInvitationImagePath(invitationId, invitationName),
-				window.location.origin,
-			);
+			const imageUrl = new URL(getInvitationImagePath(invitationId), window.location.origin);
 
 			await kakao.Share.sendDefault({
 				objectType: 'feed',
@@ -105,8 +101,7 @@ export function InvitationShareBottomSheet({
 		}
 
 		try {
-			const url = new URL(getInvitationPath(invitationId, invitationName), window.location.origin)
-				.href;
+			const url = new URL(getInvitationPath(invitationId), window.location.origin).href;
 
 			await navigator.clipboard.writeText(url);
 			toast.success('링크를 복사했어요');

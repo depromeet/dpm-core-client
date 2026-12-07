@@ -2,10 +2,7 @@ import { redirect } from 'next/navigation';
 
 import { AppLayout } from '@/shared/layout';
 import { MemberRouteFrom } from '@/shared/rolling-paper';
-import { cn } from '@/shared/utils';
-
-import { RecipientPage } from './_components';
-import styles from './page.module.css';
+import { RecipientPage, recipientPageClassName } from '@/shared/rolling-paper/recipient';
 
 interface PageProps {
 	params: Promise<{ memberId: string }>;
@@ -23,14 +20,12 @@ export default async function Page({ params, searchParams }: PageProps) {
 		redirect('/');
 	}
 
+	const backHref = isReply ? '/me' : '/members';
+	const writeHref = `/members/${memberId}/write${isReply ? `?from=${MemberRouteFrom.Me}` : ''}`;
+
 	return (
-		<AppLayout
-			className={cn(
-				'rp-wide-background bg-rp-night-950 text-rp-label-night relative isolate h-dvh min-h-0 overflow-clip [--rp-wide-background-image:var(--background-image-rp-night)]',
-				styles.page,
-			)}
-		>
-			<RecipientPage memberId={memberId} isReply={isReply} />
+		<AppLayout className={recipientPageClassName}>
+			<RecipientPage target={{ memberId }} backHref={backHref} writeHref={writeHref} />
 		</AppLayout>
 	);
 }

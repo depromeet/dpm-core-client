@@ -22,12 +22,13 @@ import {
 	LetterPaperCard,
 } from '@/shared/rolling-paper';
 
+import { useRecipientWriteHref } from './recipient-write-href';
+
 interface RecipientLetterDetailProps {
 	letter: RollingPaperPageItem;
 	paper: LetterPaper;
 	sender: string;
 	recipient: string;
-	writeHref: string;
 }
 
 export function RecipientLetterDetail({
@@ -35,9 +36,9 @@ export function RecipientLetterDetail({
 	paper,
 	sender,
 	recipient,
-	writeHref,
 }: RecipientLetterDetailProps) {
 	const [isOpen, setIsOpen] = useState(false);
+	const writeHref = useRecipientWriteHref();
 	const { content, createdAt, visibility } = letter;
 	const isPrivate = visibility === 'PRIVATE';
 

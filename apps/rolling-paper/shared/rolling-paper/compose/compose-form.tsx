@@ -23,6 +23,7 @@ import {
 } from '@/shared/api/rolling-paper';
 import { ChevronLeft, CircleAlert } from '@/shared/components/icons';
 import { Button } from '@/shared/components/ui';
+import { getInvitationRollingPapersPath } from '@/shared/invitation';
 import { AppLayout } from '@/shared/layout';
 import {
 	LetterDialogOverlay,
@@ -32,6 +33,7 @@ import {
 } from '@/shared/rolling-paper';
 import { cn } from '@/shared/utils';
 
+import type { RecipientTarget } from '../recipient-target';
 import { ComposeConfirmation } from './compose-confirmation';
 import { ComposeOptions } from './compose-options';
 
@@ -117,13 +119,23 @@ const syncEditorViewport = (dialog: HTMLFormElement | null) => {
 	};
 };
 
-interface ComposeFormProps {
-	member: { id: number; name: string };
+interface ComposeFormDetails {
+	recipientName: string;
 	senderName?: string;
-	from?: MemberRouteFrom;
 }
 
-export function ComposeForm({ member, senderName = mockSenderName, from }: ComposeFormProps) {
+type ComposeFormProps = ComposeFormDetails &
+	(
+		| { target: RecipientTarget; isReply?: false }
+		| { target: Extract<RecipientTarget, { memberId: number }>; isReply: true }
+	);
+
+export function ComposeForm({
+	target,
+	recipientName,
+	senderName = mockSenderName,
+	isReply = false,
+}: ComposeFormProps) {
 	const [message, setMessage] = useState('');
 	const [paper, setPaper] = useState<LetterPaper>('holly');
 	const [isSecret, setIsSecret] = useState(false);
@@ -133,24 +145,22 @@ export function ComposeForm({ member, senderName = mockSenderName, from }: Compo
 
 	const router = useRouter();
 	const queryClient = useQueryClient();
-	const { mutate: writeToMember, isPending } = useMutation({
+	const memberWrite = useMutation({
 		...rollingPaperMutations.writeToMember,
-		onSuccess: () => finishMemberWrite(),
-		onError: async (error) => {
-			const { status, code, message: errorMessage } = await toApiError(error);
-			const wasAlreadySent = status === 409 && code === 'ROLLING_PAPER-409-01';
-
-			if (wasAlreadySent) {
-				await finishMemberWrite();
-				return;
-			}
-
-			toast.error(errorMessage);
-		},
+		onSuccess: () => finishWriting(),
+		onError: (error) => handleWriteError(error),
+	});
+	const invitationWrite = useMutation({
+		...rollingPaperMutations.writeViaInvite,
+		onSuccess: () => finishWriting(),
+		onError: (error) => handleWriteError(error),
 	});
 
-	const isReply = from === MemberRouteFrom.Me;
-	const recipientHref = `/members/${member.id}`;
+	const isInvite = 'slug' in target;
+	const isPending = isInvite ? invitationWrite.isPending : memberWrite.isPending;
+	const recipientHref = isInvite
+		? getInvitationRollingPapersPath(target.slug)
+		: `/members/${target.memberId}`;
 	const backHref = isReply ? '/me' : recipientHref;
 	const content = message.trim();
 	const canSend = content.length > 0 && !isPending;
@@ -187,14 +197,30 @@ export function ComposeForm({ member, senderName = mockSenderName, from }: Compo
 		router.replace(isReply ? `${recipientHref}?from=${MemberRouteFrom.Me}` : recipientHref);
 	};
 
-	const finishMemberWrite = async () => {
+	const finishWriting = async () => {
+		const detailQuery = isInvite
+			? rollingPaperQueries.inviteRollingPapers(target.slug)
+			: rollingPaperQueries.memberRollingPapers(target.memberId);
+		const relatedQuery = isInvite
+			? rollingPaperQueries.invitationPreview(target.slug)
+			: rollingPaperQueries.recipients;
 		await Promise.all([
-			queryClient.invalidateQueries({
-				queryKey: rollingPaperQueries.memberRollingPapers(member.id).queryKey,
-			}),
-			queryClient.invalidateQueries({ queryKey: rollingPaperQueries.recipients.queryKey }),
+			queryClient.invalidateQueries({ queryKey: detailQuery.queryKey }),
+			queryClient.invalidateQueries({ queryKey: relatedQuery.queryKey }),
 		]);
 		finishSending();
+	};
+
+	const handleWriteError = async (error: unknown) => {
+		const { status, code, message: errorMessage } = await toApiError(error);
+		const wasAlreadySent = status === 409 && code === 'ROLLING_PAPER-409-01';
+
+		if (wasAlreadySent) {
+			await finishWriting();
+			return;
+		}
+
+		toast.error(errorMessage);
 	};
 
 	const handleSend = () => {
@@ -202,21 +228,25 @@ export function ComposeForm({ member, senderName = mockSenderName, from }: Compo
 			return;
 		}
 
-		if (from !== undefined) {
+		if (isReply) {
 			finishSending();
 			return;
 		}
 
 		requestKey.current ??= crypto.randomUUID();
-		writeToMember({
-			path: { memberId: member.id },
-			body: {
-				content,
-				stationery: stationeryByPaper[paper],
-				visibility: isSecret ? 'PRIVATE' : 'PUBLIC',
-				requestKey: requestKey.current,
-			},
-		});
+		const body: WriteRollingPaperRequest['body'] = {
+			content,
+			stationery: stationeryByPaper[paper],
+			visibility: isSecret ? 'PRIVATE' : 'PUBLIC',
+			requestKey: requestKey.current,
+		};
+
+		if (isInvite) {
+			invitationWrite.mutate({ path: { slug: target.slug }, body });
+			return;
+		}
+
+		memberWrite.mutate({ path: { memberId: target.memberId }, body });
 	};
 
 	return (
@@ -240,12 +270,12 @@ export function ComposeForm({ member, senderName = mockSenderName, from }: Compo
 					}
 				>
 					<AppLayout.Header.Title className="max-w-[calc(100%-6rem)] truncate">
-						{member.name}님에게 롤페 쓰기
+						{recipientName}님에게 롤페 쓰기
 					</AppLayout.Header.Title>
 				</AppLayout.Header>
 				<div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
 					<section className="flex shrink-0 flex-col items-center gap-3 px-9 py-5">
-						<LetterPaperCard recipient={member.name} sender={senderName} paper={paper}>
+						<LetterPaperCard recipient={recipientName} sender={senderName} paper={paper}>
 							<p className={messageClassName}>
 								{message ? (
 									message
@@ -270,7 +300,7 @@ export function ComposeForm({ member, senderName = mockSenderName, from }: Compo
 						</Txt>
 					</section>
 					<ComposeOptions
-						recipient={member.name}
+						recipient={recipientName}
 						paper={paper}
 						isSecret={isSecret}
 						onPaperChange={setPaper}
@@ -303,7 +333,7 @@ export function ComposeForm({ member, senderName = mockSenderName, from }: Compo
 				onInteractOutside={(event) => event.preventDefault()}
 			>
 				<form ref={syncEditorViewport} onSubmit={handleFinishEditing}>
-					<DialogTitle className="sr-only">{member.name}님에게 롤페 쓰기</DialogTitle>
+					<DialogTitle className="sr-only">{recipientName}님에게 롤페 쓰기</DialogTitle>
 					<AppLayout.Header
 						className="bg-rp-editor-top"
 						leftAddon={
@@ -321,7 +351,7 @@ export function ComposeForm({ member, senderName = mockSenderName, from }: Compo
 					/>
 					<ComposeEditorMessage
 						initialMessage={message}
-						recipient={member.name}
+						recipient={recipientName}
 						senderName={senderName}
 						paper={paper}
 					/>

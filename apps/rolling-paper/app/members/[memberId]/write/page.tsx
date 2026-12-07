@@ -13,8 +13,7 @@ interface PageProps {
 export default async function Page({ params, searchParams }: PageProps) {
 	const [{ memberId: rawMemberId }, { from }] = await Promise.all([params, searchParams]);
 	const memberId = Number(rawMemberId);
-	const isValidFrom =
-		from === undefined || from === MemberRouteFrom.Me || from === MemberRouteFrom.Invite;
+	const isValidFrom = from === undefined || from === MemberRouteFrom.Me;
 
 	const isInvalidAccess = Number.isNaN(memberId) || !isValidFrom;
 	if (isInvalidAccess) {

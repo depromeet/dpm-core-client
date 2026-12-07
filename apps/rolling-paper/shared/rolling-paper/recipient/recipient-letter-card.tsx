@@ -23,10 +23,9 @@ const letterPapers = {
 interface RecipientLetterCardProps {
 	letter: RollingPaperPageItem;
 	recipient: string;
-	writeHref: string;
 }
 
-export function RecipientLetterCard({ letter, recipient, writeHref }: RecipientLetterCardProps) {
+export function RecipientLetterCard({ letter, recipient }: RecipientLetterCardProps) {
 	const { isSecret, rollingPaperId, stationery, createdAt, content } = letter;
 	const paper = letterPapers[stationery];
 	const sender = letter.sender?.name ?? '알 수 없는 사용자';
@@ -74,7 +73,6 @@ export function RecipientLetterCard({ letter, recipient, writeHref }: RecipientL
 						paper={paper}
 						sender={sender}
 						recipient={recipient}
-						writeHref={writeHref}
 					/>
 				</>
 			)}

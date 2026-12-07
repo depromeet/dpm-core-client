@@ -1,18 +1,17 @@
 const signupSourceKey = 'rolling-paper:signup-source';
 
-export type SignupSource = 'home' | 'invite';
-
-export function getSignupSource(): SignupSource | null {
+export function getSignupInvitationPath() {
 	try {
-		return sessionStorage.getItem(signupSourceKey) === 'invite' ? 'invite' : 'home';
+		const path = sessionStorage.getItem(signupSourceKey);
+		return path && /^\/invite\/[^/?#\\]+$/.test(path) ? path : null;
 	} catch {
-		return 'home';
+		return null;
 	}
 }
 
-export function saveSignupSource(source: SignupSource) {
+export function saveSignupSource(invitationPath?: string) {
 	try {
-		sessionStorage.setItem(signupSourceKey, source);
+		sessionStorage.setItem(signupSourceKey, invitationPath ?? 'home');
 	} catch {
 		return;
 	}

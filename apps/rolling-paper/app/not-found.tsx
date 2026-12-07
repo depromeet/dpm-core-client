@@ -2,9 +2,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 
 import emptyMailbox from '@/public/empty-mailbox.webp';
+import { PageFallback } from '@/shared/components';
 import { Button } from '@/shared/components/ui';
-
-import { PageFallback } from './_components/page-fallback';
 
 export default function NotFoundPage() {
 	return (

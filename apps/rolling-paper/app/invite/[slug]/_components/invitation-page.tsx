@@ -3,33 +3,46 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { Txt } from '@depromeet/dpm-system';
+import { useQuery } from '@tanstack/react-query';
 
 import mailbox from '@/public/mailbox.webp';
-import { Snowfall } from '@/shared/components';
+import { type InvitationPreviewResponse, rollingPaperQueries } from '@/shared/api/rolling-paper';
 import { Button } from '@/shared/components/ui';
 import { useMyInfo } from '@/shared/hooks';
+import { getInvitationPath, getInvitationRollingPapersPath } from '@/shared/invitation';
 import { startKakaoLogin } from '@/shared/kakao';
 import { AppLayout } from '@/shared/layout';
 import { useAppSessionReady } from '@/shared/webview';
 
-const receivedCount = 4;
+import { SelfInvitationRedirect } from './self-invitation-redirect';
+
 const invitationButtonClassName = 'min-h-12 px-3 text-center wrap-break-word whitespace-normal';
 
 interface InvitationPageProps {
-	name: string;
-	invitationPath: string;
-	writeHref?: string;
+	slug: string;
+	invitation: InvitationPreviewResponse;
 }
 
-export function InvitationPage({ name, invitationPath, writeHref }: InvitationPageProps) {
+export function InvitationPage({ slug, invitation }: InvitationPageProps) {
 	const isAppSessionReady = useAppSessionReady();
-	const { isGuest, isPending } = useMyInfo(isAppSessionReady);
+	const { data: member, isGuest, isPending } = useMyInfo(isAppSessionReady);
+	const { data, isFetching } = useQuery({
+		...rollingPaperQueries.invitationPreview(slug),
+		initialData: invitation,
+		enabled: Boolean(member),
+	});
+	const { ownerName: name, receivedCount, isMine } = data;
+	const isCheckingInvitation = isPending || isFetching;
+	const shouldRedirectToMyRollingPaper = Boolean(member) && isMine && !isCheckingInvitation;
 	const shouldShowLogin = isGuest || isPending;
-	const canOpenRollingPaper = !shouldShowLogin && writeHref !== undefined;
+	const canOpenRollingPaper = !shouldShowLogin && !isCheckingInvitation;
+
+	if (shouldRedirectToMyRollingPaper) {
+		return <SelfInvitationRedirect />;
+	}
 
 	return (
 		<>
-			<Snowfall />
 			<div className="flex flex-col items-center gap-5.25 px-4 pt-[clamp(2rem,calc(50dvh-15.75rem),9.625rem)] pb-12 text-center">
 				<div className="flex w-full flex-col items-center gap-3">
 					<Txt
@@ -62,6 +75,7 @@ export function InvitationPage({ name, invitationPath, writeHref }: InvitationPa
 						alt=""
 						width={750}
 						height={760}
+						sizes="200px"
 						priority
 						className="absolute top-[calc(50%+0.09375rem)] left-[0.19%] h-auto w-full -translate-y-1/2"
 					/>
@@ -80,14 +94,14 @@ export function InvitationPage({ name, invitationPath, writeHref }: InvitationPa
 						variant="navy"
 						className={invitationButtonClassName}
 						disabled={isPending}
-						onClick={() => startKakaoLogin(invitationPath)}
+						onClick={() => startKakaoLogin(getInvitationPath(slug))}
 					>
 						카카오로 시작하기
 					</Button>
 				) : null}
 				{canOpenRollingPaper ? (
 					<Button asChild variant="navy" className={invitationButtonClassName}>
-						<Link href={writeHref}>{name}님 롤링페이퍼 보러가기</Link>
+						<Link href={getInvitationRollingPapersPath(slug)}>{name}님 롤링페이퍼 보러가기</Link>
 					</Button>
 				) : null}
 				<Link href="/" className="text-rp-navy flex min-h-10 items-center justify-center">

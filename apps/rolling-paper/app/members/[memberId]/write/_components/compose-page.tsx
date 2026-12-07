@@ -2,10 +2,9 @@ import { redirect } from 'next/navigation';
 
 import { Snowfall } from '@/shared/components';
 import type { MemberRouteFrom } from '@/shared/rolling-paper';
+import { ComposeForm, RecipientComposeForm } from '@/shared/rolling-paper/compose';
 
 import { mockMembers } from '../../../_data/mock-members';
-import { ComposeForm } from './compose-form';
-import { MemberComposeForm } from './member-compose-form';
 
 interface ComposePageProps {
 	memberId: number;
@@ -25,9 +24,9 @@ export function ComposePage({ memberId, from }: ComposePageProps) {
 		<>
 			<Snowfall />
 			{mockMember ? (
-				<ComposeForm member={mockMember} from={from} />
+				<ComposeForm target={{ memberId }} recipientName={mockMember.name} isReply />
 			) : (
-				<MemberComposeForm memberId={memberId} />
+				<RecipientComposeForm target={{ memberId }} />
 			)}
 		</>
 	);
