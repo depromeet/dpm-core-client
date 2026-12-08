@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 import type { EventResponse, MyInfoResponse } from '@/shared/api/rolling-paper';
 import { useMyInfo } from '@/shared/hooks';
@@ -31,7 +31,8 @@ export function HomePage({
 	isWarmup,
 }: HomePageProps) {
 	const mailboxVideoRef = useRef<HTMLVideoElement>(null);
-	const [firstGuideImage, setFirstGuideImage] = useState<HTMLImageElement | null>(null);
+	const deeperGuideImageRef = useRef<HTMLImageElement>(null);
+	const guestGuideImageRef = useRef<HTMLImageElement>(null);
 	const { isApp } = useAppConfig();
 	const isAppSessionReady = useAppSessionReady();
 	const isAppWebViewActive = useAppWebViewActive();
@@ -40,6 +41,7 @@ export function HomePage({
 	const myInfo = isGuest ? null : data;
 	const member = isAppSessionReady ? myInfo : initialMember;
 	const isDeeper = member?.isDeeper === true;
+	const firstGuideImageRef = isDeeper ? deeperGuideImageRef : guestGuideImageRef;
 	const showCta = isBeforeEvent || member !== undefined;
 	const canRenderActiveContent = !isWarmup || isAppWebViewActive;
 	const canShowScreen =
@@ -51,6 +53,7 @@ export function HomePage({
 		}
 
 		const mailboxVideo = mailboxVideoRef.current;
+		const firstGuideImage = firstGuideImageRef.current;
 		if (!mailboxVideo || !firstGuideImage) {
 			return;
 		}
@@ -71,7 +74,7 @@ export function HomePage({
 			isCancelled = true;
 			cancelScreenReady?.();
 		};
-	}, [isApp, canShowScreen, firstGuideImage]);
+	}, [isApp, canShowScreen, firstGuideImageRef]);
 
 	return (
 		<div className="rp-wide-background flex flex-1 flex-col [--rp-wide-background-color:var(--color-rp-background-blush)]">
@@ -83,7 +86,7 @@ export function HomePage({
 				shouldPlayMailbox={canRenderActiveContent}
 			/>
 			<div className="bg-rp-background-blush relative z-10 -mt-4 rounded-t-2xl shadow">
-				<HomeParticipateGuide isDeeper={isDeeper} firstImageRef={setFirstGuideImage} />
+				<HomeParticipateGuide isDeeper={isDeeper} firstImageRef={firstGuideImageRef} />
 				<HomeNotice />
 				{showCta ? <HomeCta member={member ?? null} isBeforeEvent={isBeforeEvent} /> : null}
 			</div>

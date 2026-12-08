@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import { memo, type CSSProperties } from 'react';
 
 import styles from './snowfall.module.css';
 
@@ -18,7 +18,7 @@ const snowflakes = Array.from({ length: 20 }, (_, index) => {
 	} as CSSProperties;
 });
 
-export function Snowfall() {
+export const Snowfall = memo(function Snowfall() {
 	return (
 		<div className="pointer-events-none fixed inset-0 -z-1 overflow-hidden" aria-hidden="true">
 			{snowflakes.map((style) => (
@@ -26,4 +26,4 @@ export function Snowfall() {
 			))}
 		</div>
 	);
-}
+});
