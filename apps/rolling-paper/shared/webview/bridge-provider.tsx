@@ -1,9 +1,16 @@
 'use client';
 
 import { createLinkBridgeProvider } from '@webview-bridge/react';
-import type { BridgeStore } from '@webview-bridge/web';
+import type { BridgeStore, RawJSON } from '@webview-bridge/web';
 
 type AppBridge = BridgeStore<{
+	pendingRollingPaperNavigation: { identifier: string; rollingPaperId: number } | null;
+	pendingFocusedNotification: { identifier: string; data: Record<string, RawJSON> } | null;
+	completeFocusedNotification: (
+		identifier: string,
+		outcome: 'handled' | 'forward' | 'sessionExpired',
+	) => Promise<boolean>;
+	completeRollingPaperNavigation: (identifier: string) => Promise<boolean>;
 	openExternalUrl: (url: string) => Promise<void>;
 	getRollingPaperSession: () => Promise<{ accessToken: string; refreshToken: string } | null>;
 	closeRollingPaper: () => Promise<void>;

@@ -1,6 +1,15 @@
 import { router } from 'expo-router';
 
-import { getRollingPaperUrl, setRollingPaperSession } from './rolling-paper-session';
+import {
+	getRollingPaperUrl,
+	isCurrentRollingPaperSession,
+	setRollingPaperSession,
+} from './rolling-paper-session';
+
+export type RollingPaperNavigation = {
+	identifier: string;
+	rollingPaperId: number;
+};
 
 type RollingPaperStackOptions = {
 	session: Parameters<typeof setRollingPaperSession>[0];
@@ -12,6 +21,19 @@ type RollingPaperStackOptions = {
 	  }
 );
 
+let activeNavigation: ((navigation: RollingPaperNavigation) => boolean) | undefined;
+
+export function registerRollingPaperNavigation(
+	navigate: (navigation: RollingPaperNavigation) => boolean,
+) {
+	activeNavigation = navigate;
+	return () => {
+		if (activeNavigation === navigate) {
+			activeNavigation = undefined;
+		}
+	};
+}
+
 export function openRollingPaperStack({
 	params,
 	session,
@@ -21,9 +43,13 @@ export function openRollingPaperStack({
 		return false;
 	}
 
+	const hasSameSession = isCurrentRollingPaperSession(session);
 	const isHome = params === undefined && notificationId === undefined;
 	if (isHome) {
 		setRollingPaperSession(session);
+		if (!hasSameSession) {
+			activeNavigation = undefined;
+		}
 		router.navigate('/rolling-paper');
 		return true;
 	}
@@ -38,7 +64,12 @@ export function openRollingPaperStack({
 		return false;
 	}
 
+	if (hasSameSession && activeNavigation?.({ identifier: notificationId, rollingPaperId })) {
+		return true;
+	}
+
 	setRollingPaperSession(session);
+	activeNavigation = undefined;
 	router.navigate({
 		pathname: '/rolling-paper',
 		params: { rollingPaperId, notificationId },

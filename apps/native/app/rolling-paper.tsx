@@ -1,32 +1,16 @@
 import { useEffect, useState } from 'react';
-import { bridge, createWebView } from '@webview-bridge/react-native';
 import Constants from 'expo-constants';
-import { router, useLocalSearchParams } from 'expo-router';
-import { Linking, Platform, StyleSheet, View } from 'react-native';
+import { useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { Platform, StyleSheet, View } from 'react-native';
 
+import { createRollingPaperWebView } from '@/bridge/rolling-paper-bridge';
 import { RollingPaperLoading } from '@/components/rolling-paper-loading';
-import { getRollingPaperSession, getRollingPaperUrl } from '@/lib/rolling-paper-session';
+import { getRollingPaperUrl } from '@/lib/rolling-paper-session';
 
-const rollingPaperBridge = bridge({
-	async getRollingPaperSession() {
-		return getRollingPaperSession();
-	},
-	async closeRollingPaper() {
-		if (router.canGoBack()) {
-			router.back();
-			return;
-		}
-
-		router.replace('/');
-		return;
-	},
-	openExternalUrl(url: string) {
-		return Linking.openURL(url);
-	},
-});
-
-const { WebView } = createWebView({ bridge: rollingPaperBridge });
 const screenReadyMessage = JSON.stringify({ type: 'rollingPaperScreenReady' });
+const navigationReadyMessage = JSON.stringify({ type: 'rollingPaperNavigationReady' });
+const notificationReadyMessage = JSON.stringify({ type: 'rollingPaperNotificationReady' });
+
 interface RollingPaperWebViewProps {
 	url: URL;
 }
@@ -53,6 +37,11 @@ export default function RollingPaperScreen() {
 
 function RollingPaperWebView({ url }: RollingPaperWebViewProps) {
 	const [isLoading, setIsLoading] = useState(true);
+	const [{ WebView, registerNavigation, resetNavigation, markNavigationReady }] =
+		useState(createRollingPaperWebView);
+
+	useFocusEffect(registerNavigation);
+
 	useEffect(() => {
 		if (!isLoading) {
 			return;
@@ -82,7 +71,20 @@ function RollingPaperWebView({ url }: RollingPaperWebViewProps) {
 				applicationNameForUserAgent={`DPMApp/${version} (${platform}) DPMRollingPaperWebView`}
 				accessibilityElementsHidden={isLoading}
 				importantForAccessibility={isLoading ? 'no-hide-descendants' : 'auto'}
+				onLoadStart={({ nativeEvent }) => {
+					// Android의 같은 문서 내 URL 변경에도 로드 시작 이벤트가 들어옴
+					if (!nativeEvent.loading) {
+						return;
+					}
+					resetNavigation();
+				}}
 				onMessage={({ nativeEvent }) => {
+					if (nativeEvent.data === notificationReadyMessage) {
+						markNavigationReady(true);
+					}
+					if (nativeEvent.data === navigationReadyMessage) {
+						markNavigationReady(false);
+					}
 					if (nativeEvent.data === screenReadyMessage) {
 						setIsLoading(false);
 					}

@@ -12,8 +12,79 @@ export type NotificationTap = {
 	data: Record<string, RawJSON>;
 };
 
+type NotificationReceiver = (notification: NotificationTap | null) => boolean;
+
+let focusedReceiver: NotificationReceiver | undefined;
+let focusedNotification:
+	| { receiver: NotificationReceiver; notification: NotificationTap }
+	| undefined;
+
 export function dispatchNotificationTap(notification: NotificationTap) {
+	const previousReceiver = focusedNotification?.receiver;
+	const receiver = focusedReceiver;
+
+	if (previousReceiver && previousReceiver !== receiver) {
+		previousReceiver(null);
+	}
+	focusedNotification = undefined;
+
+	if (receiver?.(notification)) {
+		focusedNotification = { receiver, notification };
+		appBridge.setState({ pendingNotification: null });
+		return;
+	}
+
+	if (previousReceiver === receiver) {
+		previousReceiver?.(null);
+	}
 	appBridge.setState({ pendingNotification: notification });
+}
+
+export function registerFocusedNotificationReceiver(receiver: NotificationReceiver) {
+	focusedReceiver = receiver;
+	return () => {
+		if (focusedReceiver === receiver) {
+			focusedReceiver = undefined;
+		}
+		releaseFocusedNotification(receiver);
+	};
+}
+
+export function releaseFocusedNotification(receiver: NotificationReceiver, showCore = false) {
+	if (focusedNotification?.receiver !== receiver) {
+		return;
+	}
+
+	const { notification } = focusedNotification;
+	focusedNotification = undefined;
+	receiver(null);
+	appBridge.setState({ pendingNotification: notification });
+	if (showCore && router.canDismiss()) {
+		router.dismissTo('/');
+	}
+}
+
+export function completeFocusedNotification(
+	receiver: NotificationReceiver,
+	identifier: string,
+	forwardToCore: boolean,
+) {
+	if (
+		focusedNotification?.receiver !== receiver ||
+		focusedNotification.notification.identifier !== identifier
+	) {
+		return false;
+	}
+
+	if (forwardToCore) {
+		releaseFocusedNotification(receiver, true);
+		return true;
+	}
+
+	focusedNotification = undefined;
+	receiver(null);
+	clearLastNotificationResponse(identifier);
+	return true;
 }
 
 function clearLastNotificationResponse(identifier: string) {

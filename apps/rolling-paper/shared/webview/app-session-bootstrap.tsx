@@ -8,12 +8,14 @@ import { rollingPaperQueries } from '@/shared/api/rolling-paper';
 
 import { useAppConfig } from './app-config-provider';
 import { useBridgeStatus, useBridgeStore } from './bridge-provider';
+import { RollingPaperNotificationNavigation } from './rolling-paper-notification-navigation';
 
 const AppSessionReadyContext = createContext(false);
 
 export function AppSessionBootstrap({ children }: { children: ReactNode }) {
 	const hasRequestedSessionFromApp = useRef(false);
 	const [hasFinishedAppSessionSetup, setHasFinishedAppSessionSetup] = useState(false);
+	const [hasTransferredSession, setHasTransferredSession] = useState(false);
 
 	const { isApp } = useAppConfig();
 	const { isWebViewBridgeAvailable, isNativeMethodAvailable } = useBridgeStatus();
@@ -56,6 +58,7 @@ export function AppSessionBootstrap({ children }: { children: ReactNode }) {
 				if (response.status !== 204) {
 					throw new Error('롤링페이퍼 초기 인증 실패');
 				}
+				setHasTransferredSession(true);
 				// 두 토큰이 모두 기존 쿠키와 같은 경우에만 서버에서 전달한 내 정보 캐시를 재사용함
 				if (response.headers.get('X-Rolling-Paper-Session') !== 'unchanged') {
 					queryClient.removeQueries({ queryKey: rollingPaperQueries.myInfo.queryKey, exact: true });
@@ -79,6 +82,7 @@ export function AppSessionBootstrap({ children }: { children: ReactNode }) {
 
 	return (
 		<AppSessionReadyContext.Provider value={isApp ? isAppSessionReady : true}>
+			{hasTransferredSession && <RollingPaperNotificationNavigation />}
 			{children}
 		</AppSessionReadyContext.Provider>
 	);

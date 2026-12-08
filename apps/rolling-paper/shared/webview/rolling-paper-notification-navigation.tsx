@@ -1,0 +1,111 @@
+'use client';
+
+import { usePathname, useRouter } from 'next/navigation';
+import { useEffect, useRef } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { getNotificationDestination } from '@dpm-core/webview';
+
+import { rollingPaperQueries } from '@/shared/api/rolling-paper';
+
+import { useBridgeStatus, useBridgeStore } from './bridge-provider';
+import { notifyRollingPaperNavigationReady } from './notify-screen-ready';
+
+export function RollingPaperNotificationNavigation() {
+	const notificationVisit = useRef(0);
+	const latestIdentifier = useRef<string | undefined>(undefined);
+
+	const router = useRouter();
+	const pathname = usePathname();
+	const queryClient = useQueryClient();
+	const { isWebViewBridgeAvailable, isNativeMethodAvailable } = useBridgeStatus();
+	const pendingNavigation = useBridgeStore((bridge) => bridge.pendingRollingPaperNavigation);
+	const completeNavigation = useBridgeStore((bridge) => bridge.completeRollingPaperNavigation);
+	const pendingNotification = useBridgeStore((bridge) => bridge.pendingFocusedNotification);
+	const completeFocusedNotification = useBridgeStore(
+		(bridge) => bridge.completeFocusedNotification,
+	);
+
+	const canNavigate =
+		isWebViewBridgeAvailable && isNativeMethodAvailable('completeRollingPaperNavigation');
+	const canReceiveFocusedNotifications =
+		isWebViewBridgeAvailable && isNativeMethodAvailable('completeFocusedNotification');
+
+	useEffect(() => {
+		if (canNavigate) {
+			notifyRollingPaperNavigationReady(canReceiveFocusedNotifications);
+		}
+	}, [canNavigate, canReceiveFocusedNotifications]);
+
+	useEffect(() => {
+		const focusedNotification = canReceiveFocusedNotifications ? pendingNotification : null;
+		const identifier = focusedNotification?.identifier ?? pendingNavigation?.identifier;
+		if (!canNavigate || !identifier) {
+			return;
+		}
+
+		latestIdentifier.current = identifier;
+		const destination = focusedNotification
+			? getNotificationDestination(focusedNotification.data)
+			: undefined;
+		const rollingPaperId = focusedNotification
+			? destination?.kind === 'stack'
+				? destination.params.rollingPaperId
+				: undefined
+			: pendingNavigation?.rollingPaperId;
+		let isCancelled = false;
+
+		async function openReceivedLetter(notificationId: string) {
+			if (rollingPaperId === undefined) {
+				if (focusedNotification) {
+					await completeFocusedNotification(notificationId, destination ? 'forward' : 'handled');
+				}
+				return;
+			}
+
+			await queryClient.fetchQuery({ ...rollingPaperQueries.received, staleTime: 0 });
+
+			if (isCancelled) {
+				return;
+			}
+
+			const didConsume = focusedNotification
+				? await completeFocusedNotification(notificationId, 'handled')
+				: await completeNavigation(notificationId);
+			if (!didConsume || latestIdentifier.current !== notificationId) {
+				return;
+			}
+
+			notificationVisit.current = Math.max(Date.now(), notificationVisit.current + 1);
+			const params = new URLSearchParams({
+				rollingPaperId: String(rollingPaperId),
+				notificationVisit: String(notificationVisit.current),
+			});
+			const href = `/me?${params}`;
+			if (pathname === '/me') {
+				router.replace(href);
+				return;
+			}
+			router.push(href);
+		}
+
+		openReceivedLetter(identifier).catch((error) => {
+			console.error('롤링페이퍼 알림을 열지 못했어요.', error);
+		});
+
+		return () => {
+			isCancelled = true;
+		};
+	}, [
+		canNavigate,
+		canReceiveFocusedNotifications,
+		completeFocusedNotification,
+		completeNavigation,
+		pathname,
+		pendingNavigation,
+		pendingNotification,
+		queryClient,
+		router,
+	]);
+
+	return null;
+}

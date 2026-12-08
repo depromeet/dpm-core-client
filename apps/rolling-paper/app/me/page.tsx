@@ -7,11 +7,11 @@ import { MyRollingPaperPage } from './_components';
 export const metadata: Metadata = { title: '내 롤링페이퍼' };
 
 interface PageProps {
-	searchParams: Promise<{ rollingPaperId?: string | string[] }>;
+	searchParams: Promise<{ rollingPaperId?: string | string[]; notificationVisit?: string }>;
 }
 
 export default async function Page({ searchParams }: PageProps) {
-	const { rollingPaperId } = await searchParams;
+	const { rollingPaperId, notificationVisit } = await searchParams;
 	const hasNotificationId = typeof rollingPaperId === 'string' && /^[1-9]\d*$/.test(rollingPaperId);
 	const notificationId = hasNotificationId ? Number(rollingPaperId) : undefined;
 	const receivedLetterId = Number.isSafeInteger(notificationId) ? notificationId : undefined;
@@ -21,7 +21,10 @@ export default async function Page({ searchParams }: PageProps) {
 			data-rp-night-page
 			data-rp-inbox-page
 		>
-			<MyRollingPaperPage receivedLetterId={receivedLetterId} />
+			<MyRollingPaperPage
+				receivedLetterId={receivedLetterId}
+				notificationVisit={notificationVisit}
+			/>
 		</AppLayout>
 	);
 }

@@ -4,13 +4,17 @@ import { Inbox } from './inbox';
 
 interface MyRollingPaperPageProps {
 	receivedLetterId?: number;
+	notificationVisit?: string;
 }
 
-export function MyRollingPaperPage({ receivedLetterId }: MyRollingPaperPageProps) {
+export function MyRollingPaperPage({
+	receivedLetterId,
+	notificationVisit,
+}: MyRollingPaperPageProps) {
 	return (
 		<>
 			<Snowfall />
-			<Inbox receivedLetterId={receivedLetterId} />
+			<Inbox key={notificationVisit} receivedLetterId={receivedLetterId} />
 		</>
 	);
 }
