@@ -6,10 +6,9 @@ import { Txt } from '@depromeet/dpm-system';
 import type { MyInfoResponse } from '@/shared/api/rolling-paper';
 import { Button } from '@/shared/components/ui';
 import { InvitationShareBottomSheet } from '@/shared/invitation';
+import { KakaoStartButton } from '@/shared/kakao';
 import { AppLayout } from '@/shared/layout';
 import { cn } from '@/shared/utils';
-
-import { KakaoStartFooter } from './kakao-start-footer';
 
 const homeFooterBackground = '[--rp-wide-background-image:var(--background-image-rp-footer-blush)]';
 
@@ -31,7 +30,11 @@ export function HomeCta({ member, isBeforeEvent }: HomeCtaProps) {
 	}
 
 	if (!member) {
-		return <KakaoStartFooter className={cn('pt-7', homeFooterBackground)} />;
+		return (
+			<AppLayout.Footer className={cn('pt-7', homeFooterBackground)}>
+				<KakaoStartButton />
+			</AppLayout.Footer>
+		);
 	}
 
 	return (

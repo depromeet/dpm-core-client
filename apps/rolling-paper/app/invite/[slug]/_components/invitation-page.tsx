@@ -10,7 +10,7 @@ import { type InvitationPreviewResponse, rollingPaperQueries } from '@/shared/ap
 import { Button } from '@/shared/components/ui';
 import { useMyInfo } from '@/shared/hooks';
 import { getInvitationPath, getInvitationRollingPapersPath } from '@/shared/invitation';
-import { startKakaoLogin } from '@/shared/kakao';
+import { KakaoStartButton } from '@/shared/kakao';
 import { AppLayout } from '@/shared/layout';
 import { useAppSessionReady } from '@/shared/webview';
 
@@ -89,15 +89,7 @@ export function InvitationPage({ slug, invitation }: InvitationPageProps) {
 			</div>
 			<AppLayout.Footer className="gap-0 pt-5 [--rp-wide-background-image:linear-gradient(to_bottom_in_oklab,transparent,color-mix(in_oklab,var(--color-rp-blush-100)_90%,transparent)_40%)]">
 				{shouldShowLogin ? (
-					<Button
-						type="button"
-						variant="navy"
-						className={invitationButtonClassName}
-						disabled={isPending}
-						onClick={() => startKakaoLogin(getInvitationPath(slug))}
-					>
-						카카오로 시작하기
-					</Button>
+					<KakaoStartButton invitationPath={getInvitationPath(slug)} disabled={isPending} />
 				) : null}
 				{canOpenRollingPaper ? (
 					<Button asChild variant="navy" className={invitationButtonClassName}>
