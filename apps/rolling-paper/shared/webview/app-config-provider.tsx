@@ -1,10 +1,11 @@
 'use client';
 
-import { createContext, type ReactNode, useContext } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { createContext, type ReactNode, useContext, useMemo, useState } from 'react';
 
 import type { DPMAppInfo } from './browser';
 
-const AppConfigContext = createContext<DPMAppInfo | null>(null);
+const AppConfigContext = createContext<(DPMAppInfo & { isFromCoreMyPage: boolean }) | null>(null);
 
 interface AppConfigProviderProps {
 	children: ReactNode;
@@ -12,7 +13,14 @@ interface AppConfigProviderProps {
 }
 
 export function AppConfigProvider({ children, config }: AppConfigProviderProps) {
-	return <AppConfigContext.Provider value={config}>{children}</AppConfigContext.Provider>;
+	const searchParams = useSearchParams();
+	// 받은함에서 답장·알림으로 이동해도 웹뷰를 처음 연 출처를 유지함
+	const [isFromCoreMyPage] = useState(
+		() => config.isApp && searchParams.get('entry') === 'my-page',
+	);
+	const value = useMemo(() => ({ ...config, isFromCoreMyPage }), [config, isFromCoreMyPage]);
+
+	return <AppConfigContext.Provider value={value}>{children}</AppConfigContext.Provider>;
 }
 
 export function useAppConfig() {

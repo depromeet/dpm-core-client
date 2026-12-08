@@ -8,7 +8,10 @@ import { RollingPaperWebView } from '@/components/rolling-paper-webview';
 import { WebViewWarmupHost } from '@/components/webview-warmup-host';
 import { Providers } from '@/providers';
 
-const warmupScreens = { [webviewWarmupKey.rollingPaper]: RollingPaperWebView };
+const warmupScreens = {
+	[webviewWarmupKey.rollingPaper]: RollingPaperWebView,
+	[webviewWarmupKey.rollingPaperInbox]: RollingPaperWebView,
+};
 
 const kakaoNativeAppKey = Constants.expoConfig?.extra?.kakaoNativeAppKey as string | undefined;
 

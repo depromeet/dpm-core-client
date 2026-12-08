@@ -6,7 +6,7 @@ import {
 	isCurrentRollingPaperSession,
 	setRollingPaperSession,
 } from './rolling-paper-session';
-import { getWebViewWarmupRoute } from './webview-warmup';
+import { claimWebViewWarmupRoute } from './webview-warmup';
 
 export type RollingPaperNavigation = {
 	identifier: string;
@@ -16,10 +16,11 @@ export type RollingPaperNavigation = {
 type RollingPaperStackOptions = {
 	session: Parameters<typeof setRollingPaperSession>[0];
 } & (
-	| { params?: never; notificationId?: never }
+	| { params?: never; notificationId?: never; destination?: 'inbox' }
 	| {
 			params: { rollingPaperId: number };
 			notificationId: string;
+			destination?: never;
 	  }
 );
 
@@ -40,19 +41,30 @@ export function openRollingPaperStack({
 	params,
 	session,
 	notificationId,
+	destination,
 }: RollingPaperStackOptions) {
 	if (!getRollingPaperUrl()) {
 		return false;
 	}
 
 	const hasSameSession = isCurrentRollingPaperSession(session);
+	if (destination === 'inbox') {
+		setRollingPaperSession(session);
+		activeNavigation = undefined;
+		const warmupRoute = claimWebViewWarmupRoute(webviewWarmupKey.rollingPaperInbox);
+		router.push(
+			warmupRoute ?? { pathname: webviewWarmupKey.rollingPaper, params: { destination } },
+		);
+		return true;
+	}
+
 	const isHome = params === undefined && notificationId === undefined;
 	if (isHome) {
 		setRollingPaperSession(session);
 		if (!hasSameSession) {
 			activeNavigation = undefined;
 		}
-		const warmupRoute = getWebViewWarmupRoute(webviewWarmupKey.rollingPaper);
+		const warmupRoute = claimWebViewWarmupRoute(webviewWarmupKey.rollingPaper);
 		router.navigate(warmupRoute ?? webviewWarmupKey.rollingPaper);
 		return true;
 	}
