@@ -1,21 +1,34 @@
+'use client';
+
 import Image from 'next/image';
 import Link from 'next/link';
+import { redirect, RedirectType } from 'next/navigation';
 import { Txt } from '@depromeet/dpm-system';
 
 import avatarRibbon from '@/public/depromeet/avatar-ribbon.webp';
 import { ChevronRight } from '@/shared/components/icons';
 import { FEEDBACK_URL } from '@/shared/constants';
+import { useMyInfo } from '@/shared/hooks';
 
 import { ExternalLink } from './external-link';
 import { MyPageFooter } from './my-page-footer';
 import { MyPageHeader } from './my-page-header';
 import { WithdrawDialog } from './withdraw-dialog';
 
-const mockProfileName = '홍길동';
 const menuItemClassName =
 	'text-label-subtle flex min-h-12 w-full items-center justify-between gap-2';
 
 export function MyPage() {
+	const { data: member, isGuest, isPending } = useMyInfo();
+
+	if (isPending) {
+		return <MyPageHeader />;
+	}
+
+	if (isGuest || member?.isDeeper !== false) {
+		redirect('/', RedirectType.replace);
+	}
+
 	return (
 		<>
 			<MyPageHeader />
@@ -25,7 +38,7 @@ export function MyPage() {
 						<Image src={avatarRibbon} width={48} height={48} alt="" priority />
 					</div>
 					<Txt as="p" variant="body1" weight="semibold" className="wrap-anywhere text-label-normal">
-						{mockProfileName}
+						{member.name}
 					</Txt>
 				</div>
 				<section className="flex flex-col gap-2 rounded-lg bg-background-normal p-4">

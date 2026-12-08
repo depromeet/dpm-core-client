@@ -2,10 +2,9 @@ import { type NextRequest, NextResponse } from 'next/server';
 
 import { api } from '@/shared/api';
 import {
-	accessCookieName,
+	clearSessionCookies,
 	refreshCookieName,
 	reissueResponseSchema,
-	sessionCookieOptions,
 	setSessionCookies,
 } from '@/shared/api/session-cookie';
 
@@ -51,8 +50,6 @@ export async function POST(request: NextRequest) {
 
 function expiredSessionResponse() {
 	const response = new NextResponse(null, { status: 401, headers: NO_STORE_HEADERS });
-	const expiredCookieOptions = { ...sessionCookieOptions, maxAge: 0 };
-	response.cookies.set(accessCookieName, '', expiredCookieOptions);
-	response.cookies.set(refreshCookieName, '', expiredCookieOptions);
+	clearSessionCookies(response);
 	return response;
 }
