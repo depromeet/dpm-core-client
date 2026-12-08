@@ -1,5 +1,3 @@
-'use client';
-
 import type { MouseEvent } from 'react';
 import { Dialog, DialogClose, DialogContent, DialogTitle, Txt, toast } from '@depromeet/dpm-system';
 
@@ -124,7 +122,7 @@ function LetterDetailContent({ selection, memberName = '나', onReport }: Letter
 			</div>
 			{isReceived ? (
 				<div className="flex w-full flex-col items-center gap-4">
-					<ReportSheet onReport={onReport} />
+					<ReportSheet rollingPaperId={letter.id} onReport={onReport} />
 				</div>
 			) : null}
 		</article>
