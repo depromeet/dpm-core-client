@@ -1,21 +1,27 @@
 import { useSyncExternalStore } from 'react';
 import { webviewWarmupKey, type WebViewWarmupKey } from '@dpm-core/webview';
 
-import { getRollingPaperUrl } from './rolling-paper-session';
+import { getRollingPaperInboxUrl, getRollingPaperUrl } from './rolling-paper-session';
 
 type RouteParams = Record<string, string | string[] | undefined>;
 
 const warmupScreens = {
 	[webviewWarmupKey.rollingPaper]: {
+		destination: undefined,
 		getUrl: getRollingPaperUrl,
-		canActivate: ({ rollingPaperId, notificationId }: RouteParams) =>
-			!rollingPaperId && !notificationId,
+	},
+	[webviewWarmupKey.rollingPaperInbox]: {
+		destination: 'inbox',
+		getUrl() {
+			const baseUrl = getRollingPaperUrl();
+			return baseUrl ? getRollingPaperInboxUrl(baseUrl) : null;
+		},
 	},
 } as const satisfies Record<
 	WebViewWarmupKey,
 	{
+		destination: 'inbox' | undefined;
 		getUrl: () => URL | null;
-		canActivate: (params: RouteParams) => boolean;
 	}
 >;
 
@@ -27,6 +33,7 @@ interface WebViewWarmup {
 
 let nextId = 0;
 let warmup: WebViewWarmup | null = null;
+let claimedWarmupId: string | undefined;
 const listeners = new Set<() => void>();
 
 function subscribe(listener: () => void) {
@@ -44,12 +51,17 @@ export function useWebViewWarmup() {
 	return useSyncExternalStore(subscribe, getSnapshot);
 }
 
-export function getWebViewWarmupRoute(key: WebViewWarmupKey) {
+export function claimWebViewWarmupRoute(key: WebViewWarmupKey) {
 	if (warmup?.key !== key) {
 		return;
 	}
 
-	return { pathname: key, params: { warmupId: warmup.id } };
+	const { destination } = warmupScreens[key];
+	claimedWarmupId = warmup.id;
+	return {
+		pathname: webviewWarmupKey.rollingPaper,
+		params: destination ? { warmupId: warmup.id, destination } : { warmupId: warmup.id },
+	};
 }
 
 export function getVisibleWebViewWarmupId(
@@ -62,13 +74,22 @@ export function getVisibleWebViewWarmupId(
 	}
 
 	const screen = warmupScreens[entry.key];
-	if (entry.key === pathname && screen.canActivate(params)) {
+	const matchesRoute =
+		pathname === webviewWarmupKey.rollingPaper &&
+		params.destination === screen.destination &&
+		!params.rollingPaperId &&
+		!params.notificationId;
+	if (matchesRoute) {
 		return entry.id;
 	}
 }
 
 export function prepareWebViewWarmup(key: WebViewWarmupKey) {
-	if (warmup || typeof key !== 'string' || !Object.hasOwn(warmupScreens, key)) {
+	if (typeof key !== 'string' || !Object.hasOwn(warmupScreens, key)) {
+		return;
+	}
+
+	if (warmup && (warmup.key === key || warmup.id === claimedWarmupId)) {
 		return;
 	}
 
@@ -87,5 +108,6 @@ export function discardWebViewWarmup(id: string) {
 	}
 
 	warmup = null;
+	claimedWarmupId = undefined;
 	listeners.forEach((listener) => listener());
 }

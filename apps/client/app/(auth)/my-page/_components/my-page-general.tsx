@@ -10,6 +10,7 @@ import { logoutMutationOptions } from '@/remotes/mutations/auth';
 
 import { LogoutModal } from './logout-modal';
 import { MyPageBox } from './my-page-box';
+import { MyRollingPaperMenuItem } from './my-rolling-paper-menu-item';
 import { WithdrawModal } from './withdraw-modal';
 
 const USER_VOC_LINK = 'https://forms.gle/yV88T98WsADu6VNc6';
@@ -24,6 +25,7 @@ const MyPageGeneral = () => {
 			<MyPageBox className="flex flex-col gap-y-2">
 				<p className="text-body2 font-semibold text-label-assistive">일반</p>
 				<div className="flex flex-col">
+					<MyRollingPaperMenuItem />
 					<Pressable
 						variant="text"
 						className="flex items-center justify-between p-0 py-3 font-medium"

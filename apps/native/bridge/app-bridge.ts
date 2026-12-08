@@ -136,6 +136,11 @@ export const appBridge = bridge({
 	async prewarmWebView(key: WebViewWarmupKey) {
 		prepareWebViewWarmup(key);
 	},
+	async openRollingPaperInbox(
+		session: Parameters<typeof navigateToWebViewStack>[0]['session'],
+	): Promise<boolean> {
+		return navigateToWebViewStack({ stack: 'rollingPaper', destination: 'inbox', session });
+	},
 	async getTriggerWeb() {
 		return '웹에서 네이티브로 접근!';
 	},

@@ -22,6 +22,12 @@ const TOKEN_MAX_LENGTH = 4096;
 const isValidToken = (token: unknown) =>
 	typeof token === 'string' && token.length <= TOKEN_MAX_LENGTH && /^\S+$/.test(token);
 
+export function getRollingPaperInboxUrl(baseUrl: URL) {
+	const inboxUrl = new URL('/me', baseUrl);
+	inboxUrl.searchParams.set('entry', 'my-page');
+	return inboxUrl;
+}
+
 export function setRollingPaperSession(session: RollingPaperSession) {
 	if (!isValidToken(session?.accessToken) || !isValidToken(session?.refreshToken)) {
 		throw new Error('롤링페이퍼 세션이 유효하지 않아요.');

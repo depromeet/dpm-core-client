@@ -29,6 +29,7 @@ export function RollingPaperWebView({ url, isActive, onWarmupFailure }: RollingP
 		useState(() => createRollingPaperWebView(onWarmupFailure));
 
 	const webViewRef = useRef<NativeWebView>(null);
+	const hasLoadedInitialPage = useRef(false);
 	const source = useMemo(() => ({ uri: url.href }), [url.href]);
 
 	const version = Constants.expoConfig?.version ?? '1.0.0';
@@ -92,7 +93,14 @@ export function RollingPaperWebView({ url, isActive, onWarmupFailure }: RollingP
 						resetNavigation();
 					}
 				}}
-				onLoadEnd={() => {
+				onLoadEnd={({ nativeEvent }) => {
+					if (!hasLoadedInitialPage.current) {
+						hasLoadedInitialPage.current = true;
+						if (onWarmupFailure && nativeEvent.url !== source.uri) {
+							onWarmupFailure();
+							return;
+						}
+					}
 					if (isActive && onWarmupFailure) {
 						activate();
 						webViewRef.current?.injectJavaScript(signalActivation);
