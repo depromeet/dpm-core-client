@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { bridge, createWebView } from '@webview-bridge/react-native';
 import Constants from 'expo-constants';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { Linking, Platform, StyleSheet, View } from 'react-native';
 
 import { RollingPaperLoading } from '@/components/rolling-paper-loading';
@@ -27,11 +27,32 @@ const rollingPaperBridge = bridge({
 
 const { WebView } = createWebView({ bridge: rollingPaperBridge });
 const screenReadyMessage = JSON.stringify({ type: 'rollingPaperScreenReady' });
+interface RollingPaperWebViewProps {
+	url: URL;
+}
 
 export default function RollingPaperScreen() {
-	const [isLoading, setIsLoading] = useState(true);
-	const url = getRollingPaperUrl();
+	const { rollingPaperId, notificationId } = useLocalSearchParams<{
+		rollingPaperId?: string;
+		notificationId?: string;
+	}>();
+	const baseUrl = getRollingPaperUrl();
 
+	if (!baseUrl) {
+		return null;
+	}
+
+	if (typeof rollingPaperId !== 'string') {
+		return <RollingPaperWebView url={baseUrl} />;
+	}
+
+	const inboxUrl = new URL('/me', baseUrl);
+	inboxUrl.searchParams.set('rollingPaperId', rollingPaperId);
+	return <RollingPaperWebView key={notificationId} url={inboxUrl} />;
+}
+
+function RollingPaperWebView({ url }: RollingPaperWebViewProps) {
+	const [isLoading, setIsLoading] = useState(true);
 	useEffect(() => {
 		if (!isLoading) {
 			return;
@@ -39,10 +60,6 @@ export default function RollingPaperScreen() {
 		const timeout = setTimeout(() => setIsLoading(false), 15_000);
 		return () => clearTimeout(timeout);
 	}, [isLoading]);
-
-	if (!url) {
-		return null;
-	}
 
 	const version = Constants.expoConfig?.version ?? '1.0.0';
 	const platform = Platform.OS === 'ios' ? 'iOS' : 'Android';

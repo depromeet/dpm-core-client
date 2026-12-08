@@ -13,6 +13,7 @@ import {
 	Toaster,
 } from '@dpm-core/shared';
 
+import { NotificationNavigation } from '@/components/notification-navigation';
 import { configureApiTokenProvider } from '@/lib/api-setup';
 import { AppConfigProvider } from '@/providers/app-config-provider';
 import { BridgeProvider } from '@/providers/bridge-provider';
@@ -84,6 +85,7 @@ export default async function RootLayout({
 					>
 						<ClientClarityAdapter projectId={CLARITY_PROJECT_ID}>
 							<BridgeProvider>
+								<NotificationNavigation />
 								<AppShell>{children}</AppShell>
 							</BridgeProvider>
 						</ClientClarityAdapter>

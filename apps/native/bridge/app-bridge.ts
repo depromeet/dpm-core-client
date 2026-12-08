@@ -1,19 +1,64 @@
 import { login as kakaoLoginNative } from '@react-native-kakao/user';
-import { bridge } from '@webview-bridge/react-native';
+import { bridge, type RawJSON } from '@webview-bridge/react-native';
+import * as Notifications from 'expo-notifications';
 import { router } from 'expo-router';
 import { Linking } from 'react-native';
 
 import { requestPushNotificationPermission } from '../lib/push-notification-permission';
-import { getRollingPaperUrl, setRollingPaperSession } from '../lib/rolling-paper-session';
+import { navigateToWebViewStack } from '../lib/webview-stacks';
+
+export type NotificationTap = {
+	identifier: string;
+	data: Record<string, RawJSON>;
+};
+
+export function dispatchNotificationTap(notification: NotificationTap) {
+	appBridge.setState({ pendingNotification: notification });
+}
+
+function clearLastNotificationResponse(identifier: string) {
+	const latestResponse = Notifications.getLastNotificationResponse();
+	if (latestResponse?.notification.request.identifier === identifier) {
+		Notifications.clearLastNotificationResponse();
+	}
+}
+
+function clearNotification(identifier: string) {
+	appBridge.setState({ pendingNotification: null });
+	clearLastNotificationResponse(identifier);
+}
 
 export const appBridge = bridge({
-	async openRollingPaper(session: { accessToken: string; refreshToken: string }) {
-		if (!getRollingPaperUrl()) {
-			throw new Error('롤링페이퍼 주소가 설정되지 않았어요.');
+	pendingNotification: null as NotificationTap | null,
+	async completeNotification(
+		identifier: string,
+		options?: { showCore: boolean },
+	): Promise<boolean> {
+		const pendingNotification = appBridge.getState().pendingNotification;
+		if (!pendingNotification || pendingNotification.identifier !== identifier) {
+			return false;
 		}
 
-		setRollingPaperSession(session);
-		router.navigate('/rolling-paper');
+		clearNotification(identifier);
+		if (options?.showCore === true && router.canDismiss()) {
+			router.dismissTo('/');
+		}
+		return true;
+	},
+	async openStack(request: Parameters<typeof navigateToWebViewStack>[0]): Promise<boolean> {
+		const notificationId = request?.notificationId;
+		if (notificationId !== undefined) {
+			const pendingNotification = appBridge.getState().pendingNotification;
+			if (!pendingNotification || pendingNotification.identifier !== notificationId) {
+				return false;
+			}
+		}
+
+		const didOpen = navigateToWebViewStack(request);
+		if (didOpen && notificationId !== undefined) {
+			clearNotification(notificationId);
+		}
+		return didOpen;
 	},
 	async getTriggerWeb() {
 		return '웹에서 네이티브로 접근!';

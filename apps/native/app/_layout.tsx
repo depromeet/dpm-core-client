@@ -3,6 +3,8 @@ import Constants from 'expo-constants';
 import * as Notifications from 'expo-notifications';
 import { SplashScreen, Stack } from 'expo-router';
 
+import { Providers } from '@/providers';
+
 const kakaoNativeAppKey = Constants.expoConfig?.extra?.kakaoNativeAppKey as string | undefined;
 
 if (kakaoNativeAppKey) {
@@ -23,9 +25,11 @@ SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
 	return (
-		<Stack screenOptions={{ headerShown: false }}>
-			<Stack.Screen name="index" />
-			<Stack.Screen name="rolling-paper" />
-		</Stack>
+		<Providers>
+			<Stack screenOptions={{ headerShown: false }}>
+				<Stack.Screen name="index" />
+				<Stack.Screen name="rolling-paper" />
+			</Stack>
+		</Providers>
 	);
 }

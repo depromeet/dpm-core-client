@@ -2,11 +2,15 @@ import { Snowfall } from '@/shared/components';
 
 import { Inbox } from './inbox';
 
-export function MyRollingPaperPage() {
+interface MyRollingPaperPageProps {
+	receivedLetterId?: number;
+}
+
+export function MyRollingPaperPage({ receivedLetterId }: MyRollingPaperPageProps) {
 	return (
 		<>
 			<Snowfall />
-			<Inbox />
+			<Inbox receivedLetterId={receivedLetterId} />
 		</>
 	);
 }

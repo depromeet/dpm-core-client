@@ -13,6 +13,7 @@
 	},
 	"dependencies": {
 		"@depromeet/dpm-system": "2026.12.1",
+		"@dpm-core/webview": "workspace:*",
 		"@suspensive/react": "^3.19.2",
 		"@tanstack/react-query": "^5.108.4",
 		"@webview-bridge/react": "1.7.9",
