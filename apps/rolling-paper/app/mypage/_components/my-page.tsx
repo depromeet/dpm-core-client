@@ -2,8 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
+import { redirect, RedirectType } from 'next/navigation';
 import { Txt } from '@depromeet/dpm-system';
 
 import avatarRibbon from '@/public/depromeet/avatar-ribbon.webp';
@@ -20,17 +19,14 @@ const menuItemClassName =
 	'text-label-subtle flex min-h-12 w-full items-center justify-between gap-2';
 
 export function MyPage() {
-	const router = useRouter();
-	const { data: member, isGuest } = useMyInfo();
+	const { data: member, isGuest, isPending } = useMyInfo();
 
-	useEffect(() => {
-		if (isGuest) {
-			router.replace('/');
-		}
-	}, [isGuest, router]);
-
-	if (isGuest || !member) {
+	if (isPending) {
 		return <MyPageHeader />;
+	}
+
+	if (isGuest || member?.isDeeper !== false) {
+		redirect('/', RedirectType.replace);
 	}
 
 	return (
@@ -65,15 +61,13 @@ export function MyPage() {
 								<MenuLabel>로그아웃</MenuLabel>
 							</button>
 						</li>
-						{member.isDeeper ? null : (
-							<li>
-								<WithdrawDialog>
-									<button type="button" className={menuItemClassName}>
-										<MenuLabel>탈퇴</MenuLabel>
-									</button>
-								</WithdrawDialog>
-							</li>
-						)}
+						<li>
+							<WithdrawDialog>
+								<button type="button" className={menuItemClassName}>
+									<MenuLabel>탈퇴</MenuLabel>
+								</button>
+							</WithdrawDialog>
+						</li>
 					</ul>
 				</section>
 			</div>
