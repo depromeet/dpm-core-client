@@ -16,11 +16,13 @@ interface PageProps {
 export default async function Page({ params, searchParams }: PageProps) {
 	const [{ memberId: rawMemberId }, { from }] = await Promise.all([params, searchParams]);
 	const memberId = Number(rawMemberId);
-	const isValidFrom = from === undefined || from === MemberRouteFrom.Me;
-
-	const isInvalidAccess = Number.isNaN(memberId) || !isValidFrom;
+	const isInvalidAccess =
+		Number.isNaN(memberId) || (from !== undefined && from !== MemberRouteFrom.Me);
 	if (isInvalidAccess) {
 		redirect('/');
+	}
+	if (from === MemberRouteFrom.Me) {
+		redirect('/me');
 	}
 
 	return (
@@ -29,7 +31,7 @@ export default async function Page({ params, searchParams }: PageProps) {
 			data-rp-night-page
 			data-rp-compose-page
 		>
-			<ComposePage memberId={memberId} from={from} />
+			<ComposePage memberId={memberId} />
 		</AppLayout>
 	);
 }

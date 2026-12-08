@@ -8,6 +8,7 @@ import type {
 	ReceivedRollingPapersResponse,
 	RollingPaperPageResponse,
 	SentRollingPapersResponse,
+	WriteReplyRequest,
 	WriteRollingPaperRequest,
 	WriteRollingPaperResponse,
 	WriteViaInviteRequest,
@@ -77,6 +78,15 @@ export const rollingPaperService = {
 		const { data } = await api
 			.post<BaseResponse<WriteRollingPaperResponse>>(
 				`v1/rolling-papers/invites/${encodeURIComponent(path.slug)}/rolling-papers`,
+				{ json: body },
+			)
+			.json();
+		return data;
+	},
+	writeReply: async ({ path, body }: WriteReplyRequest) => {
+		const { data } = await api
+			.post<BaseResponse<WriteRollingPaperResponse>>(
+				`v1/rolling-papers/${path.rollingPaperId}/replies`,
 				{ json: body },
 			)
 			.json();

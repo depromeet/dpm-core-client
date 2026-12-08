@@ -25,12 +25,7 @@ import { ChevronLeft, CircleAlert } from '@/shared/components/icons';
 import { Button } from '@/shared/components/ui';
 import { getInvitationRollingPapersPath } from '@/shared/invitation';
 import { AppLayout } from '@/shared/layout';
-import {
-	LetterDialogOverlay,
-	LetterPaperCard,
-	MemberRouteFrom,
-	type LetterPaper,
-} from '@/shared/rolling-paper';
+import { LetterDialogOverlay, LetterPaperCard, type LetterPaper } from '@/shared/rolling-paper';
 import { cn } from '@/shared/utils';
 
 import type { RecipientTarget } from '../recipient-target';
@@ -38,7 +33,6 @@ import { ComposeConfirmation } from './compose-confirmation';
 import { ComposeOptions } from './compose-options';
 
 const maxCharacters = 200;
-const mockSenderName = '홍길동';
 const stationeryByPaper = {
 	holly: 'HOLLY',
 	bells: 'BELL',
@@ -119,23 +113,15 @@ const syncEditorViewport = (dialog: HTMLFormElement | null) => {
 	};
 };
 
-interface ComposeFormDetails {
+export type ComposeTarget = RecipientTarget | { rollingPaperId: number };
+
+interface ComposeFormProps {
+	target: ComposeTarget;
 	recipientName: string;
-	senderName?: string;
+	senderName: string;
 }
 
-type ComposeFormProps = ComposeFormDetails &
-	(
-		| { target: RecipientTarget; isReply?: false }
-		| { target: Extract<RecipientTarget, { memberId: number }>; isReply: true }
-	);
-
-export function ComposeForm({
-	target,
-	recipientName,
-	senderName = mockSenderName,
-	isReply = false,
-}: ComposeFormProps) {
+export function ComposeForm({ target, recipientName, senderName }: ComposeFormProps) {
 	const [message, setMessage] = useState('');
 	const [paper, setPaper] = useState<LetterPaper>('holly');
 	const [isSecret, setIsSecret] = useState(false);
@@ -155,13 +141,21 @@ export function ComposeForm({
 		onSuccess: () => finishWriting(),
 		onError: (error) => handleWriteError(error),
 	});
+	const replyWrite = useMutation({
+		...rollingPaperMutations.writeReply,
+		onSuccess: () => finishWriting(),
+		onError: (error) => handleWriteError(error),
+	});
 
 	const isInvite = 'slug' in target;
-	const isPending = isInvite ? invitationWrite.isPending : memberWrite.isPending;
-	const recipientHref = isInvite
-		? getInvitationRollingPapersPath(target.slug)
-		: `/members/${target.memberId}`;
-	const backHref = isReply ? '/me' : recipientHref;
+	const isReply = 'rollingPaperId' in target;
+	const isPending = memberWrite.isPending || invitationWrite.isPending || replyWrite.isPending;
+	const recipientHref = (() => {
+		if (isReply) {
+			return '/me';
+		}
+		return isInvite ? getInvitationRollingPapersPath(target.slug) : `/members/${target.memberId}`;
+	})();
 	const content = message.trim();
 	const canSend = content.length > 0 && !isPending;
 
@@ -182,7 +176,7 @@ export function ComposeForm({
 		}
 
 		event.preventDefault();
-		router.replace(backHref);
+		router.replace(recipientHref);
 	};
 
 	const finishSending = () => {
@@ -194,10 +188,16 @@ export function ComposeForm({
 			router.back();
 			return;
 		}
-		router.replace(isReply ? `${recipientHref}?from=${MemberRouteFrom.Me}` : recipientHref);
+		router.replace(recipientHref);
 	};
 
 	const finishWriting = async () => {
+		if (isReply) {
+			await queryClient.invalidateQueries({ queryKey: rollingPaperQueries.sent.queryKey });
+			finishSending();
+			return;
+		}
+
 		const detailQuery = isInvite
 			? rollingPaperQueries.inviteRollingPapers(target.slug)
 			: rollingPaperQueries.memberRollingPapers(target.memberId);
@@ -228,11 +228,6 @@ export function ComposeForm({
 			return;
 		}
 
-		if (isReply) {
-			finishSending();
-			return;
-		}
-
 		requestKey.current ??= crypto.randomUUID();
 		const body: WriteRollingPaperRequest['body'] = {
 			content,
@@ -240,6 +235,11 @@ export function ComposeForm({
 			visibility: isSecret ? 'PRIVATE' : 'PUBLIC',
 			requestKey: requestKey.current,
 		};
+
+		if (isReply) {
+			replyWrite.mutate({ path: { rollingPaperId: target.rollingPaperId }, body });
+			return;
+		}
 
 		if (isInvite) {
 			invitationWrite.mutate({ path: { slug: target.slug }, body });
@@ -257,7 +257,7 @@ export function ComposeForm({
 				<AppLayout.Header
 					className="bg-rp-night-950"
 					leftAddon={
-						<ComposeConfirmation kind="discard" onConfirm={() => router.replace(backHref)}>
+						<ComposeConfirmation kind="discard" onConfirm={() => router.replace(recipientHref)}>
 							<button
 								type="button"
 								onClick={handleBack}

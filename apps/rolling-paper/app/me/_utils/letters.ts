@@ -21,6 +21,7 @@ export interface InboxLetter {
 	message: string;
 	isSecret: boolean;
 	isNew: boolean;
+	canReply: boolean;
 	sentAt: string;
 }
 
@@ -39,6 +40,7 @@ export function toInboxLetter(letter: ReceivedRollingPaper | SentRollingPaper): 
 		message: letter.content,
 		isSecret: letter.visibility === 'PRIVATE',
 		isNew: isReceived && letter.isNew,
+		canReply: isReceived && letter.canReply,
 		sentAt: letter.createdAt,
 	};
 }

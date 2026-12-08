@@ -1,6 +1,7 @@
 'use client';
 
-import { redirect } from 'next/navigation';
+import { redirect, useRouter } from 'next/navigation';
+import { useEffect } from 'react';
 import { ErrorBoundary, Suspense, useErrorBoundaryFallbackProps } from '@suspensive/react';
 import { QueryErrorResetBoundary, useSuspenseQueries } from '@tanstack/react-query';
 
@@ -12,14 +13,15 @@ import { getInvitationPath } from '@/shared/invitation';
 import { AppLayout } from '@/shared/layout';
 
 import type { RecipientTarget } from '../recipient-target';
-import { ComposeForm } from './compose-form';
+import { ComposeForm, type ComposeTarget } from './compose-form';
 
 interface RecipientComposeFormProps {
-	target: RecipientTarget;
+	target: ComposeTarget;
 }
 
 export function RecipientComposeForm({ target }: RecipientComposeFormProps) {
 	const isInvite = 'slug' in target;
+	const isReply = 'rollingPaperId' in target;
 	const errorRedirect = isInvite ? getInvitationPath(target.slug) : '/';
 
 	return (
@@ -27,10 +29,19 @@ export function RecipientComposeForm({ target }: RecipientComposeFormProps) {
 			{({ reset }) => (
 				<ErrorBoundary
 					onReset={reset}
-					fallback={<RecipientComposeError errorRedirect={errorRedirect} isInvite={isInvite} />}
+					fallback={
+						<RecipientComposeError
+							errorRedirect={isReply ? '/me' : errorRedirect}
+							redirectOnUnauthorized={isInvite || isReply}
+						/>
+					}
 				>
 					<Suspense clientOnly fallback={<RecipientComposeFormSkeleton />}>
-						<RecipientComposeFormContent target={target} />
+						{isReply ? (
+							<ReplyComposeFormContent rollingPaperId={target.rollingPaperId} />
+						) : (
+							<RecipientComposeFormContent target={target} />
+						)}
 					</Suspense>
 				</ErrorBoundary>
 			)}
@@ -38,7 +49,11 @@ export function RecipientComposeForm({ target }: RecipientComposeFormProps) {
 	);
 }
 
-function RecipientComposeFormContent({ target }: RecipientComposeFormProps) {
+interface RecipientComposeFormContentProps {
+	target: RecipientTarget;
+}
+
+function RecipientComposeFormContent({ target }: RecipientComposeFormContentProps) {
 	const isInvite = 'slug' in target;
 	const recipientQuery = isInvite
 		? rollingPaperQueries.inviteRollingPapers(target.slug)
@@ -53,6 +68,42 @@ function RecipientComposeFormContent({ target }: RecipientComposeFormProps) {
 	}
 
 	return <ComposeForm target={target} recipientName={name} senderName={currentMember.data.name} />;
+}
+
+interface ReplyComposeFormContentProps {
+	rollingPaperId: number;
+}
+
+function ReplyComposeFormContent({ rollingPaperId }: ReplyComposeFormContentProps) {
+	const [received, currentMember] = useSuspenseQueries({
+		queries: [rollingPaperQueries.received, rollingPaperQueries.myInfo],
+	});
+	const letter = received.data.rollingPapers.find(
+		(paper) => paper.rollingPaperId === rollingPaperId,
+	);
+
+	if (!letter?.canReply || !currentMember.data) {
+		return <ReturnToInbox />;
+	}
+
+	return (
+		<ComposeForm
+			key={rollingPaperId}
+			target={{ rollingPaperId }}
+			recipientName={letter.sender.name ?? '알 수 없는 사용자'}
+			senderName={currentMember.data.name}
+		/>
+	);
+}
+
+function ReturnToInbox() {
+	const router = useRouter();
+
+	useEffect(() => {
+		router.replace('/me');
+	}, [router]);
+
+	return null;
 }
 
 function RecipientComposeFormSkeleton() {
@@ -102,17 +153,22 @@ function RecipientComposeFormSkeleton() {
 
 interface RecipientComposeErrorProps {
 	errorRedirect: string;
-	isInvite: boolean;
+	redirectOnUnauthorized: boolean;
 }
 
-function RecipientComposeError({ errorRedirect, isInvite }: RecipientComposeErrorProps) {
+function RecipientComposeError({
+	errorRedirect,
+	redirectOnUnauthorized,
+}: RecipientComposeErrorProps) {
 	const { error, reset } = useErrorBoundaryFallbackProps();
 	const status = getApiErrorStatus(error);
 	const isInvalidRecipient = status === 400 || status === 404;
-	const isUnauthenticatedInvite = isInvite && status === 401;
-	const shouldRedirect = isInvalidRecipient || isUnauthenticatedInvite;
+	const shouldRedirect = isInvalidRecipient || (redirectOnUnauthorized && status === 401);
 
 	if (shouldRedirect) {
+		if (errorRedirect === '/me') {
+			return <ReturnToInbox />;
+		}
 		redirect(errorRedirect);
 	}
 

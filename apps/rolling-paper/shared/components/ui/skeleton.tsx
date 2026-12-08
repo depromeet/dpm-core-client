@@ -2,7 +2,7 @@ import type { ComponentProps } from 'react';
 
 import { cn } from '@/shared/utils';
 
-export type SkeletonProps = ComponentProps<'div'>;
+type SkeletonProps = ComponentProps<'div'>;
 
 export function Skeleton({ className, ...props }: SkeletonProps) {
 	return (
