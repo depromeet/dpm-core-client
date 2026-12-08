@@ -8,17 +8,23 @@ import type { MailBoxFormat } from '../_utils/get-mailbox-format';
 import styles from './home-hero.module.css';
 
 const mailboxVideoSources = {
-	hevc: { src: '/mailbox-540-hevc-261206.mp4', type: 'video/mp4; codecs="hvc1"' },
-	webm: { src: '/mailbox-540-vp9-261206.webm', type: 'video/webm; codecs="vp9"' },
+	hevc: '/mailbox-540-hevc-261206.mp4',
+	webm: '/mailbox-540-vp9-261206.webm',
 };
 
 interface HomeHeroProps {
 	mailboxFormat: MailBoxFormat;
 	eventPeriod: string;
 	mailboxVideoRef: Ref<HTMLVideoElement>;
+	shouldPlayMailbox: boolean;
 }
 
-export function HomeHero({ mailboxFormat, eventPeriod, mailboxVideoRef }: HomeHeroProps) {
+export function HomeHero({
+	mailboxFormat,
+	eventPeriod,
+	mailboxVideoRef,
+	shouldPlayMailbox,
+}: HomeHeroProps) {
 	return (
 		<div className={cn(styles.hero, 'rp-wide-background text-rp-label-kv text-center')}>
 			<Snowfall />
@@ -51,13 +57,12 @@ export function HomeHero({ mailboxFormat, eventPeriod, mailboxVideoRef }: HomeHe
 				height={548}
 				className="mx-auto h-auto w-full max-w-81.25"
 				poster="/mailbox.webp"
-				autoPlay
+				src={shouldPlayMailbox ? mailboxVideoSources[mailboxFormat] : undefined}
+				autoPlay={shouldPlayMailbox}
 				muted
 				loop
 				playsInline
-			>
-				<source {...mailboxVideoSources[mailboxFormat]} />
-			</video>
+			/>
 		</div>
 	);
 }

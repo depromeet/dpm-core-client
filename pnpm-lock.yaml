@@ -269,6 +269,9 @@ importers:
 
   apps/native:
     dependencies:
+      '@dpm-core/webview':
+        specifier: workspace:*
+        version: link:../../packages/webview
       '@expo/vector-icons':
         specifier: ^15.0.3
         version: 15.1.1(expo-font@14.0.11(expo@54.0.33)(react-native@0.81.5(@babel/core@7.29.0)(@types/react@19.1.17)(react@19.1.0))(react@19.1.0))(react-native@0.81.5(@babel/core@7.29.0)(@types/react@19.1.17)(react@19.1.0))(react@19.1.0)

@@ -1,10 +1,12 @@
 import { router } from 'expo-router';
+import { webviewWarmupKey } from '@dpm-core/webview';
 
 import {
 	getRollingPaperUrl,
 	isCurrentRollingPaperSession,
 	setRollingPaperSession,
 } from './rolling-paper-session';
+import { getWebViewWarmupRoute } from './webview-warmup';
 
 export type RollingPaperNavigation = {
 	identifier: string;
@@ -50,7 +52,8 @@ export function openRollingPaperStack({
 		if (!hasSameSession) {
 			activeNavigation = undefined;
 		}
-		router.navigate('/rolling-paper');
+		const warmupRoute = getWebViewWarmupRoute(webviewWarmupKey.rollingPaper);
+		router.navigate(warmupRoute ?? webviewWarmupKey.rollingPaper);
 		return true;
 	}
 
@@ -71,7 +74,7 @@ export function openRollingPaperStack({
 	setRollingPaperSession(session);
 	activeNavigation = undefined;
 	router.navigate({
-		pathname: '/rolling-paper',
+		pathname: webviewWarmupKey.rollingPaper,
 		params: { rollingPaperId, notificationId },
 	});
 	return true;

@@ -1,10 +1,11 @@
 'use client';
 
 import Image from 'next/image';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Cookies from 'js-cookie';
 import { COOKIE_KEYS } from '@dpm-core/api';
 import { toast } from '@dpm-core/shared';
+import { webviewWarmupKey } from '@dpm-core/webview';
 
 import { useOpenExternalUrl } from '@/hooks/use-open-external-url';
 import { useAppConfig } from '@/providers/app-config-provider';
@@ -19,11 +20,13 @@ const OPEN_ERROR_MESSAGE = '링크를 열지 못했어요. 잠시 후 다시 시
 
 export const HomeRollingPaperBanner = () => {
 	const [isOpening, setIsOpening] = useState(false);
+	const hasRequestedWarmup = useRef(false);
 
 	const { isApp } = useAppConfig();
 	const { openExternalUrl } = useOpenExternalUrl();
 	const { isWebViewBridgeAvailable, isNativeMethodAvailable } = useBridgeStatus();
 	const openStack = useBridgeStore((state) => state.openStack);
+	const prewarmWebView = useBridgeStore((state) => state.prewarmWebView);
 	const { loose } = useBridgeLoose();
 
 	const handleOpen = async () => {
@@ -69,6 +72,22 @@ export const HomeRollingPaperBanner = () => {
 			setIsOpening(false);
 		}
 	};
+
+	useEffect(() => {
+		if (
+			hasRequestedWarmup.current ||
+			!isApp ||
+			!isWebViewBridgeAvailable ||
+			!isNativeMethodAvailable('prewarmWebView')
+		) {
+			return;
+		}
+
+		hasRequestedWarmup.current = true;
+		prewarmWebView(webviewWarmupKey.rollingPaper).catch(() => {
+			// 사전 로드에 실패해도 배너 탭으로 열 수 있음
+		});
+	}, [isApp, isWebViewBridgeAvailable, isNativeMethodAvailable, prewarmWebView]);
 
 	return (
 		<div className="px-4 pb-4">

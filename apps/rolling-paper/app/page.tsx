@@ -9,7 +9,7 @@ import { type MyInfoResponse, rollingPaperQueries } from '@/shared/api/rolling-p
 import { accessCookieName, refreshCookieName } from '@/shared/api/session-cookie';
 import { AppLayout } from '@/shared/layout';
 import { getQueryClient } from '@/shared/tanstack';
-import { parseDPMAppUserAgent } from '@/shared/webview/browser';
+import { isRollingPaperWarmupUserAgent, parseDPMAppUserAgent } from '@/shared/webview/browser';
 
 import { HomePage } from './_components';
 import { getMailBoxFormat } from './_utils/get-mailbox-format';
@@ -50,15 +50,18 @@ export default async function Page({ searchParams }: PageProps) {
 	}
 
 	const queryClient = getQueryClient();
-	const [event, mailboxFormat, cookieStore] = await Promise.all([
+	const [event, mailboxFormat, cookieStore, requestHeaders] = await Promise.all([
 		queryClient.query(rollingPaperQueries.event),
 		getMailBoxFormat(),
 		cookies(),
+		headers(),
 	]);
 	const accessToken = cookieStore.get(accessCookieName)?.value;
+	const userAgent = requestHeaders.get('user-agent') ?? '';
+	const isWarmup = isRollingPaperWarmupUserAgent(userAgent);
 
 	// 액세스 토큰이 있으면 SSR에서 내 정보를 조회해 브라우저에 전달함
-	if (accessToken) {
+	if (accessToken && !isWarmup) {
 		try {
 			await queryClient.query({
 				...rollingPaperQueries.myInfo,
@@ -82,9 +85,8 @@ export default async function Page({ searchParams }: PageProps) {
 	}
 	// 두 토큰이 모두 없는 일반 웹 진입만 비로그인으로 초기화함
 	// 앱 웹뷰는 브릿지에서 세션 전달을 처리한 뒤 내 정보를 조회함
-	else if (!cookieStore.has(refreshCookieName)) {
-		const requestHeaders = await headers();
-		if (!parseDPMAppUserAgent(requestHeaders.get('user-agent') ?? '').isApp) {
+	else if (!accessToken && !cookieStore.has(refreshCookieName)) {
+		if (!parseDPMAppUserAgent(userAgent).isApp) {
 			queryClient.setQueryData(rollingPaperQueries.myInfo.queryKey, null);
 		}
 	}
@@ -101,6 +103,7 @@ export default async function Page({ searchParams }: PageProps) {
 					eventStatus={event.status}
 					eventPeriod={`${startDate} - ${endDate}`}
 					initialMember={initialMember}
+					isWarmup={isWarmup}
 				/>
 			</HydrationBoundary>
 		</AppLayout>

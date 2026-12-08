@@ -2,6 +2,10 @@ import { z } from 'zod';
 
 const appPattern = /DPMApp\/(\d+\.\d+\.\d+)\s*\((\w+)(?:;\s*Insets=[^)]*)?\)/i;
 
+export function isRollingPaperWarmupUserAgent(userAgent: string) {
+	return userAgent.includes(' DPMRollingPaperWarmup');
+}
+
 const platformSchema = z.enum(['ios', 'android']);
 
 type AppPlatform = z.infer<typeof platformSchema>;
