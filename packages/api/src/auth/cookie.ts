@@ -3,6 +3,14 @@ import Cookies from 'js-cookie';
 import { COOKIE_KEYS } from '../constants';
 
 const SHARED_COOKIE_ROOT_DOMAIN = 'depromeet.com';
+const authCookieListeners = new Set<() => void>();
+
+export function subscribeToAuthCookieChanges(listener: () => void) {
+	authCookieListeners.add(listener);
+	return () => {
+		authCookieListeners.delete(listener);
+	};
+}
 
 /**
  * Returns the shared auth cookie domain only for depromeet-owned hosts.
@@ -59,6 +67,7 @@ export const setAuthCookies = ({
 	Cookies.set(COOKIE_KEYS.REFRESH_TOKEN, refreshToken, {
 		expires: getJwtExpiry(refreshToken),
 	});
+	authCookieListeners.forEach((listener) => listener());
 };
 
 // 로그아웃/탈퇴 시점을 세대(epoch)로 기록해둔다. reissue/refresh처럼 백그라운드에서 이미 진행 중이던
@@ -73,11 +82,10 @@ export const clearAuthCookies = () => {
 	Cookies.remove(COOKIE_KEYS.ACCESS_TOKEN);
 	Cookies.remove(COOKIE_KEYS.REFRESH_TOKEN);
 
-	if (typeof window === 'undefined') {
-		return;
+	if (typeof window !== 'undefined') {
+		const sharedCookieOptions = getSharedAuthCookieOptions(window.location.hostname);
+		Cookies.remove(COOKIE_KEYS.ACCESS_TOKEN, sharedCookieOptions);
+		Cookies.remove(COOKIE_KEYS.REFRESH_TOKEN, sharedCookieOptions);
 	}
-
-	const sharedCookieOptions = getSharedAuthCookieOptions(window.location.hostname);
-	Cookies.remove(COOKIE_KEYS.ACCESS_TOKEN, sharedCookieOptions);
-	Cookies.remove(COOKIE_KEYS.REFRESH_TOKEN, sharedCookieOptions);
+	authCookieListeners.forEach((listener) => listener());
 };

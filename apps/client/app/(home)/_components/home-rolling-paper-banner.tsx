@@ -9,7 +9,7 @@ import { toast } from '@dpm-core/shared';
 import mailbox from '@/assets/images/mailbox.webp';
 import { useOpenExternalUrl } from '@/hooks/use-open-external-url';
 import { useAppConfig } from '@/providers/app-config-provider';
-import { useBridgeStatus, useBridgeStore } from '@/providers/bridge-provider';
+import { useBridgeLoose, useBridgeStatus, useBridgeStore } from '@/providers/bridge-provider';
 
 const ROLLING_PAPER_URL =
 	process.env.NEXT_PUBLIC_ROLLING_PAPER_URL ||
@@ -22,7 +22,8 @@ export const HomeRollingPaperBanner = () => {
 	const { isApp } = useAppConfig();
 	const { openExternalUrl } = useOpenExternalUrl();
 	const { isWebViewBridgeAvailable, isNativeMethodAvailable } = useBridgeStatus();
-	const openRollingPaper = useBridgeStore((state) => state.openRollingPaper);
+	const openStack = useBridgeStore((state) => state.openStack);
+	const { loose } = useBridgeLoose();
 
 	const handleOpen = async () => {
 		if (!isApp) {
@@ -35,7 +36,7 @@ export const HomeRollingPaperBanner = () => {
 			return;
 		}
 
-		if (!isWebViewBridgeAvailable || !isNativeMethodAvailable('openRollingPaper')) {
+		if (!isWebViewBridgeAvailable) {
 			toast.error(OPEN_ERROR_MESSAGE);
 			return;
 		}
@@ -50,7 +51,17 @@ export const HomeRollingPaperBanner = () => {
 		setIsOpening(true);
 
 		try {
-			await openRollingPaper({ accessToken, refreshToken });
+			const session = { accessToken, refreshToken };
+			if (!isNativeMethodAvailable('openStack')) {
+				// openStack을 지원하지 않는 이전 앱의 배너 진입을 유지함
+				await loose.openRollingPaper(session);
+				return;
+			}
+
+			const didOpen = await openStack({ stack: 'rollingPaper', session });
+			if (!didOpen) {
+				toast.error(OPEN_ERROR_MESSAGE);
+			}
 		} catch {
 			toast.error(OPEN_ERROR_MESSAGE);
 		} finally {

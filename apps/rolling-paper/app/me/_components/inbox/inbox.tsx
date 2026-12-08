@@ -1,6 +1,6 @@
 'use client';
 
-import { memo, useCallback, useState } from 'react';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@depromeet/dpm-system';
 import { ErrorBoundary, useErrorBoundaryFallbackProps } from '@suspensive/react';
 import {
@@ -10,40 +10,62 @@ import {
 	useQueryClient,
 } from '@tanstack/react-query';
 
-import { rollingPaperMutations, rollingPaperQueries } from '@/shared/api/rolling-paper';
+import {
+	type ReceivedRollingPaper,
+	rollingPaperMutations,
+	rollingPaperQueries,
+} from '@/shared/api/rolling-paper';
 import { RouteError } from '@/shared/components';
 import { Button, Skeleton } from '@/shared/components/ui';
 import { useMyInfo } from '@/shared/hooks';
 import { InvitationShareBottomSheet } from '@/shared/invitation';
 import { AppLayout } from '@/shared/layout';
+import { useAppSessionReady } from '@/shared/webview';
+import { notifyScreenReady } from '@/shared/webview/notify-screen-ready';
 
 import { type InboxLetter, toInboxLetter } from '../../_utils/letters';
 import { LetterDetail, type LetterSelection } from '../letter-detail';
 import { InboxHeader } from './inbox-header';
 import { InboxLetterList } from './inbox-letter-list';
 
-export function Inbox() {
+interface InboxProps {
+	receivedLetterId?: number;
+}
+
+export function Inbox({ receivedLetterId }: InboxProps) {
 	return (
 		<QueryErrorResetBoundary>
 			{({ reset }) => (
 				<ErrorBoundary onReset={reset} fallback={<InboxError />}>
-					<InboxContent />
+					<InboxContent receivedLetterId={receivedLetterId} />
 				</ErrorBoundary>
 			)}
 		</QueryErrorResetBoundary>
 	);
 }
 
-function InboxContent() {
+function InboxContent({ receivedLetterId }: InboxProps) {
 	const [selection, setSelection] = useState<LetterSelection | null>(null);
+	const [resolvedLetterId, setResolvedLetterId] = useState<number>();
+	const markedNotificationLetterId = useRef<number>(undefined);
+	const isAppSessionReady = useAppSessionReady();
 
-	const { data: member } = useMyInfo();
+	const { data: member, isPending: isMemberPending } = useMyInfo(isAppSessionReady);
+	const {
+		data: received,
+		isSuccess: hasReceivedList,
+		fetchStatus: receivedFetchStatus,
+	} = useQuery({
+		...rollingPaperQueries.received,
+		enabled: isAppSessionReady,
+	});
 	const queryClient = useQueryClient();
 	const { mutate: markAsRead } = useMutation({
 		...rollingPaperMutations.markAsRead,
 		onSuccess: async (_, rollingPaperId) => {
 			const { queryKey } = rollingPaperQueries.received;
-			await queryClient.cancelQueries({ queryKey });
+			// 알림 처리에서 취소된 이전 목록을 최신 응답으로 사용하지 않도록 함
+			await queryClient.cancelQueries({ queryKey }, { silent: true });
 			queryClient.setQueryData(queryKey, (data) => {
 				if (!data) {
 					return data;
@@ -71,9 +93,52 @@ function InboxContent() {
 		[markAsRead],
 	);
 
+	const canResolveNotification =
+		receivedLetterId !== undefined &&
+		receivedLetterId !== resolvedLetterId &&
+		isAppSessionReady &&
+		hasReceivedList;
+	if (canResolveNotification) {
+		const letter = received.rollingPapers.find(
+			({ rollingPaperId }) => rollingPaperId === receivedLetterId,
+		);
+		if (letter || receivedFetchStatus === 'idle') {
+			setSelection(letter ? { letter: toInboxLetter(letter), isReceived: true } : null);
+			setResolvedLetterId(receivedLetterId);
+		}
+	}
+
+	useEffect(() => {
+		const isNotificationLetter = selection?.isReceived && selection.letter.id === resolvedLetterId;
+		if (
+			!isNotificationLetter ||
+			!selection.letter.isNew ||
+			markedNotificationLetterId.current === resolvedLetterId
+		) {
+			return;
+		}
+		markedNotificationLetterId.current = resolvedLetterId;
+		markAsRead(selection.letter.id);
+	}, [markAsRead, resolvedLetterId, selection]);
+
+	const hasResolvedNotification =
+		receivedLetterId === undefined || resolvedLetterId === receivedLetterId;
+	const isScreenReady =
+		isAppSessionReady && !isMemberPending && received !== undefined && hasResolvedNotification;
+
+	useEffect(() => {
+		if (isScreenReady) {
+			return notifyScreenReady();
+		}
+	}, [isScreenReady]);
+
 	return (
 		<>
-			<InboxTabs memberName={member?.name} onSelectLetter={handleSelectLetter} />
+			<InboxTabs
+				memberName={member?.name}
+				receivedLetters={received?.rollingPapers}
+				onSelectLetter={handleSelectLetter}
+			/>
 			<LetterDetail
 				selection={selection}
 				memberName={member?.name}
@@ -85,20 +150,28 @@ function InboxContent() {
 
 interface InboxTabsProps {
 	memberName?: string;
+	receivedLetters?: ReceivedRollingPaper[];
 	onSelectLetter: (letter: InboxLetter, isReceived: boolean) => void;
 }
 
-const InboxTabs = memo(function InboxTabs({ memberName, onSelectLetter }: InboxTabsProps) {
+const InboxTabs = memo(function InboxTabs({
+	memberName,
+	receivedLetters,
+	onSelectLetter,
+}: InboxTabsProps) {
 	const [activeTab, setActiveTab] = useState('received');
+	const isAppSessionReady = useAppSessionReady();
 
-	const { data: received } = useQuery(rollingPaperQueries.received);
-	const { data: sent } = useQuery(rollingPaperQueries.sent);
+	const { data: sent } = useQuery({
+		...rollingPaperQueries.sent,
+		enabled: isAppSessionReady,
+	});
 
 	const tabs = [
-		{ id: 'received', label: '받은 롤페', letters: received?.rollingPapers },
+		{ id: 'received', label: '받은 롤페', letters: receivedLetters },
 		{ id: 'sent', label: '보낸 롤페', letters: sent?.rollingPapers },
 	];
-	const activeLetters = activeTab === 'received' ? received?.rollingPapers : sent?.rollingPapers;
+	const activeLetters = activeTab === 'received' ? receivedLetters : sent?.rollingPapers;
 	const shouldShowShareFooter = Boolean(activeLetters?.length) && memberName !== undefined;
 
 	return (
@@ -171,5 +244,8 @@ function InboxLetterListSkeleton() {
 
 function InboxError() {
 	const { reset } = useErrorBoundaryFallbackProps();
+
+	useEffect(() => notifyScreenReady(), []);
+
 	return <RouteError onRetry={reset} />;
 }

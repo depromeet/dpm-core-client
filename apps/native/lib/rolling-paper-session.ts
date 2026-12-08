@@ -30,6 +30,14 @@ export function setRollingPaperSession(session: RollingPaperSession) {
 	rollingPaperSession = session;
 }
 
+export function isCurrentRollingPaperSession(session: RollingPaperSession | null) {
+	return (
+		session !== null &&
+		rollingPaperSession?.accessToken === session.accessToken &&
+		rollingPaperSession.refreshToken === session.refreshToken
+	);
+}
+
 export function getRollingPaperSession() {
 	return rollingPaperSession;
 }

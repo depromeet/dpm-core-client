@@ -163,6 +163,9 @@ importers:
       '@dpm-core/shared':
         specifier: workspace:*
         version: link:../../packages/shared
+      '@dpm-core/webview':
+        specifier: workspace:*
+        version: link:../../packages/webview
       '@hookform/resolvers':
         specifier: ^5.4.2
         version: 5.9.1(@sinclair/typebox@0.27.10)(ajv@8.18.0)(react-hook-form@7.71.2(react@19.1.0))(zod@4.3.6)
@@ -384,6 +387,9 @@ importers:
       '@depromeet/dpm-system':
         specifier: 2026.12.1
         version: 2026.12.1(@types/react-dom@19.1.11(@types/react@19.1.17))(@types/react@19.1.17)(react-dom@19.1.10(react@19.1.10))(react@19.1.10)(tailwindcss@4.2.1)
+      '@dpm-core/webview':
+        specifier: workspace:*
+        version: link:../../packages/webview
       '@suspensive/react':
         specifier: ^3.19.2
         version: 3.19.2(react@19.1.10)
@@ -605,6 +611,8 @@ importers:
         version: 5.9.3
 
   packages/typescript-config: {}
+
+  packages/webview: {}
 
 packages:
 
