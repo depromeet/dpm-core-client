@@ -6,6 +6,9 @@ export const rollingPaperMutations = {
 	markAsRead: mutationOptions({
 		mutationFn: rollingPaperService.markAsRead,
 	}),
+	report: mutationOptions({
+		mutationFn: rollingPaperService.report,
+	}),
 	writeToMember: mutationOptions({
 		mutationFn: rollingPaperService.writeToMember,
 	}),
