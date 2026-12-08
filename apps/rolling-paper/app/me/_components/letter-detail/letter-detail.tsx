@@ -1,20 +1,13 @@
 'use client';
 
-import Link from 'next/link';
 import type { MouseEvent } from 'react';
 import { Dialog, DialogClose, DialogContent, DialogTitle, Txt, toast } from '@depromeet/dpm-system';
 
 import { ChevronLeft } from '@/shared/components/icons';
-import { Button } from '@/shared/components/ui';
 import { AppLayout } from '@/shared/layout';
-import {
-	formatElapsedTime,
-	LetterDialogOverlay,
-	LetterPaperCard,
-	MemberRouteFrom,
-} from '@/shared/rolling-paper';
+import { formatElapsedTime, LetterDialogOverlay, LetterPaperCard } from '@/shared/rolling-paper';
 
-import { type InboxLetter, myName } from '../../_data/letters';
+import type { InboxLetter } from '../../_utils/letters';
 import { ReportSheet } from './report-sheet';
 
 export interface LetterSelection {
@@ -24,15 +17,17 @@ export interface LetterSelection {
 
 interface LetterDetailContentProps {
 	selection: LetterSelection;
+	memberName?: string;
 	onReport: () => void;
 }
 
 interface LetterDetailProps {
 	selection: LetterSelection | null;
+	memberName?: string;
 	onClose: () => void;
 }
 
-export function LetterDetail({ selection, onClose }: LetterDetailProps) {
+export function LetterDetail({ selection, memberName, onClose }: LetterDetailProps) {
 	const handleReport = () => {
 		onClose();
 		toast.success('신고가 완료됐어요', {
@@ -85,18 +80,24 @@ export function LetterDetail({ selection, onClose }: LetterDetailProps) {
 					className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain"
 					onClick={handleBackgroundClick}
 				>
-					{selection ? <LetterDetailContent selection={selection} onReport={handleReport} /> : null}
+					{selection ? (
+						<LetterDetailContent
+							selection={selection}
+							memberName={memberName}
+							onReport={handleReport}
+						/>
+					) : null}
 				</div>
 			</DialogContent>
 		</Dialog>
 	);
 }
 
-function LetterDetailContent({ selection, onReport }: LetterDetailContentProps) {
+function LetterDetailContent({ selection, memberName = '나', onReport }: LetterDetailContentProps) {
 	const { letter, isReceived } = selection;
-	const { counterpart, message, paper, sentAt, isSecret } = letter;
-	const sender = isReceived ? counterpart.name : myName;
-	const recipient = isReceived ? myName : counterpart.name;
+	const { counterpartName, message, paper, sentAt, isSecret } = letter;
+	const sender = isReceived ? counterpartName : memberName;
+	const recipient = isReceived ? memberName : counterpartName;
 
 	return (
 		<article className="pointer-events-none mx-auto my-auto flex w-full shrink-0 flex-col items-center gap-8 px-4 py-[max(3.5rem,calc(3rem+var(--spacing-safe-area-top)))]">
@@ -123,14 +124,6 @@ function LetterDetailContent({ selection, onReport }: LetterDetailContentProps) 
 			</div>
 			{isReceived ? (
 				<div className="flex w-full flex-col items-center gap-4">
-					<Button asChild variant="gradient">
-						<Link
-							href={`/members/${counterpart.id}/write?from=${MemberRouteFrom.Me}`}
-							className="pointer-events-auto w-full"
-						>
-							{sender}님에게 이어서 답장하기
-						</Link>
-					</Button>
 					<ReportSheet onReport={onReport} />
 				</div>
 			) : null}

@@ -1,24 +1,33 @@
-import type { InboxLetter } from '../../_data/letters';
+import type { InboxLetter } from '../../_utils/letters';
 import { InboxCard } from './inbox-card';
+import { InboxEmptyState } from './inbox-empty-state';
 
 interface InboxLetterListProps {
 	letters: InboxLetter[];
 	isReceived: boolean;
-	onSelectLetter: (letter: InboxLetter, isReceived: boolean, trigger: HTMLButtonElement) => void;
+	memberName?: string;
+	onSelectLetter: (letter: InboxLetter, isReceived: boolean) => void;
 }
 
-export function InboxLetterList({ letters, isReceived, onSelectLetter }: InboxLetterListProps) {
-	const prioritizedPapers = new Set(letters.slice(0, 4).map(({ paper }) => paper));
+export function InboxLetterList({
+	letters,
+	isReceived,
+	memberName,
+	onSelectLetter,
+}: InboxLetterListProps) {
+	if (letters.length === 0) {
+		return <InboxEmptyState isReceived={isReceived} memberName={memberName} />;
+	}
 
 	return (
-		<ul className="grid grid-cols-2 gap-3 px-4 py-5">
-			{letters.map((letter) => (
+		<ul className="grid grid-cols-2 gap-3 py-5 pr-[19px] pl-4">
+			{letters.map((letter, index) => (
 				<li key={letter.id}>
 					<InboxCard
 						letter={letter}
 						isReceived={isReceived}
-						prioritizeImage={prioritizedPapers.has(letter.paper)}
-						onClick={({ currentTarget }) => onSelectLetter(letter, isReceived, currentTarget)}
+						prioritizeImage={index < 4}
+						onClick={() => onSelectLetter(letter, isReceived)}
 					/>
 				</li>
 			))}
