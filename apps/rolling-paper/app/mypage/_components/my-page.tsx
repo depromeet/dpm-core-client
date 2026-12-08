@@ -5,10 +5,10 @@ import Link from 'next/link';
 import { redirect, RedirectType } from 'next/navigation';
 import { Txt } from '@depromeet/dpm-system';
 
-import avatarRibbon from '@/public/depromeet/avatar-ribbon.webp';
 import { ChevronRight } from '@/shared/components/icons';
 import { FEEDBACK_URL } from '@/shared/constants';
 import { useMyInfo } from '@/shared/hooks';
+import { getProfileImage } from '@/shared/rolling-paper';
 
 import { ExternalLink } from './external-link';
 import { MyPageFooter } from './my-page-footer';
@@ -34,9 +34,14 @@ export function MyPage() {
 			<MyPageHeader />
 			<div className="flex flex-col gap-4 px-5 pt-5">
 				<div className="flex items-center gap-3 rounded-lg bg-background-normal p-4">
-					<div className="grid size-15 shrink-0 place-items-center rounded-full bg-background-strong">
-						<Image src={avatarRibbon} width={48} height={48} alt="" priority />
-					</div>
+					<Image
+						src={getProfileImage(member.name, 'light')}
+						width={60}
+						height={60}
+						alt=""
+						priority
+						className="size-15 shrink-0"
+					/>
 					<Txt as="p" variant="body1" weight="semibold" className="wrap-anywhere text-label-normal">
 						{member.name}
 					</Txt>
