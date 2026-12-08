@@ -41,7 +41,7 @@ export function MemberSearch() {
 			return false;
 		}
 
-		if (filters.team.length > 0 && !filters.team.includes(formatTeam(teamNumber ?? null))) {
+		if (filters.team.length > 0 && !filters.team.includes(formatTeam(teamNumber))) {
 			return false;
 		}
 

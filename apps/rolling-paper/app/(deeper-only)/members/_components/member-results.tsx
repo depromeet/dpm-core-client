@@ -6,7 +6,7 @@ import avatarRibbon from '@/public/depromeet/avatar-ribbon.webp';
 import type { RecipientsResponse } from '@/shared/api/rolling-paper';
 import { Asterisk, CircleAlert } from '@/shared/components/icons';
 import { Skeleton } from '@/shared/components/ui';
-import { cn } from '@/shared/utils';
+import { cn, formatTeam } from '@/shared/utils';
 
 const resultsBackground =
 	'rp-wide-background [--rp-wide-background-color:var(--color-background-subtle)]';
@@ -64,7 +64,7 @@ export function MemberResults({ members }: MemberResultsProps) {
 								weight="medium"
 								className="flex flex-wrap items-center gap-1.5 leading-[1.33] text-label-assistive"
 							>
-								<span>{teamNumber}팀</span>
+								<span>{formatTeam(teamNumber)}</span>
 								<Separator asChild orientation="vertical" className="h-3.5 bg-line-subtle">
 									<span />
 								</Separator>
