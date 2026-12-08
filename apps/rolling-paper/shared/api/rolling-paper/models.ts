@@ -28,7 +28,7 @@ export interface InvitationPreviewResponse {
 interface RollingPaperRecipient {
 	memberId: number;
 	name: string;
-	teamNumber?: number | null;
+	teamNumber: number | null;
 	part: Part;
 	alreadyWritten: boolean;
 }
