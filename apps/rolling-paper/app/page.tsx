@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { cookies, headers } from 'next/headers';
+import { redirect } from 'next/navigation';
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import { isHTTPError } from 'ky';
 
@@ -37,7 +38,17 @@ const eventDateFormatter = new Intl.DateTimeFormat('en-US', {
 	day: '2-digit',
 });
 
-export default async function Page() {
+interface PageProps {
+	searchParams: Promise<{ authenticated?: string | string[] }>;
+}
+
+export default async function Page({ searchParams }: PageProps) {
+	const { authenticated } = await searchParams;
+	// OAuth 서버가 홈으로 복귀시킨 경우에도 전용 라우트에서 로그인 결과를 처리함
+	if (authenticated === 'true' || authenticated === 'false') {
+		redirect(`/redirect?authenticated=${authenticated}`);
+	}
+
 	const queryClient = getQueryClient();
 	const [event, mailboxFormat, cookieStore] = await Promise.all([
 		queryClient.query(rollingPaperQueries.event),
