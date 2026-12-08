@@ -65,13 +65,15 @@ export function MyPage() {
 								<MenuLabel>로그아웃</MenuLabel>
 							</button>
 						</li>
-						<li>
-							<WithdrawDialog>
-								<button type="button" className={menuItemClassName}>
-									<MenuLabel>탈퇴</MenuLabel>
-								</button>
-							</WithdrawDialog>
-						</li>
+						{member.isDeeper ? null : (
+							<li>
+								<WithdrawDialog>
+									<button type="button" className={menuItemClassName}>
+										<MenuLabel>탈퇴</MenuLabel>
+									</button>
+								</WithdrawDialog>
+							</li>
+						)}
 					</ul>
 				</section>
 			</div>

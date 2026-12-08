@@ -33,3 +33,9 @@ export function setSessionCookies(
 		maxAge: session.refreshTokenExpirationTime,
 	});
 }
+
+export function clearSessionCookies(response: NextResponse) {
+	const expiredCookieOptions = { ...sessionCookieOptions, maxAge: 0 };
+	response.cookies.set(accessCookieName, '', expiredCookieOptions);
+	response.cookies.set(refreshCookieName, '', expiredCookieOptions);
+}
