@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 import type { EventResponse, MyInfoResponse } from '@/shared/api/rolling-paper';
 import { useMyInfo } from '@/shared/hooks';
 import { useAppConfig, useAppSessionReady } from '@/shared/webview';
+import { useAppWebViewActive } from '@/shared/webview/app-session-bootstrap';
 import { notifyScreenReady } from '@/shared/webview/notify-screen-ready';
 
 import type { MailBoxFormat } from '../_utils/get-mailbox-format';
@@ -19,6 +20,7 @@ interface HomePageProps {
 	eventStatus: EventResponse['status'];
 	eventPeriod: string;
 	initialMember: MyInfoResponse | null | undefined;
+	isWarmup: boolean;
 }
 
 export function HomePage({
@@ -26,18 +28,24 @@ export function HomePage({
 	eventStatus,
 	eventPeriod,
 	initialMember,
+	isWarmup,
 }: HomePageProps) {
 	const mailboxVideoRef = useRef<HTMLVideoElement>(null);
-	const [firstGuideImage, setFirstGuideImage] = useState<HTMLImageElement | null>(null);
+	const deeperGuideImageRef = useRef<HTMLImageElement>(null);
+	const guestGuideImageRef = useRef<HTMLImageElement>(null);
 	const { isApp } = useAppConfig();
 	const isAppSessionReady = useAppSessionReady();
+	const isAppWebViewActive = useAppWebViewActive();
 	const isBeforeEvent = eventStatus === 'BEFORE';
 	const { data, isGuest } = useMyInfo(isAppSessionReady);
 	const myInfo = isGuest ? null : data;
 	const member = isAppSessionReady ? myInfo : initialMember;
 	const isDeeper = member?.isDeeper === true;
+	const firstGuideImageRef = isDeeper ? deeperGuideImageRef : guestGuideImageRef;
 	const showCta = isBeforeEvent || member !== undefined;
-	const canShowScreen = isBeforeEvent || (isAppSessionReady && member !== undefined);
+	const canRenderActiveContent = !isWarmup || isAppWebViewActive;
+	const canShowScreen =
+		canRenderActiveContent && (isBeforeEvent || (isAppSessionReady && member !== undefined));
 
 	useEffect(() => {
 		if (!isApp || !canShowScreen) {
@@ -45,6 +53,7 @@ export function HomePage({
 		}
 
 		const mailboxVideo = mailboxVideoRef.current;
+		const firstGuideImage = firstGuideImageRef.current;
 		if (!mailboxVideo || !firstGuideImage) {
 			return;
 		}
@@ -65,7 +74,7 @@ export function HomePage({
 			isCancelled = true;
 			cancelScreenReady?.();
 		};
-	}, [isApp, canShowScreen, firstGuideImage]);
+	}, [isApp, canShowScreen, firstGuideImageRef]);
 
 	return (
 		<div className="rp-wide-background flex flex-1 flex-col [--rp-wide-background-color:var(--color-rp-background-blush)]">
@@ -74,9 +83,10 @@ export function HomePage({
 				mailboxFormat={mailboxFormat}
 				eventPeriod={eventPeriod}
 				mailboxVideoRef={mailboxVideoRef}
+				shouldPlayMailbox={canRenderActiveContent}
 			/>
 			<div className="bg-rp-background-blush relative z-10 -mt-4 rounded-t-2xl shadow">
-				<HomeParticipateGuide isDeeper={isDeeper} firstImageRef={setFirstGuideImage} />
+				<HomeParticipateGuide isDeeper={isDeeper} firstImageRef={firstGuideImageRef} />
 				<HomeNotice />
 				{showCta ? <HomeCta member={member ?? null} isBeforeEvent={isBeforeEvent} /> : null}
 			</div>

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createWebView } from '@webview-bridge/react-native';
 import Constants from 'expo-constants';
-import { SplashScreen, useLocalSearchParams } from 'expo-router';
+import { SplashScreen, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { BackHandler, KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -81,19 +81,21 @@ function WebViewContainer() {
 		setAppIsReady(true);
 	};
 
-	useEffect(() => {
-		if (Platform.OS !== 'android') return;
-		const onBackPress = () => {
-			if (canGoBack && webViewRef.current) {
-				webViewRef.current.goBack();
-				return true;
-			}
-			return false;
-		};
+	useFocusEffect(
+		useCallback(() => {
+			if (Platform.OS !== 'android') return;
+			const onBackPress = () => {
+				if (canGoBack && webViewRef.current) {
+					webViewRef.current.goBack();
+					return true;
+				}
+				return false;
+			};
 
-		const backHandler = BackHandler.addEventListener('hardwareBackPress', onBackPress);
-		return () => backHandler.remove();
-	}, [canGoBack]);
+			const backHandler = BackHandler.addEventListener('hardwareBackPress', onBackPress);
+			return () => backHandler.remove();
+		}, [canGoBack]),
+	);
 
 	const handleNavigationChanage = (navState: WebViewNavigation) => {
 		setCanGoBack(navState.canGoBack);

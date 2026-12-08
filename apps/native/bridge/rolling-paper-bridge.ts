@@ -15,8 +15,9 @@ import {
 	releaseFocusedNotification,
 } from './app-bridge';
 
-export function createRollingPaperWebView() {
-	const sessionAtMount = getRollingPaperSession();
+export function createRollingPaperWebView(onSessionRequestedBeforeActivation?: () => void) {
+	let isActivated = !onSessionRequestedBeforeActivation;
+	let sessionForDocument = isActivated ? getRollingPaperSession() : null;
 	let readiness: 'navigation' | 'notification' | undefined;
 
 	const rollingPaperBridge = bridge({
@@ -37,7 +38,7 @@ export function createRollingPaperWebView() {
 			if (pending?.identifier !== identifier) {
 				return false;
 			}
-			if (!isCurrentRollingPaperSession(sessionAtMount)) {
+			if (!isCurrentRollingPaperSession(sessionForDocument)) {
 				releaseFocusedNotification(receiveNotification, true);
 				return false;
 			}
@@ -47,17 +48,29 @@ export function createRollingPaperWebView() {
 			return completeFocusedNotification(receiveNotification, identifier, outcome !== 'handled');
 		},
 		async getRollingPaperSession() {
-			return getRollingPaperSession();
+			if (!isActivated) {
+				// 구버전 웹이 사전 로드 중 인증을 시도하면 일반 진입으로 되돌림
+				onSessionRequestedBeforeActivation?.();
+				return null;
+			}
+
+			sessionForDocument = getRollingPaperSession();
+			return sessionForDocument;
 		},
 		async closeRollingPaper() {
+			if (!isActivated) {
+				return;
+			}
 			if (router.canGoBack()) {
 				router.back();
 				return;
 			}
 			router.replace('/');
 		},
-		openExternalUrl(url: string) {
-			return Linking.openURL(url);
+		async openExternalUrl(url: string) {
+			if (isActivated) {
+				await Linking.openURL(url);
+			}
 		},
 	});
 
@@ -66,7 +79,7 @@ export function createRollingPaperWebView() {
 			rollingPaperBridge.setState({ pendingFocusedNotification: null });
 			return true;
 		}
-		if (readiness !== 'notification' || !isCurrentRollingPaperSession(sessionAtMount)) {
+		if (readiness !== 'notification' || !isCurrentRollingPaperSession(sessionForDocument)) {
 			return false;
 		}
 		rollingPaperBridge.setState({
@@ -79,7 +92,7 @@ export function createRollingPaperWebView() {
 	function registerNavigation() {
 		const unregisterNotifications = registerFocusedNotificationReceiver(receiveNotification);
 		const unregisterNavigation = registerRollingPaperNavigation((pendingRollingPaperNavigation) => {
-			if (!readiness || !isCurrentRollingPaperSession(sessionAtMount)) {
+			if (!readiness || !isCurrentRollingPaperSession(sessionForDocument)) {
 				return false;
 			}
 			rollingPaperBridge.setState({ pendingRollingPaperNavigation });
@@ -104,7 +117,12 @@ export function createRollingPaperWebView() {
 		}
 	}
 
+	function activate() {
+		isActivated = true;
+	}
+
 	return {
+		activate,
 		WebView: createWebView({ bridge: rollingPaperBridge }).WebView,
 		registerNavigation,
 		resetNavigation,

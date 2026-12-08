@@ -3,9 +3,11 @@ import { bridge, type RawJSON } from '@webview-bridge/react-native';
 import * as Notifications from 'expo-notifications';
 import { router } from 'expo-router';
 import { Linking } from 'react-native';
+import type { WebViewWarmupKey } from '@dpm-core/webview';
 
 import { requestPushNotificationPermission } from '../lib/push-notification-permission';
 import { navigateToWebViewStack } from '../lib/webview-stacks';
+import { prepareWebViewWarmup } from '../lib/webview-warmup';
 
 export type NotificationTap = {
 	identifier: string;
@@ -130,6 +132,9 @@ export const appBridge = bridge({
 			clearNotification(notificationId);
 		}
 		return didOpen;
+	},
+	async prewarmWebView(key: WebViewWarmupKey) {
+		prepareWebViewWarmup(key);
 	},
 	async getTriggerWeb() {
 		return '웹에서 네이티브로 접근!';

@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import type { Ref } from 'react';
+import { memo, type Ref } from 'react';
 import { Txt } from '@depromeet/dpm-system';
 
 import giftBox from '@/public/gift-box.svg';
@@ -56,7 +56,10 @@ interface HomeParticipateGuideProps {
 	firstImageRef: Ref<HTMLImageElement>;
 }
 
-export function HomeParticipateGuide({ isDeeper, firstImageRef }: HomeParticipateGuideProps) {
+export const HomeParticipateGuide = memo(function HomeParticipateGuide({
+	isDeeper,
+	firstImageRef,
+}: HomeParticipateGuideProps) {
 	const guides = isDeeper ? deeperGuides : nonDeeperGuides;
 
 	return (
@@ -91,4 +94,4 @@ export function HomeParticipateGuide({ isDeeper, firstImageRef }: HomeParticipat
 			))}
 		</section>
 	);
-}
+});

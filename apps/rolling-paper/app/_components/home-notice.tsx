@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Txt } from '@depromeet/dpm-system';
 
 const notices = [
@@ -6,7 +7,7 @@ const notices = [
 	'불쾌한 롤페는 신고할 수 있어요',
 ];
 
-export function HomeNotice() {
+export const HomeNotice = memo(function HomeNotice() {
 	return (
 		<section className="mt-7 py-4">
 			<div className="bg-rp-background-blush-strong text-rp-label-blush space-y-2 px-4 py-6">
@@ -25,4 +26,4 @@ export function HomeNotice() {
 			</div>
 		</section>
 	);
-}
+});

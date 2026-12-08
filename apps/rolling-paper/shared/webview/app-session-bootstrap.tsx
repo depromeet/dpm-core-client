@@ -8,11 +8,32 @@ import { rollingPaperQueries } from '@/shared/api/rolling-paper';
 
 import { useAppConfig } from './app-config-provider';
 import { requestRollingPaperSession } from './bridge-provider';
+import { isRollingPaperWarmupUserAgent } from './browser';
 import { RollingPaperNotificationNavigation } from './rolling-paper-notification-navigation';
 
 const AppSessionReadyContext = createContext(false);
+const AppWebViewActiveContext = createContext(false);
+
+function waitForRollingPaperActivation(signal: AbortSignal) {
+	const hasOpened = document.documentElement.dataset.rollingPaperOpened === 'true';
+	if (!isRollingPaperWarmupUserAgent(navigator.userAgent) || hasOpened || signal.aborted) {
+		return;
+	}
+
+	return new Promise<void>((resolve) => {
+		function finish() {
+			window.removeEventListener('rolling-paper:opened', finish);
+			signal.removeEventListener('abort', finish);
+			resolve();
+		}
+
+		window.addEventListener('rolling-paper:opened', finish);
+		signal.addEventListener('abort', finish);
+	});
+}
 
 export function AppSessionBootstrap({ children }: { children: ReactNode }) {
+	const [hasAppWebViewActivated, setHasAppWebViewActivated] = useState(false);
 	const [appSessionStatus, setAppSessionStatus] = useState<'pending' | 'ready' | 'failed'>(
 		'pending',
 	);
@@ -31,6 +52,12 @@ export function AppSessionBootstrap({ children }: { children: ReactNode }) {
 		async function syncSessionFromApp() {
 			let hasTransferredSession = false;
 			try {
+				await waitForRollingPaperActivation(signal);
+				if (signal.aborted) {
+					return;
+				}
+
+				setHasAppWebViewActivated(true);
 				const session = await requestRollingPaperSession(signal);
 				if (!session || signal.aborted) {
 					return;
@@ -78,13 +105,19 @@ export function AppSessionBootstrap({ children }: { children: ReactNode }) {
 	const isAppSessionReady = !isApp || appSessionStatus !== 'pending';
 
 	return (
-		<AppSessionReadyContext.Provider value={isAppSessionReady}>
-			{appSessionStatus === 'ready' && <RollingPaperNotificationNavigation />}
-			{children}
-		</AppSessionReadyContext.Provider>
+		<AppWebViewActiveContext.Provider value={!isApp || hasAppWebViewActivated}>
+			<AppSessionReadyContext.Provider value={isAppSessionReady}>
+				{appSessionStatus === 'ready' && <RollingPaperNotificationNavigation />}
+				{children}
+			</AppSessionReadyContext.Provider>
+		</AppWebViewActiveContext.Provider>
 	);
 }
 
 export function useAppSessionReady() {
 	return useContext(AppSessionReadyContext);
+}
+
+export function useAppWebViewActive() {
+	return useContext(AppWebViewActiveContext);
 }
