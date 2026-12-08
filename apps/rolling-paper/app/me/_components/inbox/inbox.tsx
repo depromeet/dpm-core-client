@@ -51,7 +51,11 @@ function InboxContent({ receivedLetterId }: InboxProps) {
 	const isAppSessionReady = useAppSessionReady();
 
 	const { data: member, isPending: isMemberPending } = useMyInfo(isAppSessionReady);
-	const { data: received } = useQuery({
+	const {
+		data: received,
+		isSuccess: hasReceivedList,
+		fetchStatus: receivedFetchStatus,
+	} = useQuery({
 		...rollingPaperQueries.received,
 		enabled: isAppSessionReady,
 	});
@@ -60,6 +64,8 @@ function InboxContent({ receivedLetterId }: InboxProps) {
 		...rollingPaperMutations.markAsRead,
 		onSuccess: async (_, rollingPaperId) => {
 			const { queryKey } = rollingPaperQueries.received;
+			// 알림 처리에서 취소된 이전 목록을 최신 응답으로 사용하지 않도록 함
+			await queryClient.cancelQueries({ queryKey }, { silent: true });
 			queryClient.setQueryData(queryKey, (data) => {
 				if (!data) {
 					return data;
@@ -91,13 +97,15 @@ function InboxContent({ receivedLetterId }: InboxProps) {
 		receivedLetterId !== undefined &&
 		receivedLetterId !== resolvedLetterId &&
 		isAppSessionReady &&
-		received !== undefined;
+		hasReceivedList;
 	if (canResolveNotification) {
 		const letter = received.rollingPapers.find(
 			({ rollingPaperId }) => rollingPaperId === receivedLetterId,
 		);
-		setSelection(letter ? { letter: toInboxLetter(letter), isReceived: true } : null);
-		setResolvedLetterId(receivedLetterId);
+		if (letter || receivedFetchStatus === 'idle') {
+			setSelection(letter ? { letter: toInboxLetter(letter), isReceived: true } : null);
+			setResolvedLetterId(receivedLetterId);
+		}
 	}
 
 	useEffect(() => {

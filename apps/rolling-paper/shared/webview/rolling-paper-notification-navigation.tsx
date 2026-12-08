@@ -2,9 +2,10 @@
 
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
+import { isCancelledError, useQueryClient } from '@tanstack/react-query';
 import { getNotificationDestination } from '@dpm-core/webview';
 
+import { isSessionError } from '@/shared/api';
 import { rollingPaperQueries } from '@/shared/api/rolling-paper';
 
 import { useBridgeStatus, useBridgeStore } from './bridge-provider';
@@ -62,7 +63,24 @@ export function RollingPaperNotificationNavigation() {
 				return;
 			}
 
-			await queryClient.fetchQuery({ ...rollingPaperQueries.received, staleTime: 0 });
+			for (;;) {
+				try {
+					await queryClient.fetchQuery({ ...rollingPaperQueries.received, staleTime: 0 });
+					break;
+				} catch (error) {
+					if (isCancelled) {
+						return;
+					}
+					if (focusedNotification && isSessionError(error)) {
+						await completeFocusedNotification(notificationId, 'sessionExpired');
+						return;
+					}
+					// 읽음 처리로 받은함 조회가 취소되면 최신 목록을 다시 기다림
+					if (!isCancelledError(error)) {
+						break;
+					}
+				}
+			}
 
 			if (isCancelled) {
 				return;

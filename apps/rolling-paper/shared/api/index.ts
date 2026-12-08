@@ -1,2 +1,2 @@
 export { api } from './instance';
-export { getApiErrorStatus, toApiError } from './error';
+export { getApiErrorStatus, isSessionError, toApiError } from './error';

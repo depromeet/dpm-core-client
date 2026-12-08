@@ -4,7 +4,14 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import Cookies from 'js-cookie';
-import { type ApiResponse, auth, COOKIE_KEYS, getAuthEpoch, type Member } from '@dpm-core/api';
+import {
+	type ApiResponse,
+	auth,
+	COOKIE_KEYS,
+	getAuthEpoch,
+	type Member,
+	subscribeToAuthCookieChanges,
+} from '@dpm-core/api';
 import { getNotificationDestination } from '@dpm-core/webview';
 
 import { useAppConfig } from '@/providers/app-config-provider';
@@ -24,6 +31,28 @@ async function getStackSession() {
 
 	const session = await auth.reissue();
 	return { accessToken: session.token, refreshToken: session.refreshToken };
+}
+
+function waitForRecoveredSession(signal: AbortSignal, authEpoch: number) {
+	return new Promise<{ accessToken: string; refreshToken: string } | null>((resolve) => {
+		function completeWhenSessionChanges() {
+			const canUseSession = !signal.aborted && authEpoch === getAuthEpoch();
+			const accessToken = Cookies.get(COOKIE_KEYS.ACCESS_TOKEN);
+			const refreshToken = Cookies.get(COOKIE_KEYS.REFRESH_TOKEN);
+			const session = accessToken && refreshToken ? { accessToken, refreshToken } : null;
+			if (canUseSession && !session) {
+				return;
+			}
+
+			unsubscribe();
+			signal.removeEventListener('abort', completeWhenSessionChanges);
+			resolve(canUseSession ? session : null);
+		}
+
+		const unsubscribe = subscribeToAuthCookieChanges(completeWhenSessionChanges);
+		signal.addEventListener('abort', completeWhenSessionChanges);
+		completeWhenSessionChanges();
+	});
 }
 
 export function NotificationNavigation() {
@@ -80,7 +109,10 @@ export function NotificationNavigation() {
 			}
 
 			const authEpoch = getAuthEpoch();
-			const session = await getStackSession();
+			const session = await getStackSession().catch((error) => {
+				console.error('알림을 열기 위한 세션을 받아오지 못했어요.', error);
+				return waitForRecoveredSession(signal, authEpoch);
+			});
 			if (signal.aborted || authEpoch !== getAuthEpoch() || !session) {
 				return;
 			}
