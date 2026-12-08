@@ -5,6 +5,7 @@
 	},
 	"build": {
 		"development": {
+			"environment": "development",
 			"developmentClient": true,
 			"distribution": "internal",
 			"env": {
@@ -14,6 +15,7 @@
 			}
 		},
 		"preview": {
+			"environment": "preview",
 			"distribution": "internal",
 			"android": {
 				"buildType": "apk"
@@ -25,6 +27,7 @@
 			}
 		},
 		"staging": {
+			"environment": "production",
 			"autoIncrement": true,
 			"env": {
 				"EXPO_PUBLIC_WEBVIEW_URL": "https://dev.depromeet.com",
@@ -33,6 +36,7 @@
 			}
 		},
 		"production": {
+			"environment": "production",
 			"autoIncrement": true,
 			"env": {
 				"EXPO_PUBLIC_WEBVIEW_URL": "https://core.depromeet.com",
