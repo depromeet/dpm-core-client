@@ -3,6 +3,9 @@ import { mutationOptions } from '@tanstack/react-query';
 import { rollingPaperService } from './service';
 
 export const rollingPaperMutations = {
+	markAsRead: mutationOptions({
+		mutationFn: rollingPaperService.markAsRead,
+	}),
 	writeToMember: mutationOptions({
 		mutationFn: rollingPaperService.writeToMember,
 	}),

@@ -7,9 +7,10 @@ import { AppLayout } from '@/shared/layout';
 
 interface InboxHeaderProps {
 	children: ReactNode;
+	memberName?: string;
 }
 
-export function InboxHeader({ children }: InboxHeaderProps) {
+export function InboxHeader({ children, memberName }: InboxHeaderProps) {
 	return (
 		<AppLayout.Header
 			data-rp-inbox-header
@@ -26,15 +27,17 @@ export function InboxHeader({ children }: InboxHeaderProps) {
 				</Link>
 			}
 			rightAddon={
-				<InvitationShareBottomSheet>
-					<button
-						type="button"
-						aria-label="초대장 공유"
-						className="relative cursor-pointer after:absolute after:-inset-2.5"
-					>
-						<Share aria-hidden="true" />
-					</button>
-				</InvitationShareBottomSheet>
+				memberName !== undefined ? (
+					<InvitationShareBottomSheet memberName={memberName}>
+						<button
+							type="button"
+							aria-label="초대장 공유"
+							className="relative cursor-pointer after:absolute after:-inset-2.5"
+						>
+							<Share aria-hidden="true" />
+						</button>
+					</InvitationShareBottomSheet>
+				) : null
 			}
 		>
 			<AppLayout.Header.Title>내 롤링페이퍼</AppLayout.Header.Title>

@@ -1,10 +1,12 @@
 import Image from 'next/image';
-import { type MouseEventHandler, useId } from 'react';
+import { type MouseEventHandler, useId, useState } from 'react';
 import { Txt } from '@depromeet/dpm-system';
 
 import { letterCardImages } from '@/shared/rolling-paper';
+import { cn } from '@/shared/utils';
 
-import { formatLetterDate, type InboxLetter } from '../../_data/letters';
+import { formatLetterDate, type InboxLetter } from '../../_utils/letters';
+import styles from './inbox-card.module.css';
 
 interface InboxCardProps {
 	letter: InboxLetter;
@@ -14,9 +16,11 @@ interface InboxCardProps {
 }
 
 export function InboxCard({ letter, isReceived, prioritizeImage, onClick }: InboxCardProps) {
+	const [angle] = useState(() => Math.floor(Math.random() * 7) - 3);
 	const newBadgeId = useId();
-	const { counterpart, message, paper, angle, sentAt, isNew } = letter;
-	const heading = isReceived ? `From. ${counterpart.name}` : `To. ${counterpart.name}님`;
+
+	const { counterpartName, message, paper, sentAt, isNew } = letter;
+	const heading = isReceived ? `From. ${counterpartName}` : `To. ${counterpartName}님`;
 
 	return (
 		<button
@@ -25,7 +29,10 @@ export function InboxCard({ letter, isReceived, prioritizeImage, onClick }: Inbo
 			aria-describedby={isNew ? newBadgeId : undefined}
 			aria-haspopup="dialog"
 			onClick={onClick}
-			className="focus-visible:outline-rp-sora relative isolate flex aspect-square w-full cursor-pointer flex-col gap-1.5 overflow-hidden rounded-[1.25rem] px-4 py-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 min-[22.5rem]:px-5 min-[22.5rem]:py-4.5"
+			className={cn(
+				'focus-visible:outline-rp-sora relative isolate -m-[0.75px] flex aspect-square w-[calc(100%+1.5px)] cursor-pointer flex-col gap-1.5 overflow-hidden rounded-[1.25rem] px-4 py-3 text-left text-shadow-[0_4px_7px_rgba(4,6,24,0.1)] focus-visible:outline-2 focus-visible:outline-offset-2 min-[22.5rem]:px-5 min-[22.5rem]:py-4.5',
+				isNew && styles.unread,
+			)}
 			style={{ rotate: `${angle}deg` }}
 		>
 			<Image
@@ -42,19 +49,14 @@ export function InboxCard({ letter, isReceived, prioritizeImage, onClick }: Inbo
 			<Txt as="span" variant="body2" className="line-clamp-3 min-h-0 wrap-break-word">
 				{message}
 			</Txt>
-			<div className="mt-auto flex w-full items-center gap-1">
-				{isNew ? (
-					<span
-						id={newBadgeId}
-						className="rounded-full bg-white/20 px-1.5 py-0.5 text-[0.625rem]/3.5 font-semibold"
-					>
-						New
-					</span>
-				) : null}
-				<time dateTime={sentAt} className="ml-auto text-xs/4 font-medium opacity-80">
-					{formatLetterDate(sentAt)}
-				</time>
-			</div>
+			{isNew ? (
+				<span id={newBadgeId} className="sr-only">
+					읽지 않은 롤링페이퍼
+				</span>
+			) : null}
+			<time dateTime={sentAt} className="mt-auto self-end text-xs/5 font-medium opacity-80">
+				{formatLetterDate(sentAt)}
+			</time>
 		</button>
 	);
 }

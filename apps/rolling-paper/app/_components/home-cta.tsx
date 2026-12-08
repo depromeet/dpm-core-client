@@ -51,15 +51,15 @@ export function HomeCta({ member, isBeforeEvent }: HomeCtaProps) {
 			<Button asChild variant="sora" className="gap-1">
 				<Link href="/me">
 					내 롤링페이퍼
-					{member.receivedCount > 0 ? (
+					{member.newCount > 0 ? (
 						<Txt
 							as="span"
 							variant="caption1"
 							weight="bold"
-							aria-label={`내 롤링페이퍼 ${member.receivedCount}개`}
+							aria-label={`새 롤링페이퍼 ${member.newCount}개`}
 							className="bg-rp-navy text-rp-accent-normal grid size-4 place-items-center rounded-full"
 						>
-							{member.receivedCount}
+							{member.newCount}
 						</Txt>
 					) : null}
 				</Link>
