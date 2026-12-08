@@ -17,6 +17,7 @@ export const config = {
 	matcher: [
 		'/members/:path*',
 		'/me',
+		'/me/reply/:path*',
 		'/mypage',
 		'/invite/:slug',
 		'/invite/:slug/rolling-papers/:path*',

@@ -25,7 +25,7 @@ export interface InvitationPreviewResponse {
 	isMine: boolean;
 }
 
-export interface RollingPaperRecipient {
+interface RollingPaperRecipient {
 	memberId: number;
 	name: string;
 	teamNumber?: number | null;
@@ -81,6 +81,13 @@ export interface ReportRollingPaperRequest {
 		rollingPaperId: number;
 	};
 	body: { reason: Exclude<RollingPaperReportReason, 'ETC'> } | { reason: 'ETC'; detail: string };
+}
+
+export interface WriteReplyRequest {
+	path: {
+		rollingPaperId: number;
+	};
+	body: WriteRollingPaperRequest['body'];
 }
 
 export interface RollingPaperPageItem {
