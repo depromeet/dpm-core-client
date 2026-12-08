@@ -6,6 +6,7 @@ import type {
 	MyInfoResponse,
 	RecipientsResponse,
 	ReceivedRollingPapersResponse,
+	ReportRollingPaperRequest,
 	RollingPaperPageResponse,
 	SentRollingPapersResponse,
 	WriteReplyRequest,
@@ -37,6 +38,9 @@ export const rollingPaperService = {
 	},
 	markAsRead: async (rollingPaperId: number) => {
 		await api.patch(`v1/rolling-papers/${rollingPaperId}/read`);
+	},
+	report: async ({ path, body }: ReportRollingPaperRequest) => {
+		await api.post(`v1/rolling-papers/${path.rollingPaperId}/reports`, { json: body });
 	},
 	recipients: async () => {
 		const { data } = await api

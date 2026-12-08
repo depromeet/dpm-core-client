@@ -74,6 +74,15 @@ export interface WriteViaInviteRequest {
 	body: WriteRollingPaperRequest['body'];
 }
 
+export type RollingPaperReportReason = 'ABUSE' | 'SEXUAL' | 'SPAM' | 'PRIVACY' | 'ETC';
+
+export interface ReportRollingPaperRequest {
+	path: {
+		rollingPaperId: number;
+	};
+	body: { reason: Exclude<RollingPaperReportReason, 'ETC'> } | { reason: 'ETC'; detail: string };
+}
+
 export interface WriteReplyRequest {
 	path: {
 		rollingPaperId: number;

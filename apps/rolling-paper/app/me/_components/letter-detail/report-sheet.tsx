@@ -1,5 +1,3 @@
-'use client';
-
 import { type FormEvent, useCallback, useRef, useState } from 'react';
 import {
 	Button,
@@ -13,38 +11,66 @@ import {
 	DrawerTrigger,
 	Textarea,
 	Txt,
+	toast,
 } from '@depromeet/dpm-system';
+import { useMutation } from '@tanstack/react-query';
 
+import { toApiError } from '@/shared/api';
+import { rollingPaperMutations, type RollingPaperReportReason } from '@/shared/api/rolling-paper';
 import { cn } from '@/shared/utils';
 
-const customReason = 'other';
+const maxDetailLength = 100;
 
 const reasons = [
-	{ value: 'abuse', label: '욕설·비하 표현' },
-	{ value: 'sexual', label: '성적인 내용' },
-	{ value: 'spam', label: '스팸·광고' },
-	{ value: 'personal-info', label: '개인정보 노출' },
-	{ value: customReason, label: '직접 입력' },
-];
+	{ value: 'ABUSE', label: '욕설·비하 표현' },
+	{ value: 'SEXUAL', label: '성적인 내용' },
+	{ value: 'SPAM', label: '스팸·광고' },
+	{ value: 'PRIVACY', label: '개인정보 노출' },
+	{ value: 'ETC', label: '직접 입력' },
+] satisfies { value: RollingPaperReportReason; label: string }[];
 
 interface ReportSheetProps {
+	rollingPaperId: number;
 	onReport: () => void;
 }
 
-export function ReportSheet({ onReport }: ReportSheetProps) {
+export function ReportSheet({ rollingPaperId, onReport }: ReportSheetProps) {
 	const [open, setOpen] = useState(false);
-	const [reason, setReason] = useState('');
+	const [reason, setReason] = useState<RollingPaperReportReason | null>(null);
 	const [description, setDescription] = useState('');
 
 	const cancelRef = useRef<HTMLButtonElement>(null);
 	const descriptionRef = useRef<HTMLTextAreaElement>(null);
 
-	const isCustomReason = reason === customReason;
-	const canSubmit = reason !== '' && (!isCustomReason || description.trim() !== '');
+	const { mutate: report, isPending } = useMutation({
+		...rollingPaperMutations.report,
+		onSuccess: () => {
+			setOpen(false);
+			onReport();
+		},
+		onError: async (error) => {
+			const { status, code, message } = await toApiError(error);
+			if (status === 409 && code === 'ROLLING_PAPER-409-03') {
+				setOpen(false);
+				toast.info(message);
+				return;
+			}
+			toast.error(message);
+		},
+	});
+
+	const isCustomReason = reason === 'ETC';
+	const detail = description.trim();
+	const detailLength = Array.from(detail).length;
+	const isValidDetail = detailLength > 0 && detailLength <= maxDetailLength;
+	const canSubmit = reason !== null && (!isCustomReason || isValidDetail) && !isPending;
 
 	const handleOpenChange = (nextOpen: boolean) => {
+		if (isPending) {
+			return;
+		}
 		if (nextOpen) {
-			setReason('');
+			setReason(null);
 			setDescription('');
 		}
 
@@ -54,12 +80,12 @@ export function ReportSheet({ onReport }: ReportSheetProps) {
 	const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
 
-		if (!canSubmit) {
+		if (!canSubmit || reason === null) {
 			return;
 		}
 
-		setOpen(false);
-		onReport();
+		const body = reason === 'ETC' ? { reason, detail } : { reason };
+		report({ path: { rollingPaperId }, body });
 	};
 
 	const handleOpenAutoFocus = (event: Event) => {
@@ -185,7 +211,7 @@ export function ReportSheet({ onReport }: ReportSheetProps) {
 												className="text-label-tertiary"
 											>
 												{label}
-												{value === customReason && isCustomReason ? (
+												{value === 'ETC' && isCustomReason ? (
 													<span
 														aria-hidden="true"
 														className="ml-1 text-lg/[1.625rem] font-bold text-primary-normal"
@@ -221,6 +247,7 @@ export function ReportSheet({ onReport }: ReportSheetProps) {
 								type="button"
 								variant="assistive"
 								size="lg"
+								disabled={isPending}
 								className="min-w-0 flex-1"
 							>
 								취소

@@ -1,5 +1,3 @@
-'use client';
-
 import Link from 'next/link';
 import type { MouseEvent } from 'react';
 import { Dialog, DialogClose, DialogContent, DialogTitle, Txt, toast } from '@depromeet/dpm-system';
@@ -133,7 +131,7 @@ function LetterDetailContent({ selection, memberName = '나', onReport }: Letter
 							</Link>
 						</Button>
 					) : null}
-					<ReportSheet onReport={onReport} />
+					<ReportSheet rollingPaperId={letter.id} onReport={onReport} />
 				</div>
 			) : null}
 		</article>
