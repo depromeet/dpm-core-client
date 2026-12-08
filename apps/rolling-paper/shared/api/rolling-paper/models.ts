@@ -74,6 +74,13 @@ export interface WriteViaInviteRequest {
 	body: WriteRollingPaperRequest['body'];
 }
 
+export interface WriteReplyRequest {
+	path: {
+		rollingPaperId: number;
+	};
+	body: WriteRollingPaperRequest['body'];
+}
+
 export interface RollingPaperPageItem {
 	rollingPaperId: number;
 	stationery: RollingPaperStationery;

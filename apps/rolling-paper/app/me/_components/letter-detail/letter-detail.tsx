@@ -1,9 +1,11 @@
 'use client';
 
+import Link from 'next/link';
 import type { MouseEvent } from 'react';
 import { Dialog, DialogClose, DialogContent, DialogTitle, Txt, toast } from '@depromeet/dpm-system';
 
 import { ChevronLeft } from '@/shared/components/icons';
+import { Button } from '@/shared/components/ui';
 import { AppLayout } from '@/shared/layout';
 import { formatElapsedTime, LetterDialogOverlay, LetterPaperCard } from '@/shared/rolling-paper';
 
@@ -124,6 +126,13 @@ function LetterDetailContent({ selection, memberName = '나', onReport }: Letter
 			</div>
 			{isReceived ? (
 				<div className="flex w-full flex-col items-center gap-4">
+					{letter.canReply ? (
+						<Button asChild variant="gradient">
+							<Link href={`/me/reply/${letter.id}`} className="pointer-events-auto w-full">
+								{sender}님에게 이어서 답장하기
+							</Link>
+						</Button>
+					) : null}
 					<ReportSheet onReport={onReport} />
 				</div>
 			) : null}
