@@ -518,10 +518,12 @@ export const MemberManagement = () => {
 							teamNumbers={filters.teamNumbers}
 							memberTypes={filters.memberTypes}
 							activityStatuses={filters.activityStatuses}
+							cohorts={filters.cohorts}
 							onPartsChange={withFilterTracking('parts')}
 							onTeamNumbersChange={withFilterTracking('teamNumbers')}
 							onMemberTypesChange={withFilterTracking('memberTypes')}
 							onActivityStatusesChange={withFilterTracking('activityStatuses')}
+							onCohortsChange={withFilterTracking('cohorts')}
 						/>
 					)}
 					<MemberSelectionSummary
