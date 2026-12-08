@@ -25,7 +25,7 @@ export interface InvitationPreviewResponse {
 	isMine: boolean;
 }
 
-export interface RollingPaperRecipient {
+interface RollingPaperRecipient {
 	memberId: number;
 	name: string;
 	teamNumber?: number | null;

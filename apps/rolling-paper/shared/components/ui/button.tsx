@@ -9,7 +9,7 @@ const buttonVariants = {
 	gradient: 'bg-rp-accent text-rp-label-on-sora disabled:bg-rp-accent-gradient-disabled',
 };
 
-export interface ButtonProps extends Omit<DpmButtonProps, 'variant'> {
+interface ButtonProps extends Omit<DpmButtonProps, 'variant'> {
 	variant: keyof typeof buttonVariants;
 }
 

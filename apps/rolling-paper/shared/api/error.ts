@@ -6,7 +6,7 @@ const errorBodySchema = z.object({
 	message: z.string().optional().catch(undefined),
 });
 
-export interface ApiError {
+interface ApiError {
 	status: number | null;
 	code: string;
 	message: string;
