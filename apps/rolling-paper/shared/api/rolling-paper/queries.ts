@@ -20,6 +20,14 @@ export const rollingPaperQueries = {
 		staleTime: ms.minutes(3),
 		retry: false,
 	}),
+	received: queryOptions({
+		queryKey: [...allKey, 'me', 'received'],
+		queryFn: rollingPaperService.received,
+	}),
+	sent: queryOptions({
+		queryKey: [...allKey, 'me', 'sent'],
+		queryFn: rollingPaperService.sent,
+	}),
 	recipients: queryOptions({
 		queryKey: [...allKey, 'recipients'],
 		queryFn: rollingPaperService.recipients,

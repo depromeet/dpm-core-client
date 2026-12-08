@@ -5,7 +5,9 @@ import type {
 	InvitationPreviewResponse,
 	MyInfoResponse,
 	RecipientsResponse,
+	ReceivedRollingPapersResponse,
 	RollingPaperPageResponse,
+	SentRollingPapersResponse,
 	WriteRollingPaperRequest,
 	WriteRollingPaperResponse,
 	WriteViaInviteRequest,
@@ -19,6 +21,21 @@ export const rollingPaperService = {
 	myInfo: async () => {
 		const { data } = await api.get<BaseResponse<MyInfoResponse>>('v1/rolling-papers/me').json();
 		return data;
+	},
+	received: async () => {
+		const { data } = await api
+			.get<BaseResponse<ReceivedRollingPapersResponse>>('v1/rolling-papers/me/received')
+			.json();
+		return data;
+	},
+	sent: async () => {
+		const { data } = await api
+			.get<BaseResponse<SentRollingPapersResponse>>('v1/rolling-papers/me/sent')
+			.json();
+		return data;
+	},
+	markAsRead: async (rollingPaperId: number) => {
+		await api.patch(`v1/rolling-papers/${rollingPaperId}/read`);
 	},
 	recipients: async () => {
 		const { data } = await api

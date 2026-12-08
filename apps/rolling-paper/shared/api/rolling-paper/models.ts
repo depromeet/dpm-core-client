@@ -90,3 +90,29 @@ export interface RollingPaperPageResponse {
 	receivedCount: number;
 	rollingPapers: RollingPaperPageItem[];
 }
+
+interface MyRollingPaperItem {
+	rollingPaperId: number;
+	content: string;
+	stationery: RollingPaperStationery;
+	visibility: RollingPaperVisibility;
+	createdAt: string;
+}
+
+export interface ReceivedRollingPaper extends MyRollingPaperItem {
+	sender: RollingPaperParticipant;
+	isNew: boolean;
+	canReply: boolean;
+}
+
+export interface SentRollingPaper extends MyRollingPaperItem {
+	receiver: RollingPaperParticipant;
+}
+
+export interface ReceivedRollingPapersResponse {
+	rollingPapers: ReceivedRollingPaper[];
+}
+
+export interface SentRollingPapersResponse {
+	rollingPapers: SentRollingPaper[];
+}
