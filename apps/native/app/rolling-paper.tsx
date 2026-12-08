@@ -52,6 +52,8 @@ function RollingPaperWebView({ url }: RollingPaperWebViewProps) {
 
 	const version = Constants.expoConfig?.version ?? '1.0.0';
 	const platform = Platform.OS === 'ios' ? 'iOS' : 'Android';
+	// Vercel 툴바 요청을 Safari로 넘기기 전에 이동 콜백에서 차단함
+	const navigationOrigins = [url.origin, 'https://vercel.live'];
 
 	return (
 		<View style={styles.container}>
@@ -60,7 +62,7 @@ function RollingPaperWebView({ url }: RollingPaperWebViewProps) {
 				source={{ uri: url.href }}
 				allowsInlineMediaPlayback
 				mediaPlaybackRequiresUserAction={Platform.OS !== 'ios'}
-				originWhitelist={[url.origin]}
+				originWhitelist={navigationOrigins}
 				onShouldStartLoadWithRequest={({ url: destination }) => {
 					try {
 						return new URL(destination).origin === url.origin;

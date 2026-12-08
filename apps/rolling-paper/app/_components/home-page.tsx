@@ -72,7 +72,6 @@ export function HomePage({
 			<HomeHeader showMyPage={!isBeforeEvent && member?.isDeeper === false} />
 			<HomeHero
 				mailboxFormat={mailboxFormat}
-				isDeeper={isDeeper}
 				eventPeriod={eventPeriod}
 				mailboxVideoRef={mailboxVideoRef}
 			/>
