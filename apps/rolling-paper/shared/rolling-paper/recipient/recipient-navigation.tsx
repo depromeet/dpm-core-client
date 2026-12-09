@@ -4,7 +4,9 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
 import { Button, Skeleton } from '@/shared/components/ui';
+import { CLARITY_ACTION_ID } from '@/shared/constants/clarity';
 import { AppLayout } from '@/shared/layout';
+import { useClarity } from '@/shared/providers/rolling-paper-clarity-adapter';
 
 import { useRecipientWriteHref } from './recipient-write-href';
 
@@ -47,11 +49,14 @@ interface RecipientFooterProps {
 
 export function RecipientFooter({ name }: RecipientFooterProps) {
 	const writeHref = useRecipientWriteHref();
+	const { track } = useClarity();
 
 	return (
 		<AppLayout.Footer className="bg-(image:--background-image-rp-footer-night) pt-5">
 			<Button asChild variant="gradient" className="w-full">
-				<Link href={writeHref}>{name}님에게 롤링페이퍼 쓰기</Link>
+				<Link href={writeHref} onClick={() => track(CLARITY_ACTION_ID.RP_PROFILE.WRITE_CLICK)}>
+					{name}님에게 롤링페이퍼 쓰기
+				</Link>
 			</Button>
 		</AppLayout.Footer>
 	);

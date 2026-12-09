@@ -1,5 +1,4 @@
 import Image from 'next/image';
-import Link from 'next/link';
 import { Avatar, Button, Separator, Txt } from '@depromeet/dpm-system';
 
 import avatarRibbon from '@/public/depromeet/avatar-ribbon.webp';
@@ -7,6 +6,8 @@ import type { RecipientsResponse } from '@/shared/api/rolling-paper';
 import { Asterisk, CircleAlert } from '@/shared/components/icons';
 import { Skeleton } from '@/shared/components/ui';
 import { cn, formatTeam } from '@/shared/utils';
+
+import { MemberResultLink } from './member-result-link';
 
 const resultsList = 'flex flex-1 flex-col gap-2.5 p-5';
 const memberCard = 'flex items-center gap-3 rounded-xl bg-background-normal px-4 py-3.5';
@@ -32,8 +33,8 @@ export function MemberResults({ members }: MemberResultsProps) {
 		<ul className={resultsList}>
 			{members.map(({ memberId, name, teamNumber, part }) => (
 				<li key={memberId}>
-					<Link
-						href={`/members/${memberId}`}
+					<MemberResultLink
+						memberId={memberId}
 						className={cn(
 							memberCard,
 							'focus-visible:outline-2 focus-visible:outline-primary-normal',
@@ -64,7 +65,7 @@ export function MemberResults({ members }: MemberResultsProps) {
 								<span>{part}</span>
 							</Txt>
 						</div>
-					</Link>
+					</MemberResultLink>
 				</li>
 			))}
 		</ul>
