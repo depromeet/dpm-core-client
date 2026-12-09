@@ -96,12 +96,12 @@ export default async function Page({ searchParams }: PageProps) {
 	const endDate = eventDateFormatter.format(new Date(event.endAt)).replace('/', '.');
 
 	return (
-		<AppLayout className="bg-rp-background-blush [--app-layout-document-color:var(--color-rp-night-950)]">
+		<AppLayout className="bg-rp-blush-50 [--app-layout-document-color:var(--color-rp-night-950)]">
 			<HydrationBoundary state={dehydrate(queryClient)}>
 				<HomePage
 					mailboxFormat={mailboxFormat}
 					eventStatus={event.status}
-					eventPeriod={`${startDate} - ${endDate}`}
+					eventPeriod={`${startDate} – ${endDate}`}
 					initialMember={initialMember}
 					isWarmup={isWarmup}
 				/>

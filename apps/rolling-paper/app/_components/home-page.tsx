@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 
 import type { EventResponse, MyInfoResponse } from '@/shared/api/rolling-paper';
 import { useMyInfo } from '@/shared/hooks';
@@ -33,16 +33,11 @@ export function HomePage({
 	initialMember,
 	isWarmup,
 }: HomePageProps) {
-	const [hasScrolled, setHasScrolled] = useState(false);
-	const [isHeaderOverGuide, setIsHeaderOverGuide] = useState(false);
-
 	const headerRef = useRef<HTMLElement>(null);
 	const heroRef = useRef<HTMLDivElement>(null);
-	const guideRef = useRef<HTMLDivElement>(null);
 	const mailboxVideoRef = useRef<HTMLVideoElement>(null);
 	const deeperGuideImageRef = useRef<HTMLImageElement>(null);
 	const guestGuideImageRef = useRef<HTMLImageElement>(null);
-
 	const { isApp } = useAppConfig();
 	const isAppSessionReady = useAppSessionReady();
 	const isAppWebViewActive = useAppWebViewActive();
@@ -60,32 +55,43 @@ export function HomePage({
 	useLayoutEffect(() => {
 		const header = headerRef.current;
 		const hero = heroRef.current;
-		const guide = guideRef.current;
-
-		if (!header || !hero || !guide) {
+		if (!header || !hero) {
 			return;
 		}
 
-		const updateScrollState = () => {
-			const isScrolled = window.scrollY > 0;
-			if (isScrolled) {
-				setHasScrolled(true);
-			}
-
-			setIsHeaderOverGuide(
-				isScrolled && guide.getBoundingClientRect().top <= header.getBoundingClientRect().bottom,
-			);
+		let headerHeight = 0;
+		let heroObserver: IntersectionObserver | undefined;
+		const updateHeaderColor = (heroBottom: number) => {
+			header.toggleAttribute('data-over-guide', heroBottom <= headerHeight);
 		};
 
-		const observer = new ResizeObserver(updateScrollState);
-		observer.observe(header);
-		observer.observe(hero);
-		window.addEventListener('scroll', updateScrollState, { passive: true });
-		updateScrollState();
+		const observeHero = () => {
+			const nextHeaderHeight = header.getBoundingClientRect().height;
+			if (headerHeight === nextHeaderHeight) {
+				return;
+			}
+
+			headerHeight = nextHeaderHeight;
+			updateHeaderColor(hero.getBoundingClientRect().bottom);
+			heroObserver?.disconnect();
+			heroObserver = new IntersectionObserver(
+				([entry]) => {
+					if (entry) {
+						updateHeaderColor(entry.boundingClientRect.bottom);
+					}
+				},
+				{ rootMargin: `-${headerHeight}px 0px 0px` },
+			);
+			heroObserver.observe(hero);
+		};
+
+		observeHero();
+		const headerObserver = new ResizeObserver(observeHero);
+		headerObserver.observe(header, { box: 'border-box' });
 
 		return () => {
-			window.removeEventListener('scroll', updateScrollState);
-			observer.disconnect();
+			headerObserver.disconnect();
+			heroObserver?.disconnect();
 		};
 	}, []);
 
@@ -120,36 +126,25 @@ export function HomePage({
 
 	return (
 		<>
-			<HomeHeader
-				ref={headerRef}
-				showMyPage={!isBeforeEvent && member?.isDeeper === false}
-				isOverGuide={isHeaderOverGuide}
-			/>
-			<div ref={heroRef} className={cn('flex items-center', styles.hero)}>
+			<HomeHeader ref={headerRef} showMyPage={!isBeforeEvent && member?.isDeeper === false} />
+			<div
+				ref={heroRef}
+				className={cn('relative isolate bg-(image:--background-image-rp-kv)', styles.hero)}
+			>
 				<HomeHero
 					mailboxFormat={mailboxFormat}
 					eventPeriod={eventPeriod}
 					mailboxVideoRef={mailboxVideoRef}
 					shouldPlayMailbox={canRenderActiveContent}
 				/>
+				<div className="from-rp-blush-50/0 to-rp-blush-50 pointer-events-none absolute inset-x-0 bottom-0 h-20.75 bg-linear-to-b" />
 			</div>
-			<div ref={guideRef} className="relative z-1 -mt-4" inert={!hasScrolled}>
-				<div
-					className={cn(
-						'bg-rp-background-blush rounded-t-2xl shadow',
-						hasScrolled ? styles.reveal : 'invisible',
-					)}
-				>
-					<AppLayoutContent>
-						<HomeParticipateGuide isDeeper={isDeeper} firstImageRef={firstGuideImageRef} />
-						<HomeNotice />
-					</AppLayoutContent>
-				</div>
-				{hasScrolled && showCta ? (
-					<div className="bg-rp-background-blush">
-						<HomeCta member={member ?? null} isBeforeEvent={isBeforeEvent} />
-					</div>
-				) : null}
+			<div className="bg-rp-blush-50 relative z-10 rounded-t-[20px]">
+				<AppLayoutContent>
+					<HomeParticipateGuide isDeeper={isDeeper} firstImageRef={firstGuideImageRef} />
+					<HomeNotice />
+					{showCta ? <HomeCta member={member ?? null} isBeforeEvent={isBeforeEvent} /> : null}
+				</AppLayoutContent>
 			</div>
 		</>
 	);

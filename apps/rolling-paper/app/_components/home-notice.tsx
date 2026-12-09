@@ -9,8 +9,8 @@ const notices = [
 
 export const HomeNotice = memo(function HomeNotice() {
 	return (
-		<section className="mt-7 py-4">
-			<div className="bg-rp-background-blush-strong text-rp-label-blush space-y-2 px-4 py-6">
+		<section className="py-4">
+			<div className="bg-rp-blush-100 text-rp-label-blush space-y-2 px-4 py-6">
 				<Txt variant="body1" weight="semibold">
 					사용 전 참고해주세요
 				</Txt>

@@ -6,12 +6,15 @@ import { Txt } from '@depromeet/dpm-system';
 
 import { FEEDBACK_URL } from '@/shared/constants';
 import { AppLayout } from '@/shared/layout';
+import { cn } from '@/shared/utils';
 import {
 	useAppConfig,
 	useBridgeStatus,
 	useBridgeStore,
 	useOpenExternalUrl,
 } from '@/shared/webview';
+
+import styles from './home-page.module.css';
 
 const subscribeToHydration = () => () => {};
 const getClientSnapshot = () => true;
@@ -20,11 +23,10 @@ const getServerSnapshot = () => false;
 interface HomeHeaderProps {
 	ref: Ref<HTMLElement>;
 	showMyPage: boolean;
-	isOverGuide: boolean;
 }
 
 // TODO: 유저 인증 이후 디퍼가 아니면 마이페이지 보여주기
-export function HomeHeader({ ref, showMyPage, isOverGuide }: HomeHeaderProps) {
+export function HomeHeader({ ref, showMyPage }: HomeHeaderProps) {
 	const { isApp } = useAppConfig();
 	const { openExternalUrl } = useOpenExternalUrl();
 
@@ -42,15 +44,14 @@ export function HomeHeader({ ref, showMyPage, isOverGuide }: HomeHeaderProps) {
 	return (
 		<AppLayout.Header
 			ref={ref}
-			className={
-				isOverGuide
-					? 'bg-rp-background-blush text-label-normal'
-					: 'bg-rp-night-950 text-rp-label-night'
-			}
+			className={cn(
+				'bg-rp-night-950 text-rp-label-night data-[over-guide]:bg-rp-blush-50 group z-20 transition-[background-color,color] duration-200 ease-out data-[over-guide]:text-label-normal',
+				styles.header,
+			)}
 			leftAddon={
 				showBackButton ? (
 					<AppLayout.Header.Back
-						className="flex size-11 items-center"
+						className="text-rp-label-night-assistive flex size-11 items-center transition-colors duration-200 ease-out group-data-[over-guide]:text-label-normal"
 						onBack={closeRollingPaper}
 						disabled={!canClose}
 						aria-label="뒤로가기"
@@ -60,13 +61,13 @@ export function HomeHeader({ ref, showMyPage, isOverGuide }: HomeHeaderProps) {
 			rightAddon={
 				showMyPage ? (
 					<Link href="/mypage" className="flex min-h-11 items-center">
-						<Txt as="span" variant="body1">
+						<Txt as="span" className="text-current" variant="body1">
 							마이페이지
 						</Txt>
 					</Link>
 				) : (
 					<button type="button" onClick={() => openExternalUrl(FEEDBACK_URL)}>
-						<Txt as="span" variant="body2">
+						<Txt as="span" className="text-current" variant="body1">
 							의견 남기기
 						</Txt>
 					</button>

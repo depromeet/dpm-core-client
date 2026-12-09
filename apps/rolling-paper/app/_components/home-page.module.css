@@ -1,40 +1,21 @@
+@supports ((backdrop-filter: blur(8px)) or (-webkit-backdrop-filter: blur(8px))) and
+	(background-color: color-mix(in oklab, white, transparent)) {
+	.header[data-over-guide] {
+		background-color: color-mix(in oklab, var(--color-rp-blush-50) 86%, transparent);
+		-webkit-backdrop-filter: blur(8px);
+		backdrop-filter: blur(8px);
+	}
+}
+
 .hero {
+	/* AppLayout.Header가 히어로 밖에서 고정돼도 배경과 눈의 시작 위치를 유지합니다. */
 	--home-header-height: calc(3rem + var(--spacing-safe-area-top));
-
-	position: sticky;
-	top: var(--home-header-height);
-	min-height: calc(100dvh - var(--home-header-height) + 1rem);
-	background-image: var(--background-image-rp-kv);
+	margin-block-start: calc(-1 * var(--home-header-height));
+	padding-block-start: var(--home-header-height);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-	.fadeIn {
-		animation: fade-in 500ms ease-out;
-	}
-
-	.reveal,
-	.revealFooter {
-		--home-reveal-duration: 360ms;
-
-		animation: rise-in var(--home-reveal-duration) ease-out;
-	}
-
-	.revealFooter {
-		animation-delay: var(--home-reveal-duration);
-		animation-fill-mode: backwards;
-	}
-}
-
-@keyframes fade-in {
-	from {
-		opacity: 0;
-	}
-}
-
-@keyframes rise-in {
-	from {
-		opacity: 0;
-		translate: 0 1rem;
-		visibility: hidden;
-	}
+.footerBackground {
+	background-image:
+		linear-gradient(180deg in srgb, transparent, var(--color-rp-blush-50) 10.6%),
+		linear-gradient(180deg in srgb, transparent, var(--color-rp-blush-400) 25%);
 }
