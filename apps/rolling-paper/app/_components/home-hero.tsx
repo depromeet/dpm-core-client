@@ -3,8 +3,10 @@ import { Txt } from '@depromeet/dpm-system';
 
 import { Snowfall } from '@/shared/components';
 import { AppLayoutContent } from '@/shared/layout';
+import { cn } from '@/shared/utils';
 
 import type { MailBoxFormat } from '../_utils/get-mailbox-format';
+import styles from './home-page.module.css';
 
 const mailboxVideoSources = {
 	hevc: '/mailbox-540-hevc-261206.mp4',
@@ -25,7 +27,9 @@ export function HomeHero({
 	shouldPlayMailbox,
 }: HomeHeroProps) {
 	return (
-		<AppLayoutContent className="text-rp-label-kv text-center">
+		<AppLayoutContent
+			className={cn('text-rp-label-kv text-center', shouldPlayMailbox ? styles.fadeIn : null)}
+		>
 			<Snowfall />
 			<Txt
 				variant="caption1"

@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useSyncExternalStore } from 'react';
+import { type Ref, useSyncExternalStore } from 'react';
 import { Txt } from '@depromeet/dpm-system';
 
 import { FEEDBACK_URL } from '@/shared/constants';
@@ -17,8 +17,14 @@ const subscribeToHydration = () => () => {};
 const getClientSnapshot = () => true;
 const getServerSnapshot = () => false;
 
+interface HomeHeaderProps {
+	ref: Ref<HTMLElement>;
+	showMyPage: boolean;
+	isOverGuide: boolean;
+}
+
 // TODO: 유저 인증 이후 디퍼가 아니면 마이페이지 보여주기
-export function HomeHeader({ showMyPage }: { showMyPage: boolean }) {
+export function HomeHeader({ ref, showMyPage, isOverGuide }: HomeHeaderProps) {
 	const { isApp } = useAppConfig();
 	const { openExternalUrl } = useOpenExternalUrl();
 
@@ -35,12 +41,16 @@ export function HomeHeader({ showMyPage }: { showMyPage: boolean }) {
 
 	return (
 		<AppLayout.Header
-			sticky={false}
-			className="bg-rp-night-950 relative z-10"
+			ref={ref}
+			className={
+				isOverGuide
+					? 'bg-rp-background-blush text-label-normal'
+					: 'bg-rp-night-950 text-rp-label-night'
+			}
 			leftAddon={
 				showBackButton ? (
 					<AppLayout.Header.Back
-						className="text-rp-label-night flex size-11 items-center"
+						className="flex size-11 items-center"
 						onBack={closeRollingPaper}
 						disabled={!canClose}
 						aria-label="뒤로가기"
@@ -49,14 +59,14 @@ export function HomeHeader({ showMyPage }: { showMyPage: boolean }) {
 			}
 			rightAddon={
 				showMyPage ? (
-					<Link href="/mypage" className="text-rp-label-night flex min-h-11 items-center">
+					<Link href="/mypage" className="flex min-h-11 items-center">
 						<Txt as="span" variant="body1">
 							마이페이지
 						</Txt>
 					</Link>
 				) : (
 					<button type="button" onClick={() => openExternalUrl(FEEDBACK_URL)}>
-						<Txt as="span" className="text-rp-label-night" variant="body2">
+						<Txt as="span" variant="body2">
 							의견 남기기
 						</Txt>
 					</button>

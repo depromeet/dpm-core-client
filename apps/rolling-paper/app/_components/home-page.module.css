@@ -1,0 +1,40 @@
+.hero {
+	--home-header-height: calc(3rem + var(--spacing-safe-area-top));
+
+	position: sticky;
+	top: var(--home-header-height);
+	min-height: calc(100dvh - var(--home-header-height) + 1rem);
+	background-image: var(--background-image-rp-kv);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.fadeIn {
+		animation: fade-in 500ms ease-out;
+	}
+
+	.reveal,
+	.revealFooter {
+		--home-reveal-duration: 360ms;
+
+		animation: rise-in var(--home-reveal-duration) ease-out;
+	}
+
+	.revealFooter {
+		animation-delay: var(--home-reveal-duration);
+		animation-fill-mode: backwards;
+	}
+}
+
+@keyframes fade-in {
+	from {
+		opacity: 0;
+	}
+}
+
+@keyframes rise-in {
+	from {
+		opacity: 0;
+		translate: 0 1rem;
+		visibility: hidden;
+	}
+}

@@ -10,6 +10,8 @@ import { KakaoStartButton } from '@/shared/kakao';
 import { AppLayout } from '@/shared/layout';
 import { cn } from '@/shared/utils';
 
+import styles from './home-page.module.css';
+
 const homeFooterBackground = 'bg-(image:--background-image-rp-footer-blush)';
 
 interface HomeCtaProps {
@@ -21,7 +23,7 @@ export function HomeCta({ member, isBeforeEvent }: HomeCtaProps) {
 	// 유저 확인하는동안 버튼 스켈레톤으로 보여주기
 	if (isBeforeEvent) {
 		return (
-			<AppLayout.Footer className="pt-11">
+			<AppLayout.Footer className={cn('pt-11', styles.revealFooter)}>
 				<Button type="button" variant="gradient" disabled>
 					이벤트 기간이 아니에요
 				</Button>
@@ -31,14 +33,14 @@ export function HomeCta({ member, isBeforeEvent }: HomeCtaProps) {
 
 	if (!member) {
 		return (
-			<AppLayout.Footer className={cn('pt-7', homeFooterBackground)}>
+			<AppLayout.Footer className={cn('pt-7', homeFooterBackground, styles.revealFooter)}>
 				<KakaoStartButton />
 			</AppLayout.Footer>
 		);
 	}
 
 	return (
-		<AppLayout.Footer className={cn('pt-11', homeFooterBackground)}>
+		<AppLayout.Footer className={cn('pt-11', homeFooterBackground, styles.revealFooter)}>
 			{/* GET /v1/rolling-papers/me의 isDeeper로 디퍼/외부인 화면을 분기 처리 */}
 			{member.isDeeper ? (
 				<Button asChild variant="navy">
