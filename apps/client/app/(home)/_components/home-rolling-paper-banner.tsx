@@ -7,9 +7,11 @@ import { COOKIE_KEYS } from '@dpm-core/api';
 import { toast } from '@dpm-core/shared';
 import { webviewWarmupKey } from '@dpm-core/webview';
 
+import { CLARITY_ACTION_ID } from '@/constants/clarity';
 import { useOpenExternalUrl } from '@/hooks/use-open-external-url';
 import { useAppConfig } from '@/providers/app-config-provider';
 import { useBridgeLoose, useBridgeStatus, useBridgeStore } from '@/providers/bridge-provider';
+import { useClarity } from '@/providers/client-clarity-adapter';
 
 import { HomeRollingPaperBannerSnowfall } from './home-rolling-paper-banner-snowfall';
 
@@ -23,6 +25,7 @@ export const HomeRollingPaperBanner = () => {
 	const hasRequestedWarmup = useRef(false);
 
 	const { isApp } = useAppConfig();
+	const { track } = useClarity();
 	const { openExternalUrl } = useOpenExternalUrl();
 	const { isWebViewBridgeAvailable, isNativeMethodAvailable } = useBridgeStatus();
 	const openStack = useBridgeStore((state) => state.openStack);
@@ -30,6 +33,8 @@ export const HomeRollingPaperBanner = () => {
 	const { loose } = useBridgeLoose();
 
 	const handleOpen = async () => {
+		track(CLARITY_ACTION_ID.HOME.RP_BANNER_CLICK);
+
 		if (!isApp) {
 			if (!ROLLING_PAPER_URL) {
 				toast.error(OPEN_ERROR_MESSAGE);

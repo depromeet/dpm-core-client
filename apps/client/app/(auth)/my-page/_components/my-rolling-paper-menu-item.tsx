@@ -7,8 +7,10 @@ import { ChevronRight, toast } from '@dpm-core/shared';
 import { webviewWarmupKey } from '@dpm-core/webview';
 
 import { Pressable } from '@/components/motion';
+import { CLARITY_ACTION_ID } from '@/constants/clarity';
 import { useAppConfig } from '@/providers/app-config-provider';
 import { useBridgeStatus, useBridgeStore } from '@/providers/bridge-provider';
+import { useClarity } from '@/providers/client-clarity-adapter';
 
 const OPEN_ERROR_MESSAGE = '롤링페이퍼를 열지 못했어요. 잠시 후 다시 시도해 주세요.';
 
@@ -16,6 +18,7 @@ export function MyRollingPaperMenuItem() {
 	const [isOpening, setIsOpening] = useState(false);
 	const hasRequestedWarmup = useRef(false);
 	const { isApp } = useAppConfig();
+	const { track } = useClarity();
 	const { isWebViewBridgeAvailable, isNativeMethodAvailable } = useBridgeStatus();
 	const openRollingPaperInbox = useBridgeStore((bridge) => bridge.openRollingPaperInbox);
 	const prewarmWebView = useBridgeStore((bridge) => bridge.prewarmWebView);
@@ -24,6 +27,8 @@ export function MyRollingPaperMenuItem() {
 	const canWarmupInbox = canOpenInbox && isNativeMethodAvailable('prewarmWebView');
 
 	async function handleOpen() {
+		track(CLARITY_ACTION_ID.MY_PAGE.RP_MENU_CLICK);
+
 		const accessToken = Cookies.get(COOKIE_KEYS.ACCESS_TOKEN);
 		const refreshToken = Cookies.get(COOKIE_KEYS.REFRESH_TOKEN);
 		if (!accessToken || !refreshToken) {
