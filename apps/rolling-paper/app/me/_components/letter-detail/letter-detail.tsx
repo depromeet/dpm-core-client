@@ -53,7 +53,6 @@ export function LetterDetail({ selection, memberName, onClose }: LetterDetailPro
 		>
 			<LetterDialogOverlay />
 			<DialogContent
-				data-rp-inbox-detail=""
 				showOverlay={false}
 				showCloseButton={false}
 				aria-describedby={undefined}
@@ -61,7 +60,7 @@ export function LetterDetail({ selection, memberName, onClose }: LetterDetailPro
 			>
 				<DialogTitle className="sr-only">롤링페이퍼 상세</DialogTitle>
 				<AppLayout.Header
-					className="bg-rp-editor-top pointer-events-none absolute inset-x-0 top-0 z-10 supports-[-webkit-touch-callout:none]:fixed [&>div]:pointer-events-auto"
+					sticky={false}
 					leftAddon={
 						<DialogClose asChild>
 							<button
@@ -100,7 +99,7 @@ function LetterDetailContent({ selection, memberName = '나', onReport }: Letter
 	const recipient = isReceived ? memberName : counterpartName;
 
 	return (
-		<article className="pointer-events-none mx-auto my-auto flex w-full shrink-0 flex-col items-center gap-8 px-4 py-[max(3.5rem,calc(3rem+var(--spacing-safe-area-top)))]">
+		<article className="pointer-events-none mx-auto my-auto flex w-full shrink-0 flex-col items-center gap-8 px-4 pt-[max(0rem,calc(0.5rem-var(--spacing-safe-area-top)))] pb-[max(3.5rem,calc(3rem+var(--spacing-safe-area-top)))]">
 			<div className="flex w-full flex-col gap-3 px-5">
 				<div className="pointer-events-auto flex items-center justify-end gap-1.5 text-xs/4">
 					<time dateTime={sentAt}>{formatElapsedTime(sentAt)}</time>

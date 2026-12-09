@@ -15,7 +15,7 @@ interface RecipientLetterListProps {
 }
 
 export function RecipientLetterList({ name, letters, receivedCount }: RecipientLetterListProps) {
-	const [showOnlyMine, setShowOnlyMine] = useState(true);
+	const [showOnlyMine, setShowOnlyMine] = useState(false);
 	const visibleLetters = showOnlyMine ? letters.filter(({ writtenByMe }) => writtenByMe) : letters;
 
 	return (

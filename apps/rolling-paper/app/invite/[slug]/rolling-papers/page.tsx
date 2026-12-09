@@ -1,5 +1,5 @@
 import { getInvitationPath, getInvitationRollingPapersPath } from '@/shared/invitation';
-import { AppLayout } from '@/shared/layout';
+import { AppLayout, AppLayoutContent } from '@/shared/layout';
 import { RecipientPage, recipientPageClassName } from '@/shared/rolling-paper/recipient';
 
 interface PageProps {
@@ -13,7 +13,9 @@ export default async function Page({ params }: PageProps) {
 
 	return (
 		<AppLayout className={recipientPageClassName}>
-			<RecipientPage target={{ slug }} backHref={backHref} writeHref={writeHref} />
+			<AppLayoutContent>
+				<RecipientPage target={{ slug }} backHref={backHref} writeHref={writeHref} />
+			</AppLayoutContent>
 		</AppLayout>
 	);
 }

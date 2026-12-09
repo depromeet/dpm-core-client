@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 
 import type { EventResponse, MyInfoResponse } from '@/shared/api/rolling-paper';
 import { useMyInfo } from '@/shared/hooks';
+import { AppLayoutContent } from '@/shared/layout';
 import { useAppConfig, useAppSessionReady } from '@/shared/webview';
 import { useAppWebViewActive } from '@/shared/webview/app-session-bootstrap';
 import { notifyScreenReady } from '@/shared/webview/notify-screen-ready';
@@ -77,19 +78,23 @@ export function HomePage({
 	}, [isApp, canShowScreen, firstGuideImageRef]);
 
 	return (
-		<div className="rp-wide-background flex flex-1 flex-col [--rp-wide-background-color:var(--color-rp-background-blush)]">
-			<HomeHeader showMyPage={!isBeforeEvent && member?.isDeeper === false} />
-			<HomeHero
-				mailboxFormat={mailboxFormat}
-				eventPeriod={eventPeriod}
-				mailboxVideoRef={mailboxVideoRef}
-				shouldPlayMailbox={canRenderActiveContent}
-			/>
-			<div className="bg-rp-background-blush relative z-10 -mt-4 rounded-t-2xl shadow">
-				<HomeParticipateGuide isDeeper={isDeeper} firstImageRef={firstGuideImageRef} />
-				<HomeNotice />
-				{showCta ? <HomeCta member={member ?? null} isBeforeEvent={isBeforeEvent} /> : null}
+		<>
+			<div className="relative isolate bg-(image:--background-image-rp-kv)">
+				<HomeHeader showMyPage={!isBeforeEvent && member?.isDeeper === false} />
+				<HomeHero
+					mailboxFormat={mailboxFormat}
+					eventPeriod={eventPeriod}
+					mailboxVideoRef={mailboxVideoRef}
+					shouldPlayMailbox={canRenderActiveContent}
+				/>
 			</div>
-		</div>
+			<div className="bg-rp-background-blush relative z-10 -mt-4 rounded-t-2xl shadow">
+				<AppLayoutContent>
+					<HomeParticipateGuide isDeeper={isDeeper} firstImageRef={firstGuideImageRef} />
+					<HomeNotice />
+					{showCta ? <HomeCta member={member ?? null} isBeforeEvent={isBeforeEvent} /> : null}
+				</AppLayoutContent>
+			</div>
+		</>
 	);
 }

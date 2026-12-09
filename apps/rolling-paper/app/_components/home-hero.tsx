@@ -2,10 +2,9 @@ import type { Ref } from 'react';
 import { Txt } from '@depromeet/dpm-system';
 
 import { Snowfall } from '@/shared/components';
-import { cn } from '@/shared/utils';
+import { AppLayoutContent } from '@/shared/layout';
 
 import type { MailBoxFormat } from '../_utils/get-mailbox-format';
-import styles from './home-hero.module.css';
 
 const mailboxVideoSources = {
 	hevc: '/mailbox-540-hevc-261206.mp4',
@@ -26,7 +25,7 @@ export function HomeHero({
 	shouldPlayMailbox,
 }: HomeHeroProps) {
 	return (
-		<div className={cn(styles.hero, 'rp-wide-background text-rp-label-kv text-center')}>
+		<AppLayoutContent className="text-rp-label-kv text-center">
 			<Snowfall />
 			<Txt
 				variant="caption1"
@@ -63,6 +62,6 @@ export function HomeHero({
 				loop
 				playsInline
 			/>
-		</div>
+		</AppLayoutContent>
 	);
 }

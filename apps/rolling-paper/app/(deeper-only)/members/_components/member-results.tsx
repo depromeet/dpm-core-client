@@ -8,8 +8,6 @@ import { Asterisk, CircleAlert } from '@/shared/components/icons';
 import { Skeleton } from '@/shared/components/ui';
 import { cn, formatTeam } from '@/shared/utils';
 
-const resultsBackground =
-	'rp-wide-background [--rp-wide-background-color:var(--color-background-subtle)]';
 const resultsList = 'flex flex-1 flex-col gap-2.5 p-5';
 const memberCard = 'flex items-center gap-3 rounded-xl bg-background-normal px-4 py-3.5';
 const skeletonRows = [1, 2, 3, 4, 5, 6];
@@ -21,12 +19,7 @@ interface MemberResultsProps {
 export function MemberResults({ members }: MemberResultsProps) {
 	if (members.length === 0) {
 		return (
-			<div
-				className={cn(
-					resultsBackground,
-					'flex flex-1 flex-col items-center justify-center gap-2 p-4 text-center',
-				)}
-			>
+			<div className="flex flex-1 flex-col items-center justify-center gap-2 p-4 text-center">
 				<Asterisk className="text-icon-strong opacity-20" />
 				<Txt variant="body1" weight="medium" className="text-label-assistive">
 					조건에 맞는 멤버를 찾을 수 없어요
@@ -36,7 +29,7 @@ export function MemberResults({ members }: MemberResultsProps) {
 	}
 
 	return (
-		<ul className={cn(resultsBackground, resultsList)}>
+		<ul className={resultsList}>
 			{members.map(({ memberId, name, teamNumber, part }) => (
 				<li key={memberId}>
 					<Link
@@ -80,7 +73,7 @@ export function MemberResults({ members }: MemberResultsProps) {
 
 export function MemberResultsSkeleton() {
 	return (
-		<output className={cn(resultsBackground, 'flex flex-1 flex-col')}>
+		<output className="flex flex-1 flex-col">
 			<span className="sr-only">디퍼 목록을 불러오는 중이에요</span>
 			<ul aria-hidden="true" className={resultsList}>
 				{skeletonRows.map((row) => (
@@ -103,12 +96,7 @@ interface MemberResultsErrorProps {
 
 export function MemberResultsError({ onRetry }: MemberResultsErrorProps) {
 	return (
-		<div
-			className={cn(
-				resultsBackground,
-				'flex flex-1 flex-col items-center justify-center gap-4 p-4 text-center',
-			)}
-		>
+		<div className="flex flex-1 flex-col items-center justify-center gap-4 p-4 text-center">
 			<output className="flex flex-col items-center gap-2">
 				<CircleAlert aria-hidden="true" className="text-icon-assistive size-6" />
 				<Txt variant="body1" weight="medium" className="text-label-assistive">

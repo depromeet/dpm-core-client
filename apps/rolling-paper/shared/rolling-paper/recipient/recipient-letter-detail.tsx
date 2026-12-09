@@ -59,7 +59,6 @@ export function RecipientLetterDetail({
 			</DialogTrigger>
 			<LetterDialogOverlay />
 			<DialogContent
-				data-rp-recipient-detail=""
 				showOverlay={false}
 				showCloseButton={false}
 				aria-describedby={undefined}
@@ -68,13 +67,12 @@ export function RecipientLetterDetail({
 				<DialogTitle className="sr-only">{sender}님이 쓴 롤링페이퍼</DialogTitle>
 				<AppLayout.Header
 					sticky={false}
-					className="bg-rp-editor-top pointer-events-none absolute inset-x-0 top-0 z-10 supports-[-webkit-touch-callout:none]:fixed"
 					leftAddon={
 						<DialogClose asChild>
 							<button
 								type="button"
 								aria-label="상세 닫기"
-								className="text-rp-label-night-assistive pointer-events-auto relative after:absolute after:-inset-2.5"
+								className="text-rp-label-night-assistive relative after:absolute after:-inset-2.5"
 							>
 								<ChevronLeft aria-hidden="true" />
 							</button>
@@ -89,7 +87,7 @@ export function RecipientLetterDetail({
 					className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain"
 					onClick={handleBackgroundClick}
 				>
-					<article className="pointer-events-none my-auto flex w-full shrink-0 flex-col gap-8 px-4 py-[calc(3rem+max(var(--spacing-safe-area-top),var(--spacing-safe-area-bottom)))]">
+					<article className="pointer-events-none my-auto flex w-full shrink-0 flex-col gap-8 px-4 pt-[max(0rem,calc(var(--spacing-safe-area-bottom)-var(--spacing-safe-area-top)))] pb-[calc(3rem+max(var(--spacing-safe-area-top),var(--spacing-safe-area-bottom)))]">
 						<div className="mx-5 flex min-w-0 flex-col gap-3">
 							<div className="flex items-center justify-end gap-1.5 text-xs/4">
 								{createdAt && (
@@ -121,7 +119,6 @@ export function RecipientLetterDetail({
 						</Button>
 					</article>
 				</div>
-				<div aria-hidden="true" data-rp-recipient-detail-bottom="" className="hidden" />
 			</DialogContent>
 		</Dialog>
 	);

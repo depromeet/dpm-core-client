@@ -7,6 +7,7 @@ import { useQuery } from '@tanstack/react-query';
 import { rollingPaperQueries } from '@/shared/api/rolling-paper';
 import { Search } from '@/shared/components/icons';
 import { Skeleton } from '@/shared/components/ui';
+import { AppLayoutContent } from '@/shared/layout';
 import { formatPart, formatTeam, partOptions, teamOptions } from '@/shared/utils';
 
 import type { MemberFilterKind, MemberFilterValue } from './member-filter';
@@ -89,15 +90,19 @@ export function MemberSearch() {
 					</div>
 				</search>
 			</MemberSearchHeader>
-			{(() => {
-				if (isLoading) {
-					return <MemberResultsSkeleton />;
-				}
-				if (isLoadingError) {
-					return <MemberResultsError onRetry={() => refetch()} />;
-				}
-				return <MemberResults members={filteredMembers} />;
-			})()}
+			<div className="flex flex-1 bg-background-subtle">
+				<AppLayoutContent>
+					{(() => {
+						if (isLoading) {
+							return <MemberResultsSkeleton />;
+						}
+						if (isLoadingError) {
+							return <MemberResultsError onRetry={() => refetch()} />;
+						}
+						return <MemberResults members={filteredMembers} />;
+					})()}
+				</AppLayoutContent>
+			</div>
 		</>
 	);
 }

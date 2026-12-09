@@ -58,10 +58,12 @@
 	/* 배경 */
 	--color-rp-editor-top: #59628e;
 	--color-rp-editor-bottom: #7187b3;
+	--rp-editor-header-end: calc(3rem + var(--spacing-safe-area-top));
 	--background-image-rp-editor:
 		linear-gradient(
-			var(--color-rp-editor-top) 3rem,
-			transparent min(8rem, 50%),
+			to bottom,
+			var(--color-rp-editor-top) var(--rp-editor-header-end),
+			transparent max(calc(var(--rp-editor-header-end) + 1px), min(8rem, 50%)),
 			transparent 72%,
 			var(--color-rp-editor-bottom)
 		),
@@ -189,17 +191,6 @@
 	);
 }
 
-@layer utilities {
-	.rp-wide-background {
-		/* 셸의 너비와 스크롤 영역은 유지하고 배경만 좌우로 확장함. */
-		border-image: var(
-				--rp-wide-background-image,
-				linear-gradient(var(--rp-wide-background-color), var(--rp-wide-background-color))
-			)
-			0 fill / 0 / 0 100vmax;
-	}
-}
-
 @utility rp-editor-glow {
 	overflow: clip;
 
@@ -247,56 +238,16 @@
 	}
 }
 
-/* TODO(Start): 좀 더 세련된 방법으로 수정하기 */
-html:has([data-rp-night-page]),
-body:has([data-rp-night-page]) {
-	background-color: var(--color-rp-night-950);
-}
-
-html:has([data-rp-inbox-detail], [data-rp-compose-editor]) {
-	background-color: var(--color-rp-editor-top);
-}
-
-body:has([data-rp-inbox-detail], [data-rp-compose-editor]) {
-	background-color: var(--color-rp-editor-bottom);
-}
-
-body:has([data-rp-compose-editor]) [data-rp-compose-page] {
-	background-color: var(--color-rp-editor-bottom);
-	--rp-wide-background-image: var(--background-image-rp-editor);
-}
-
-body:has([data-rp-inbox-page]) {
-	background-color: var(--color-rp-night-bottom);
-}
-
-html:has([data-rp-mypage]),
-body:has([data-rp-mypage]) {
-	background-color: var(--color-background-inverse);
-}
-
-/* Safari also samples the page behind the portaled dialog for its toolbar colors. */
-@supports (-webkit-touch-callout: none) {
-	body:has([data-rp-inbox-detail]) [data-rp-inbox-page] {
-		background-color: var(--color-rp-editor-top);
-	}
-
-	body:has([data-rp-inbox-detail]) [data-rp-inbox-page]::before {
-		background-image: var(--background-image-rp-editor);
-	}
-
-	body:has([data-rp-inbox-detail]) [data-rp-inbox-header] {
-		background-color: var(--color-rp-editor-top);
-	}
-}
-
-/* TODO(End): 좀 더 세련된 방법으로 수정하기 */
-
 [data-slot='drawer-overlay'] {
 	background-color: var(--color-rp-background-dimmer-night);
 }
 
 @layer base {
+	html,
+	body {
+		background-color: var(--app-layout-page-color, var(--color-rp-night-950));
+	}
+
 	body {
 		-webkit-user-select: none;
 		user-select: none;

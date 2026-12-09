@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from 'next';
 import { headers } from 'next/headers';
 import type { ReactNode } from 'react';
 
-import { AppShell } from '@/shared/layout';
 import { Providers } from '@/shared/providers';
 
 import './globals.css';
@@ -26,9 +25,7 @@ export default async function RootLayout({
 	return (
 		<html lang="ko">
 			<body className="min-h-dvh text-label-normal">
-				<Providers appConfig={appConfig}>
-					<AppShell>{children}</AppShell>
-				</Providers>
+				<Providers appConfig={appConfig}>{children}</Providers>
 			</body>
 		</html>
 	);

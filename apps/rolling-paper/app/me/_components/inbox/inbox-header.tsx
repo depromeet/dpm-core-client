@@ -24,7 +24,6 @@ export function InboxHeader({ children, memberName }: InboxHeaderProps) {
 
 	return (
 		<AppLayout.Header
-			data-rp-inbox-header
 			className="bg-rp-night-950"
 			bottomAddon={children}
 			leftAddon={

@@ -121,7 +121,7 @@ function RecipientPageSkeleton({ backHref }: Pick<RecipientPageProps, 'backHref'
 						</div>
 					</div>
 				</div>
-				<AppLayout.Footer className="pt-5 [--rp-wide-background-image:var(--background-image-rp-footer-night)]">
+				<AppLayout.Footer className="bg-(image:--background-image-rp-footer-night) pt-5">
 					<Skeleton className="bg-rp-navy h-12 rounded-lg" />
 				</AppLayout.Footer>
 			</div>

@@ -96,7 +96,7 @@ export default async function Page({ searchParams }: PageProps) {
 	const endDate = eventDateFormatter.format(new Date(event.endAt)).replace('/', '.');
 
 	return (
-		<AppLayout>
+		<AppLayout className="bg-rp-background-blush [--app-layout-document-color:var(--color-rp-night-950)]">
 			<HydrationBoundary state={dehydrate(queryClient)}>
 				<HomePage
 					mailboxFormat={mailboxFormat}

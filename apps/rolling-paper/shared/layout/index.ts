@@ -1,2 +1,1 @@
-export { AppLayout } from './app-layout';
-export { AppShell } from './app-shell';
+export { AppLayout, AppLayoutContent } from './app-layout';

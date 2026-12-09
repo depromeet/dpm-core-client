@@ -19,7 +19,7 @@ export function SignupCompleteFooter() {
 	const invitationPath = getSignupInvitationPath();
 
 	return (
-		<AppLayout.Footer className="gap-0 pt-5 [--rp-wide-background-image:var(--background-image-rp-footer-night)]">
+		<AppLayout.Footer className="gap-0 bg-(image:--background-image-rp-footer-night) pt-5">
 			<>
 				{invitationPath ? (
 					<Button asChild variant="gradient">

@@ -10,7 +10,7 @@ import { KakaoStartButton } from '@/shared/kakao';
 import { AppLayout } from '@/shared/layout';
 import { cn } from '@/shared/utils';
 
-const homeFooterBackground = '[--rp-wide-background-image:var(--background-image-rp-footer-blush)]';
+const homeFooterBackground = 'bg-(image:--background-image-rp-footer-blush)';
 
 interface HomeCtaProps {
 	member: MyInfoResponse | null;
