@@ -9,7 +9,7 @@
 	width: var(--size);
 	height: var(--size);
 	border-radius: 50%;
-	background: var(--color-rp-cream);
+	background: currentColor;
 	filter: blur(var(--blur));
 	content: '';
 }
@@ -17,6 +17,10 @@
 @media (prefers-reduced-motion: no-preference) {
 	.flake {
 		animation: snowfall var(--duration) linear var(--delay) infinite;
+	}
+
+	[data-snowfall-paused] > .flake {
+		animation-play-state: paused;
 	}
 }
 
