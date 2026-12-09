@@ -46,7 +46,9 @@ export function HomeCta({ member, isBeforeEvent }: HomeCtaProps) {
 			{/* GET /v1/rolling-papers/me의 isDeeper로 디퍼/외부인 화면을 분기 처리 */}
 			{member.isDeeper ? (
 				<Button asChild variant="navy">
-					<Link href="/members">롤링페이퍼 쓰기</Link>
+					<Link href="/members" onClick={() => track(CLARITY_ACTION_ID.RP_EVENT.WRITE_CLICK)}>
+						롤링페이퍼 쓰기
+					</Link>
 				</Button>
 			) : (
 				<InvitationShareBottomSheet memberName={member.name}>
