@@ -320,10 +320,9 @@ export function ComposeForm({ target, recipientName, senderName }: ComposeFormPr
 					</AppLayout.Footer>
 				</div>
 			</div>
-			<LetterDialogOverlay className="motion-safe:data-[state=open]:animate-none!" />
+			<LetterDialogOverlay pageBackdrop className="motion-safe:data-[state=open]:animate-none!" />
 			<DialogContent
 				asChild
-				data-rp-compose-editor=""
 				showOverlay={false}
 				showCloseButton={false}
 				aria-describedby={undefined}
@@ -335,7 +334,6 @@ export function ComposeForm({ target, recipientName, senderName }: ComposeFormPr
 				<form ref={syncEditorViewport} onSubmit={handleFinishEditing}>
 					<DialogTitle className="sr-only">{recipientName}님에게 롤페 쓰기</DialogTitle>
 					<AppLayout.Header
-						className="bg-rp-editor-top"
 						leftAddon={
 							<DialogClose asChild>
 								<button type="button" className="min-h-11 text-body2">

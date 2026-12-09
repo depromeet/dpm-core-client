@@ -1,10 +1,10 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import type { ComponentPropsWithRef, ReactNode } from 'react';
+import type { ComponentPropsWithoutRef, ComponentPropsWithRef, ReactNode } from 'react';
 import { createContext, useContext, useLayoutEffect, useRef } from 'react';
 import type { TxtProps } from '@depromeet/dpm-system';
-import { Txt } from '@depromeet/dpm-system';
+import { DialogOverlay, DialogPortal, Txt } from '@depromeet/dpm-system';
 
 import { ChevronLeft } from '../components/icons';
 import { cn } from '../utils';
@@ -13,19 +13,77 @@ import styles from './app-layout.module.css';
 const AppLayoutContext = createContext(false);
 const AppLayoutHeaderContext = createContext(false);
 
-function AppLayoutRoot({ className, ...props }: ComponentPropsWithRef<'main'>) {
+function AppLayoutRoot({ className, style, ...props }: ComponentPropsWithoutRef<'main'>) {
+	const layoutRef = useRef<HTMLElement>(null);
+
+	useLayoutEffect(() => {
+		const layout = layoutRef.current;
+
+		if (!layout) {
+			return;
+		}
+
+		const layoutStyle = getComputedStyle(layout);
+		const documentColor =
+			layoutStyle.getPropertyValue('--app-layout-document-color').trim() ||
+			layoutStyle.backgroundColor;
+
+		if (documentColor === 'rgba(0, 0, 0, 0)') {
+			return;
+		}
+
+		const { style: documentStyle } = document.documentElement;
+		const backgroundProperty = '--app-layout-page-color';
+		documentStyle.setProperty(backgroundProperty, documentColor);
+
+		return () => {
+			documentStyle.removeProperty(backgroundProperty);
+		};
+		// oxlint-disable-next-line react/exhaustive-effect-dependencies -- main의 className이나 style이 바뀌면 계산된 배경색을 다시 읽는다.
+	}, [className, style]);
+
 	return (
 		<AppLayoutContext.Provider value={true}>
 			<main
 				{...props}
+				ref={layoutRef}
 				data-app-layout=""
-				className={cn(
-					'pr-safe-area-right pl-safe-area-left flex min-h-dvh w-full flex-col',
-					styles.layout,
-					className,
-				)}
+				style={style}
+				className={cn('flex min-h-dvh w-full flex-col', styles.layout, className)}
 			/>
 		</AppLayoutContext.Provider>
+	);
+}
+
+export function AppLayoutContent({ className, ...props }: ComponentPropsWithRef<'div'>) {
+	return (
+		<div
+			{...props}
+			className={cn(
+				'mx-auto flex min-h-0 w-full max-w-lg flex-1 flex-col',
+				styles.content,
+				className,
+			)}
+		/>
+	);
+}
+
+interface AppLayoutDialogOverlayProps extends ComponentPropsWithRef<typeof DialogOverlay> {
+	pageBackdrop?: boolean;
+}
+
+function AppLayoutDialogOverlay({
+	pageBackdrop = false,
+	className,
+	...props
+}: AppLayoutDialogOverlayProps) {
+	return (
+		<DialogPortal>
+			<DialogOverlay
+				{...props}
+				className={cn(styles.dialogOverlay, pageBackdrop ? styles.pageBackdrop : null, className)}
+			/>
+		</DialogPortal>
 	);
 }
 
@@ -56,18 +114,20 @@ function AppLayoutHeader({
 			{...props}
 			className={cn('pt-safe-area-top shrink-0', sticky ? 'sticky top-0 z-10' : null, className)}
 		>
-			<AppLayoutHeaderContext.Provider value={true}>
-				<div className="relative h-12 px-4 py-3">
-					<div className="absolute top-1/2 left-4 flex -translate-y-1/2 items-center">
-						{leftAddon}
+			<AppLayoutContent>
+				<AppLayoutHeaderContext.Provider value={true}>
+					<div className="relative h-12 px-4 py-3">
+						<div className="absolute top-1/2 left-4 flex -translate-y-1/2 items-center">
+							{leftAddon}
+						</div>
+						{children}
+						<div className="absolute top-1/2 right-4 flex -translate-y-1/2 items-center">
+							{rightAddon}
+						</div>
 					</div>
-					{children}
-					<div className="absolute top-1/2 right-4 flex -translate-y-1/2 items-center">
-						{rightAddon}
-					</div>
-				</div>
-			</AppLayoutHeaderContext.Provider>
-			{bottomAddon}
+				</AppLayoutHeaderContext.Provider>
+				{bottomAddon}
+			</AppLayoutContent>
 		</header>
 	);
 }
@@ -124,7 +184,7 @@ function AppLayoutHeaderBack({ onBack, fallback, ...props }: AppLayoutHeaderBack
 
 type AppLayoutFooterProps = Omit<ComponentPropsWithRef<'footer'>, 'ref'>;
 
-function AppLayoutFooter({ className, ...props }: AppLayoutFooterProps) {
+function AppLayoutFooter({ className, children, ...props }: AppLayoutFooterProps) {
 	const isInAppLayout = useContext(AppLayoutContext);
 
 	if (!isInAppLayout) {
@@ -150,9 +210,30 @@ function AppLayoutFooter({ className, ...props }: AppLayoutFooterProps) {
 		observer.observe(footer, { box: 'border-box' });
 		updateFooterHeight();
 
+		const hasRubberBandScrolling = CSS.supports('-webkit-touch-callout', 'none');
+		const root = document.documentElement;
+		let overscroll = 0;
+
+		const updateFooterOverscroll = () => {
+			const scrollEnd = root.scrollHeight - root.clientHeight;
+			const nextOverscroll = Math.max(0, window.scrollY - scrollEnd);
+
+			if (overscroll === nextOverscroll) {
+				return;
+			}
+
+			overscroll = nextOverscroll;
+			footer.style.setProperty('--app-layout-footer-overscroll', `${overscroll}px`);
+		};
+
+		if (hasRubberBandScrolling) {
+			window.addEventListener('scroll', updateFooterOverscroll, { passive: true });
+		}
+
 		return () => {
 			observer.disconnect();
 			layout.style.removeProperty('--app-layout-footer-height');
+			window.removeEventListener('scroll', updateFooterOverscroll);
 		};
 	}, []);
 
@@ -165,15 +246,21 @@ function AppLayoutFooter({ className, ...props }: AppLayoutFooterProps) {
 				{...props}
 				ref={footerRef}
 				className={cn(
-					'rp-wide-background pointer-events-none fixed inset-x-0 right-(--removed-body-scroll-bar-size,0px) bottom-0 z-20 mx-auto flex max-w-lg flex-col gap-1.5 pr-[max(1rem,var(--spacing-safe-area-right))] pb-[max(1.25rem,var(--spacing-safe-area-bottom))] pl-[max(1rem,var(--spacing-safe-area-left))] [--rp-wide-background-color:transparent] [--rp-wide-background-image:initial] *:pointer-events-auto',
+					'pointer-events-none fixed inset-x-0 right-(--removed-body-scroll-bar-size,0px) bottom-0 z-20 gap-1.5 pb-[max(1.25rem,var(--spacing-safe-area-bottom))]',
+					styles.footer,
 					className,
 				)}
-			/>
+			>
+				<div className="mx-auto flex w-full max-w-lg flex-col gap-[inherit] pr-[max(1rem,var(--spacing-safe-area-right))] pl-[max(1rem,var(--spacing-safe-area-left))] *:pointer-events-auto">
+					{children}
+				</div>
+			</footer>
 		</div>
 	);
 }
 
 export const AppLayout = Object.assign(AppLayoutRoot, {
+	DialogOverlay: AppLayoutDialogOverlay,
 	Header: Object.assign(AppLayoutHeader, {
 		Title: AppLayoutHeaderTitle,
 		Back: AppLayoutHeaderBack,

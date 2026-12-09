@@ -12,7 +12,7 @@ export function PageFallback({ title, description, illustration, children }: Pag
 	return (
 		<main
 			aria-labelledby="page-fallback-title"
-			className="rp-wide-background text-rp-label-night flex min-h-dvh items-center justify-center px-5 pt-[max(2rem,var(--spacing-safe-area-top))] pb-[max(2rem,var(--spacing-safe-area-bottom))] text-center [--rp-wide-background-image:var(--background-image-rp-night)]"
+			className="text-rp-label-night flex min-h-dvh items-center justify-center bg-(image:--background-image-rp-night) px-5 pt-[max(2rem,var(--spacing-safe-area-top))] pb-[max(2rem,var(--spacing-safe-area-bottom))] text-center"
 		>
 			<div className="flex w-full max-w-72 flex-col items-center">
 				{illustration}

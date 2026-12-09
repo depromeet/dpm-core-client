@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 
-import { AppLayout } from '@/shared/layout';
+import { AppLayout, AppLayoutContent } from '@/shared/layout';
 import { MemberRouteFrom } from '@/shared/rolling-paper';
 import { RecipientPage, recipientPageClassName } from '@/shared/rolling-paper/recipient';
 
@@ -28,7 +28,9 @@ export default async function Page({ params, searchParams }: PageProps) {
 
 	return (
 		<AppLayout className={recipientPageClassName}>
-			<RecipientPage target={{ memberId }} backHref={backHref} writeHref={writeHref} />
+			<AppLayoutContent>
+				<RecipientPage target={{ memberId }} backHref={backHref} writeHref={writeHref} />
+			</AppLayoutContent>
 		</AppLayout>
 	);
 }

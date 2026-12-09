@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 
-import { AppLayout } from '@/shared/layout';
+import { AppLayout, AppLayoutContent } from '@/shared/layout';
 import { MemberRouteFrom } from '@/shared/rolling-paper';
 
 import { ComposePage } from './_components';
@@ -26,12 +26,10 @@ export default async function Page({ params, searchParams }: PageProps) {
 	}
 
 	return (
-		<AppLayout
-			className="rp-wide-background bg-rp-night-950 text-rp-label-night relative isolate h-dvh min-h-0 overflow-clip [--rp-wide-background-image:var(--background-image-rp-night)]"
-			data-rp-night-page
-			data-rp-compose-page
-		>
-			<ComposePage memberId={memberId} />
+		<AppLayout className="bg-rp-night-950 text-rp-label-night relative isolate h-dvh min-h-0 overflow-clip bg-(image:--background-image-rp-night)">
+			<AppLayoutContent>
+				<ComposePage memberId={memberId} />
+			</AppLayoutContent>
 		</AppLayout>
 	);
 }

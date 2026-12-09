@@ -8,6 +8,7 @@ import { Txt } from '@depromeet/dpm-system';
 import { ChevronRight } from '@/shared/components/icons';
 import { FEEDBACK_URL } from '@/shared/constants';
 import { useMyInfo } from '@/shared/hooks';
+import { AppLayoutContent } from '@/shared/layout';
 import { getProfileImage } from '@/shared/rolling-paper';
 
 import { ExternalLink } from './external-link';
@@ -32,50 +33,57 @@ export function MyPage() {
 	return (
 		<>
 			<MyPageHeader />
-			<div className="flex flex-col gap-4 px-5 pt-5">
-				<div className="flex items-center gap-3 rounded-lg bg-background-normal p-4">
-					<Image
-						src={getProfileImage(member.name, 'light')}
-						width={60}
-						height={60}
-						alt=""
-						priority
-						className="size-15 shrink-0"
-					/>
-					<Txt as="p" variant="body1" weight="semibold" className="wrap-anywhere text-label-normal">
-						{member.name}
-					</Txt>
-				</div>
-				<section className="flex flex-col gap-2 rounded-lg bg-background-normal p-4">
-					<Txt as="h2" variant="body2" weight="semibold" className="text-label-assistive">
-						일반
-					</Txt>
-					<ul>
-						<li>
-							<Link href="/me" className={menuItemClassName}>
-								<MenuLabel>내 롤링페이퍼</MenuLabel>
-							</Link>
-						</li>
-						<li>
-							<ExternalLink href={FEEDBACK_URL} className={menuItemClassName}>
-								<MenuLabel>의견 남기기</MenuLabel>
-							</ExternalLink>
-						</li>
-						<li>
-							<button type="button" className={menuItemClassName} disabled>
-								<MenuLabel>로그아웃</MenuLabel>
-							</button>
-						</li>
-						<li>
-							<WithdrawDialog>
-								<button type="button" className={menuItemClassName}>
-									<MenuLabel>탈퇴</MenuLabel>
+			<AppLayoutContent className="flex-none">
+				<div className="flex flex-col gap-4 px-5 pt-5">
+					<div className="flex items-center gap-3 rounded-lg bg-background-normal p-4">
+						<Image
+							src={getProfileImage(member.name, 'light')}
+							width={60}
+							height={60}
+							alt=""
+							priority
+							className="size-15 shrink-0"
+						/>
+						<Txt
+							as="p"
+							variant="body1"
+							weight="semibold"
+							className="wrap-anywhere text-label-normal"
+						>
+							{member.name}
+						</Txt>
+					</div>
+					<section className="flex flex-col gap-2 rounded-lg bg-background-normal p-4">
+						<Txt as="h2" variant="body2" weight="semibold" className="text-label-assistive">
+							일반
+						</Txt>
+						<ul>
+							<li>
+								<Link href="/me" className={menuItemClassName}>
+									<MenuLabel>내 롤링페이퍼</MenuLabel>
+								</Link>
+							</li>
+							<li>
+								<ExternalLink href={FEEDBACK_URL} className={menuItemClassName}>
+									<MenuLabel>의견 남기기</MenuLabel>
+								</ExternalLink>
+							</li>
+							<li>
+								<button type="button" className={menuItemClassName} disabled>
+									<MenuLabel>로그아웃</MenuLabel>
 								</button>
-							</WithdrawDialog>
-						</li>
-					</ul>
-				</section>
-			</div>
+							</li>
+							<li>
+								<WithdrawDialog>
+									<button type="button" className={menuItemClassName}>
+										<MenuLabel>탈퇴</MenuLabel>
+									</button>
+								</WithdrawDialog>
+							</li>
+						</ul>
+					</section>
+				</div>
+			</AppLayoutContent>
 			<MyPageFooter />
 		</>
 	);

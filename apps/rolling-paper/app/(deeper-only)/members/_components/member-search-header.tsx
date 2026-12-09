@@ -14,7 +14,7 @@ export function MemberSearchHeader({ children }: MemberSearchHeaderProps) {
 
 	return (
 		<AppLayout.Header
-			className="rp-wide-background [--rp-wide-background-color:var(--color-background-normal)]"
+			className="bg-background-normal"
 			bottomAddon={children}
 			leftAddon={
 				<AppLayout.Header.Back

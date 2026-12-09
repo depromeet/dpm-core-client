@@ -87,7 +87,7 @@ export function InvitationPage({ slug, invitation }: InvitationPageProps) {
 					</span>
 				</Txt>
 			</div>
-			<AppLayout.Footer className="gap-0 pt-5 [--rp-wide-background-image:linear-gradient(to_bottom_in_oklab,transparent,color-mix(in_oklab,var(--color-rp-blush-100)_90%,transparent)_40%)]">
+			<AppLayout.Footer className="gap-0 bg-[linear-gradient(to_bottom_in_oklab,transparent,color-mix(in_oklab,var(--color-rp-blush-100)_90%,transparent)_40%)] pt-5">
 				{shouldShowLogin ? (
 					<KakaoStartButton invitationPath={getInvitationPath(slug)} disabled={isPending} />
 				) : null}

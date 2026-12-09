@@ -49,7 +49,7 @@ export function RecipientFooter({ name }: RecipientFooterProps) {
 	const writeHref = useRecipientWriteHref();
 
 	return (
-		<AppLayout.Footer className="pt-5 [--rp-wide-background-image:var(--background-image-rp-footer-night)]">
+		<AppLayout.Footer className="bg-(image:--background-image-rp-footer-night) pt-5">
 			<Button asChild variant="gradient" className="w-full">
 				<Link href={writeHref}>{name}님에게 롤링페이퍼 쓰기</Link>
 			</Button>

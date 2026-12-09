@@ -220,7 +220,7 @@ const InboxTabs = memo(function InboxTabs({
 				))}
 			</Tabs>
 			{shouldShowShareFooter ? (
-				<AppLayout.Footer className="pt-5 [--rp-wide-background-image:var(--background-image-rp-footer-night)]">
+				<AppLayout.Footer className="bg-(image:--background-image-rp-footer-night) pt-5">
 					<InvitationShareBottomSheet memberName={memberName}>
 						<Button type="button" variant="gradient">
 							나도 초대장 보내기

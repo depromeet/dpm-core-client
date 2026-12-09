@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 
-import { AppLayout } from '@/shared/layout';
+import { AppLayout, AppLayoutContent } from '@/shared/layout';
 
 import { MyRollingPaperPage } from './_components';
 
@@ -16,15 +16,13 @@ export default async function Page({ searchParams }: PageProps) {
 	const notificationId = hasNotificationId ? Number(rollingPaperId) : undefined;
 	const receivedLetterId = Number.isSafeInteger(notificationId) ? notificationId : undefined;
 	return (
-		<AppLayout
-			className="bg-rp-night-950 text-rp-label-night relative isolate before:pointer-events-none before:fixed before:inset-0 before:-z-10 before:bg-(image:--background-image-rp-night) supports-[-webkit-touch-callout:none]:h-dvh supports-[-webkit-touch-callout:none]:overflow-clip"
-			data-rp-night-page
-			data-rp-inbox-page
-		>
-			<MyRollingPaperPage
-				receivedLetterId={receivedLetterId}
-				notificationVisit={notificationVisit}
-			/>
+		<AppLayout className="bg-rp-night-950 text-rp-label-night relative isolate before:pointer-events-none before:fixed before:inset-0 before:-z-10 before:bg-(image:--background-image-rp-night) supports-[-webkit-touch-callout:none]:h-dvh supports-[-webkit-touch-callout:none]:overflow-clip">
+			<AppLayoutContent>
+				<MyRollingPaperPage
+					receivedLetterId={receivedLetterId}
+					notificationVisit={notificationVisit}
+				/>
+			</AppLayoutContent>
 		</AppLayout>
 	);
 }

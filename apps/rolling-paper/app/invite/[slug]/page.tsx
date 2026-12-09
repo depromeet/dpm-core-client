@@ -9,7 +9,7 @@ import {
 	getInvitationTitle,
 	invitationImageSize,
 } from '@/shared/invitation';
-import { AppLayout } from '@/shared/layout';
+import { AppLayout, AppLayoutContent } from '@/shared/layout';
 import { parseDPMAppUserAgent } from '@/shared/webview/browser';
 
 import { getRequestOrigin } from '../request-origin';
@@ -65,18 +65,17 @@ export default async function Page({ params }: PageProps) {
 	}
 
 	return (
-		<AppLayout
-			data-rp-night-page
-			className="rp-wide-background bg-rp-night-950 text-rp-label-kv relative isolate [--rp-wide-background-image:var(--background-image-rp-kv)]"
-		>
-			{invitation.isMine ? (
-				<SelfInvitationRedirect />
-			) : (
-				<>
-					<Snowfall />
-					<InvitationPage slug={slug} invitation={invitation} />
-				</>
-			)}
+		<AppLayout className="bg-rp-night-950 text-rp-label-kv relative isolate bg-(image:--background-image-rp-kv)">
+			<AppLayoutContent>
+				{invitation.isMine ? (
+					<SelfInvitationRedirect />
+				) : (
+					<>
+						<Snowfall />
+						<InvitationPage slug={slug} invitation={invitation} />
+					</>
+				)}
+			</AppLayoutContent>
 		</AppLayout>
 	);
 }

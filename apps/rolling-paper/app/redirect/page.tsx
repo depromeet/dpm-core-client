@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 
-import { AppLayout } from '@/shared/layout';
+import { AppLayout, AppLayoutContent } from '@/shared/layout';
 
 import { KakaoLoginCallback } from './_components';
 
@@ -17,8 +17,10 @@ export default async function Page({ searchParams }: PageProps) {
 	}
 
 	return (
-		<AppLayout className="rp-wide-background bg-rp-night-950 relative isolate [--rp-wide-background-image:var(--background-image-rp-kv)]">
-			<KakaoLoginCallback isAuthenticated={authenticated === 'true'} />
+		<AppLayout className="bg-rp-night-950 relative isolate bg-(image:--background-image-rp-kv)">
+			<AppLayoutContent>
+				<KakaoLoginCallback isAuthenticated={authenticated === 'true'} />
+			</AppLayoutContent>
 		</AppLayout>
 	);
 }

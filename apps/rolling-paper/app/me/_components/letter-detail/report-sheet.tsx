@@ -160,7 +160,6 @@ export function ReportSheet({ rollingPaperId, onReport }: ReportSheetProps) {
 			</DrawerTrigger>
 			<DrawerContent
 				asChild
-				data-rp-report-sheet=""
 				className={cn(
 					'mx-auto max-w-[calc(var(--container-lg)-2rem)] rounded-2xl after:hidden',
 					'[--initial-transform:calc(100%+var(--report-sheet-bottom))] [--report-sheet-bottom:max(1.25rem,var(--spacing-safe-area-bottom))]',
