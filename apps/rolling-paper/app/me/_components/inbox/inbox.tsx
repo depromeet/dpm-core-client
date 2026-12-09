@@ -17,9 +17,11 @@ import {
 } from '@/shared/api/rolling-paper';
 import { RouteError } from '@/shared/components';
 import { Button, Skeleton } from '@/shared/components/ui';
+import { CLARITY_ACTION_ID } from '@/shared/constants/clarity';
 import { useMyInfo } from '@/shared/hooks';
 import { InvitationShareBottomSheet } from '@/shared/invitation';
 import { AppLayout } from '@/shared/layout';
+import { useClarity } from '@/shared/providers/rolling-paper-clarity-adapter';
 import { useAppSessionReady } from '@/shared/webview';
 import { notifyScreenReady } from '@/shared/webview/notify-screen-ready';
 
@@ -142,6 +144,7 @@ function InboxContent({ receivedLetterId }: InboxProps) {
 			<LetterDetail
 				selection={selection}
 				memberName={member?.name}
+				canViewMemberProfiles={member?.isDeeper === true}
 				onClose={() => setSelection(null)}
 			/>
 		</>
@@ -160,7 +163,9 @@ const InboxTabs = memo(function InboxTabs({
 	onSelectLetter,
 }: InboxTabsProps) {
 	const [activeTab, setActiveTab] = useState('received');
+	const lastVisibleTab = useRef<string | null>(null);
 	const isAppSessionReady = useAppSessionReady();
+	const { track } = useClarity();
 
 	const { data: sent } = useQuery({
 		...rollingPaperQueries.sent,
@@ -173,6 +178,21 @@ const InboxTabs = memo(function InboxTabs({
 	];
 	const activeLetters = activeTab === 'received' ? receivedLetters : sent?.rollingPapers;
 	const shouldShowShareFooter = Boolean(activeLetters?.length) && memberName !== undefined;
+	const visibleTab = isAppSessionReady && activeLetters !== undefined ? activeTab : null;
+
+	useEffect(() => {
+		if (lastVisibleTab.current === visibleTab) {
+			return;
+		}
+		lastVisibleTab.current = visibleTab;
+		if (visibleTab !== null) {
+			track(
+				visibleTab === 'received'
+					? CLARITY_ACTION_ID.RP_INBOX.RECEIVED_VIEW
+					: CLARITY_ACTION_ID.RP_INBOX.SENT_VIEW,
+			);
+		}
+	}, [track, visibleTab]);
 
 	return (
 		<div className="relative z-10 flex w-full flex-1 flex-col supports-[-webkit-touch-callout:none]:min-h-0">
