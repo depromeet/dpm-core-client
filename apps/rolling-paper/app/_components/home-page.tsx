@@ -10,7 +10,6 @@ import { useAppConfig, useAppSessionReady } from '@/shared/webview';
 import { useAppWebViewActive } from '@/shared/webview/app-session-bootstrap';
 import { notifyScreenReady } from '@/shared/webview/notify-screen-ready';
 
-import type { MailBoxFormat } from '../_utils/get-mailbox-format';
 import { HomeCta } from './home-cta';
 import { HomeHeader } from './home-header';
 import { HomeHero } from './home-hero';
@@ -19,23 +18,16 @@ import styles from './home-page.module.css';
 import { HomeParticipateGuide } from './home-participate-guide';
 
 interface HomePageProps {
-	mailboxFormat: MailBoxFormat;
 	eventStatus: EventResponse['status'];
 	eventPeriod: string;
 	initialMember: MyInfoResponse | null | undefined;
 	isWarmup: boolean;
 }
 
-export function HomePage({
-	mailboxFormat,
-	eventStatus,
-	eventPeriod,
-	initialMember,
-	isWarmup,
-}: HomePageProps) {
+export function HomePage({ eventStatus, eventPeriod, initialMember, isWarmup }: HomePageProps) {
 	const headerRef = useRef<HTMLElement>(null);
 	const heroRef = useRef<HTMLDivElement>(null);
-	const mailboxVideoRef = useRef<HTMLVideoElement>(null);
+	const mailboxPosterRef = useRef<HTMLImageElement>(null);
 	const deeperGuideImageRef = useRef<HTMLImageElement>(null);
 	const guestGuideImageRef = useRef<HTMLImageElement>(null);
 	const { isApp } = useAppConfig();
@@ -100,14 +92,12 @@ export function HomePage({
 			return;
 		}
 
-		const mailboxVideo = mailboxVideoRef.current;
+		const poster = mailboxPosterRef.current;
 		const firstGuideImage = firstGuideImageRef.current;
-		if (!mailboxVideo || !firstGuideImage) {
+		if (!poster || !firstGuideImage) {
 			return;
 		}
 
-		const poster = new Image();
-		poster.src = mailboxVideo.poster;
 		let isCancelled = false;
 		let cancelScreenReady: (() => void) | undefined;
 
@@ -132,10 +122,9 @@ export function HomePage({
 				className={cn('relative isolate bg-(image:--background-image-rp-kv)', styles.hero)}
 			>
 				<HomeHero
-					mailboxFormat={mailboxFormat}
 					eventPeriod={eventPeriod}
-					mailboxVideoRef={mailboxVideoRef}
-					shouldPlayMailbox={canRenderActiveContent}
+					mailboxPosterRef={mailboxPosterRef}
+					shouldAnimateMailbox={canRenderActiveContent}
 				/>
 				<div className="from-rp-blush-50/0 to-rp-blush-50 pointer-events-none absolute inset-x-0 bottom-0 h-20.75 bg-linear-to-b" />
 			</div>

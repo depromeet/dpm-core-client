@@ -12,7 +12,6 @@ import { getQueryClient } from '@/shared/tanstack';
 import { isRollingPaperWarmupUserAgent, parseDPMAppUserAgent } from '@/shared/webview/browser';
 
 import { HomePage } from './_components';
-import { getMailBoxFormat } from './_utils/get-mailbox-format';
 
 const homeUrl = 'https://rolling-paper.depromeet.com/';
 const title = '디프만 롤링페이퍼';
@@ -50,9 +49,8 @@ export default async function Page({ searchParams }: PageProps) {
 	}
 
 	const queryClient = getQueryClient();
-	const [event, mailboxFormat, cookieStore, requestHeaders] = await Promise.all([
+	const [event, cookieStore, requestHeaders] = await Promise.all([
 		queryClient.query(rollingPaperQueries.event),
-		getMailBoxFormat(),
 		cookies(),
 		headers(),
 	]);
@@ -99,7 +97,6 @@ export default async function Page({ searchParams }: PageProps) {
 		<AppLayout className="bg-rp-blush-50 [--app-layout-document-color:var(--color-rp-night-950)]">
 			<HydrationBoundary state={dehydrate(queryClient)}>
 				<HomePage
-					mailboxFormat={mailboxFormat}
 					eventStatus={event.status}
 					eventPeriod={`${startDate} – ${endDate}`}
 					initialMember={initialMember}

@@ -1,29 +1,22 @@
-import type { Ref } from 'react';
+import Image from 'next/image';
+import { useState, type Ref } from 'react';
 import { Txt } from '@depromeet/dpm-system';
 
 import { AppLayoutContent } from '@/shared/layout';
+import { cn } from '@/shared/utils';
 
-import type { MailBoxFormat } from '../_utils/get-mailbox-format';
 import { HomeSnowfall } from './home-snowfall';
 
-const mailboxVideoSources = {
-	hevc: '/mailbox-540-hevc-261206.mp4',
-	webm: '/mailbox-540-vp9-261206.webm',
-};
-
 interface HomeHeroProps {
-	mailboxFormat: MailBoxFormat;
 	eventPeriod: string;
-	mailboxVideoRef: Ref<HTMLVideoElement>;
-	shouldPlayMailbox: boolean;
+	mailboxPosterRef: Ref<HTMLImageElement>;
+	shouldAnimateMailbox: boolean;
 }
 
-export function HomeHero({
-	mailboxFormat,
-	eventPeriod,
-	mailboxVideoRef,
-	shouldPlayMailbox,
-}: HomeHeroProps) {
+export function HomeHero({ eventPeriod, mailboxPosterRef, shouldAnimateMailbox }: HomeHeroProps) {
+	const [isMailboxLoaded, setIsMailboxLoaded] = useState(false);
+	const showAnimatedMailbox = shouldAnimateMailbox && isMailboxLoaded;
+
 	return (
 		<AppLayoutContent className="text-rp-label-kv items-center gap-3 pt-2 text-center">
 			<HomeSnowfall />
@@ -47,19 +40,32 @@ export function HomeHero({
 				</Txt>
 			</div>
 
-			<video
-				ref={mailboxVideoRef}
-				aria-hidden="true"
-				width={540}
-				height={548}
-				className="-z-2 h-auto w-full max-w-93.75"
-				poster="/mailbox.webp"
-				src={shouldPlayMailbox ? mailboxVideoSources[mailboxFormat] : undefined}
-				autoPlay={shouldPlayMailbox}
-				muted
-				loop
-				playsInline
-			/>
+			<div className="relative -z-2 w-full max-w-93.75">
+				<Image
+					ref={mailboxPosterRef}
+					src="/mailbox-first-frame.webp"
+					alt=""
+					width={375}
+					height={380}
+					className={cn('h-auto w-full', showAnimatedMailbox && 'invisible')}
+					loading="eager"
+					fetchPriority="high"
+					unoptimized
+				/>
+				{shouldAnimateMailbox ? (
+					<Image
+						src="/mailbox.gif"
+						alt=""
+						width={375}
+						height={380}
+						className={cn('absolute inset-0 h-auto w-full', !showAnimatedMailbox && 'invisible')}
+						loading="eager"
+						unoptimized
+						onLoad={(event) => setIsMailboxLoaded(event.currentTarget.naturalWidth > 0)}
+						onError={() => setIsMailboxLoaded(false)}
+					/>
+				) : null}
+			</div>
 		</AppLayoutContent>
 	);
 }
