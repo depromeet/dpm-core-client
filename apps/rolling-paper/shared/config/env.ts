@@ -17,4 +17,5 @@ export const env = {
 		'NEXT_PUBLIC_KAKAO_JAVASCRIPT_KEY',
 		process.env.NEXT_PUBLIC_KAKAO_JAVASCRIPT_KEY,
 	),
+	VERCEL_ENV: process.env.VERCEL_ENV,
 } as const;

@@ -24,7 +24,7 @@ export default async function RootLayout({
 
 	return (
 		<html lang="ko">
-			<body className="min-h-dvh text-label-normal">
+			<body className="min-h-dvh text-label-normal" data-clarity-mask="True">
 				<Providers appConfig={appConfig}>{children}</Providers>
 			</body>
 		</html>

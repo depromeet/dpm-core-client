@@ -396,6 +396,9 @@ importers:
       '@depromeet/dpm-system':
         specifier: 2026.12.1
         version: 2026.12.1(@types/react-dom@19.1.11(@types/react@19.1.17))(@types/react@19.1.17)(react-dom@19.1.10(react@19.1.10))(react@19.1.10)(tailwindcss@4.2.1)
+      '@dpm-core/clarity':
+        specifier: workspace:*
+        version: link:../../packages/clarity
       '@dpm-core/webview':
         specifier: workspace:*
         version: link:../../packages/webview
