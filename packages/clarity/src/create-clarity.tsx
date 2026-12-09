@@ -20,6 +20,14 @@ const serializeTags = (tags: ClarityTags) => {
 	return JSON.stringify(entries);
 };
 
+const runClarity = (run: () => void) => {
+	try {
+		run();
+	} catch {
+		// Clarity 오류가 화면과 사용자 동작에 영향을 주지 않도록 함
+	}
+};
+
 /**
  * 앱별 액션과 페이지 ID 타입을 유지하는 Clarity Provider와 hook을 생성한다.
  * 한 앱에서는 반환된 Provider를 하나의 고정된 projectId로 사용한다.
@@ -112,7 +120,7 @@ export const createClarity = <
 
 		if (lastContextKey === contextKey) return;
 
-		lastContextKey = contextKey;
+		lastContextKey = null;
 
 		Clarity.identify(
 			customId,
@@ -124,6 +132,8 @@ export const createClarity = <
 		for (const [key, value] of Object.entries(contextTags)) {
 			Clarity.setTag(key, value);
 		}
+
+		lastContextKey = contextKey;
 	};
 
 	const ClarityProvider = ({
@@ -135,16 +145,18 @@ export const createClarity = <
 		children,
 	}: ClarityProviderProps<PageId>) => {
 		useEffect(() => {
-			syncClarityContext({ projectId, enabled, actor, pageId, tags });
+			runClarity(() => syncClarityContext({ projectId, enabled, actor, pageId, tags }));
 		}, [actor, enabled, pageId, projectId, tags]);
 
 		const track = useCallback(
 			(action: ActionId) => {
-				syncClarityContext({ projectId, enabled, actor, pageId, tags });
+				runClarity(() => {
+					syncClarityContext({ projectId, enabled, actor, pageId, tags });
 
-				if (initializedProjectId !== projectId) return;
+					if (initializedProjectId !== projectId) return;
 
-				Clarity.event(`${pageId}_${action}`);
+					Clarity.event(`${pageId}_${action}`);
+				});
 			},
 			[actor, enabled, pageId, projectId, tags],
 		);
