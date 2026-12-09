@@ -6,15 +6,14 @@ import {
 	Button,
 	Dialog,
 	DialogClose,
-	DialogContent,
 	DialogDescription,
 	DialogFooter,
 	DialogHeader,
-	DialogOverlay,
-	DialogPortal,
 	DialogTitle,
 	DialogTrigger,
 } from '@depromeet/dpm-system';
+
+import { DialogContent, dimModalEdge } from '@/shared/components/ui';
 
 const confirmationCopy = {
 	discard: {
@@ -54,11 +53,8 @@ export function ComposeConfirmation({
 	return (
 		<Dialog>
 			<DialogTrigger asChild>{children}</DialogTrigger>
-			<DialogPortal>
-				<DialogOverlay className="bg-rp-background-dimmer-night" />
-			</DialogPortal>
 			<DialogContent
-				showOverlay={false}
+				backdrop={{ bottom: dimModalEdge('var(--color-rp-night-bottom)') }}
 				showCloseButton={false}
 				data-rp-compose-confirmation=""
 				className="top-auto bottom-[max(1.25rem,var(--spacing-safe-area-bottom))] left-[calc((100%-var(--removed-body-scroll-bar-size,0px)+var(--spacing-safe-area-left)-var(--spacing-safe-area-right))/2)] w-[calc(100%-2rem-var(--removed-body-scroll-bar-size,0px)-var(--spacing-safe-area-left)-var(--spacing-safe-area-right))] max-w-[calc(var(--container-lg)-2rem-var(--spacing-safe-area-left)-var(--spacing-safe-area-right))] translate-y-0 gap-5 rounded-2xl p-5"

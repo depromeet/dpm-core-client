@@ -1,11 +1,11 @@
 import Link from 'next/link';
 import type { MouseEvent } from 'react';
-import { Dialog, DialogClose, DialogContent, DialogTitle, Txt, toast } from '@depromeet/dpm-system';
+import { Dialog, DialogClose, DialogTitle, Txt, toast } from '@depromeet/dpm-system';
 
 import { ChevronLeft } from '@/shared/components/icons';
 import { Button } from '@/shared/components/ui';
 import { AppLayout } from '@/shared/layout';
-import { formatElapsedTime, LetterDialogOverlay, LetterPaperCard } from '@/shared/rolling-paper';
+import { formatElapsedTime, LetterDialogContent, LetterPaperCard } from '@/shared/rolling-paper';
 
 import type { InboxLetter } from '../../_utils/letters';
 import { ReportSheet } from './report-sheet';
@@ -51,9 +51,7 @@ export function LetterDetail({ selection, memberName, onClose }: LetterDetailPro
 				}
 			}}
 		>
-			<LetterDialogOverlay />
-			<DialogContent
-				showOverlay={false}
+			<LetterDialogContent
 				showCloseButton={false}
 				aria-describedby={undefined}
 				className="text-rp-label-night motion-safe:data-[state=open]:zoom-in-100 inset-0 right-(--removed-body-scroll-bar-size,0px) mx-auto flex max-h-none w-auto max-w-lg translate-none flex-col gap-0 overflow-hidden rounded-none bg-transparent p-0 shadow-none motion-safe:data-[state=closed]:animate-none!"
@@ -87,7 +85,7 @@ export function LetterDetail({ selection, memberName, onClose }: LetterDetailPro
 						/>
 					) : null}
 				</div>
-			</DialogContent>
+			</LetterDialogContent>
 		</Dialog>
 	);
 }

@@ -5,7 +5,6 @@ import {
 	Button,
 	Drawer,
 	DrawerClose,
-	DrawerContent,
 	DrawerFooter,
 	DrawerHeader,
 	DrawerTitle,
@@ -15,6 +14,7 @@ import {
 } from '@depromeet/dpm-system';
 
 import { ChevronDown, Close, RotateCw } from '@/shared/components/icons';
+import { DrawerContent } from '@/shared/components/ui';
 import { cn } from '@/shared/utils';
 
 const memberFilterLabels = {

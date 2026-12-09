@@ -6,7 +6,6 @@ import { useRef, useState } from 'react';
 import {
 	Dialog,
 	DialogClose,
-	DialogContent,
 	DialogTitle,
 	DialogTrigger,
 	Textarea,
@@ -25,7 +24,7 @@ import { ChevronLeft, CircleAlert } from '@/shared/components/icons';
 import { Button } from '@/shared/components/ui';
 import { getInvitationRollingPapersPath } from '@/shared/invitation';
 import { AppLayout } from '@/shared/layout';
-import { LetterDialogOverlay, LetterPaperCard, type LetterPaper } from '@/shared/rolling-paper';
+import { LetterDialogContent, LetterPaperCard, type LetterPaper } from '@/shared/rolling-paper';
 import { cn } from '@/shared/utils';
 
 import type { RecipientTarget } from '../recipient-target';
@@ -320,10 +319,10 @@ export function ComposeForm({ target, recipientName, senderName }: ComposeFormPr
 					</AppLayout.Footer>
 				</div>
 			</div>
-			<LetterDialogOverlay pageBackdrop className="motion-safe:data-[state=open]:animate-none!" />
-			<DialogContent
+			<LetterDialogContent
+				pageBackdrop
+				overlayClassName="motion-safe:data-[state=open]:animate-none!"
 				asChild
-				showOverlay={false}
 				showCloseButton={false}
 				aria-describedby={undefined}
 				className="text-rp-label-night inset-x-0 top-(--letter-dialog-offset,0px) right-(--removed-body-scroll-bar-size,0px) mx-auto h-(--letter-dialog-height,100dvh) max-h-none w-auto max-w-lg translate-none grid-rows-[auto_minmax(0,1fr)] gap-0 overflow-clip rounded-none bg-transparent p-0 shadow-none motion-safe:data-[state=closed]:animate-none! motion-safe:data-[state=open]:animate-none!"
@@ -354,7 +353,7 @@ export function ComposeForm({ target, recipientName, senderName }: ComposeFormPr
 						paper={paper}
 					/>
 				</form>
-			</DialogContent>
+			</LetterDialogContent>
 		</Dialog>
 	);
 }

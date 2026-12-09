@@ -18,12 +18,6 @@
 	scroll-margin-block-end: var(--app-layout-footer-height);
 }
 
-:global(body):has(.pageBackdrop[data-state='open']) .layout {
-	background-color: var(--color-rp-editor-bottom);
-	background-image: var(--background-image-rp-editor);
-}
-
-/* Safari는 포털 아래에 깔린 페이지의 색도 툴바에 사용한다. */
 @supports (-webkit-touch-callout: none) {
 	/* 고정 푸터가 문서 끝 너머를 덮는 부분에는 문서색을 표시한다. */
 	.footer::after {
@@ -34,27 +28,5 @@
 		block-size: min(100%, var(--app-layout-footer-overscroll, 0px));
 		background-color: var(--app-layout-page-color, var(--color-rp-night-950));
 		content: '';
-	}
-
-	:global(body):has(.dialogOverlay[data-state='open']:not(.pageBackdrop)) .layout {
-		background-color: var(--color-rp-editor-top);
-		background-image: var(--background-image-rp-editor);
-
-		&::before {
-			background-image: var(--background-image-rp-editor);
-		}
-
-		& header {
-			background-color: var(--color-rp-editor-top);
-		}
-
-		& [data-app-layout-footer-space] > footer {
-			background-color: var(--color-rp-editor-bottom);
-			background-image: none;
-		}
-	}
-
-	.dialogOverlay {
-		box-shadow: inset 0 calc(-1 * var(--spacing-safe-area-bottom)) var(--color-rp-editor-bottom);
 	}
 }
