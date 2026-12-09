@@ -5,9 +5,11 @@ import { Txt } from '@depromeet/dpm-system';
 
 import type { MyInfoResponse } from '@/shared/api/rolling-paper';
 import { Button } from '@/shared/components/ui';
+import { CLARITY_ACTION_ID } from '@/shared/constants/clarity';
 import { InvitationShareBottomSheet } from '@/shared/invitation';
 import { KakaoStartButton } from '@/shared/kakao';
 import { AppLayout } from '@/shared/layout';
+import { useClarity } from '@/shared/providers/rolling-paper-clarity-adapter';
 import { cn } from '@/shared/utils';
 
 const homeFooterBackground = 'bg-(image:--background-image-rp-footer-blush)';
@@ -18,6 +20,8 @@ interface HomeCtaProps {
 }
 
 export function HomeCta({ member, isBeforeEvent }: HomeCtaProps) {
+	const { track } = useClarity();
+
 	// 유저 확인하는동안 버튼 스켈레톤으로 보여주기
 	if (isBeforeEvent) {
 		return (
@@ -52,7 +56,7 @@ export function HomeCta({ member, isBeforeEvent }: HomeCtaProps) {
 				</InvitationShareBottomSheet>
 			)}
 			<Button asChild variant="sora" className="gap-1">
-				<Link href="/me">
+				<Link href="/me" onClick={() => track(CLARITY_ACTION_ID.RP_EVENT.INBOX_CLICK)}>
 					내 롤링페이퍼
 					{member.receivedCount > 0 ? (
 						<Txt
