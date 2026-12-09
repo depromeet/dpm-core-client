@@ -36,7 +36,7 @@ export interface ClarityProviderProps<PageId extends string> extends PropsWithCh
 	projectId: string;
 	/** 개발 환경 등에서 수집을 중단할 때 사용 */
 	enabled?: boolean;
-	actor: ClarityActor;
+	actor?: ClarityActor;
 	pageId: PageId;
 	tags?: ClarityTags;
 }

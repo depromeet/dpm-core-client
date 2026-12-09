@@ -42,6 +42,9 @@ importers:
       '@dpm-core/api':
         specifier: workspace:*
         version: link:../../packages/api
+      '@dpm-core/clarity':
+        specifier: workspace:*
+        version: link:../../packages/clarity
       '@dpm-core/shared':
         specifier: workspace:*
         version: link:../../packages/shared
@@ -157,6 +160,9 @@ importers:
       '@dpm-core/api':
         specifier: workspace:*
         version: link:../../packages/api
+      '@dpm-core/clarity':
+        specifier: workspace:*
+        version: link:../../packages/clarity
       '@dpm-core/native':
         specifier: workspace:*
         version: link:../native
@@ -477,14 +483,30 @@ importers:
         specifier: ^5
         version: 5.9.3
 
+  packages/clarity:
+    dependencies:
+      '@microsoft/clarity':
+        specifier: ^1.0.2
+        version: 1.0.2
+      react:
+        specifier: ^19.0.1
+        version: 19.1.0
+    devDependencies:
+      '@dpm-core/typescript-config':
+        specifier: workspace:*
+        version: link:../typescript-config
+      '@types/react':
+        specifier: ^19
+        version: 19.1.17
+      typescript:
+        specifier: ^5
+        version: 5.9.3
+
   packages/shared:
     dependencies:
       '@hookform/resolvers':
         specifier: ^5.4.2
         version: 5.9.1(@sinclair/typebox@0.27.10)(ajv@8.18.0)(react-hook-form@7.71.2(react@19.1.0))(zod@4.3.6)
-      '@microsoft/clarity':
-        specifier: ^1.0.2
-        version: 1.0.2
       '@ncdai/react-wheel-picker':
         specifier: ^1.1.0
         version: 1.2.0(react@19.1.0)

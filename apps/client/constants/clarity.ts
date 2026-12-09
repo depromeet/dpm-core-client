@@ -3,7 +3,7 @@ import {
 	type ClarityPageIdOf,
 	defineClarityActionIds,
 	defineClarityPageIds,
-} from '@dpm-core/shared';
+} from '@dpm-core/clarity';
 
 /** client Clarity 페이지 ID */
 export const CLARITY_PAGE_ID = defineClarityPageIds({

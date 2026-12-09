@@ -2,7 +2,7 @@
 
 import { usePathname } from 'next/navigation';
 import { type PropsWithChildren, useMemo } from 'react';
-import { type ClarityActor, createClarity, createClarityMemberActor } from '@dpm-core/shared';
+import { type ClarityActor, createClarity, createClarityMemberActor } from '@dpm-core/clarity';
 
 import type { ClarityActionId, ClarityPageId } from '@/constants/clarity';
 import { getClarityPageId } from '@/lib/clarity/page';

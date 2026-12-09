@@ -1,4 +1,4 @@
-import { type ClarityDynamicPageRoute, createClarityPageResolver } from '@dpm-core/shared';
+import { type ClarityDynamicPageRoute, createClarityPageResolver } from '@dpm-core/clarity';
 
 import { CLARITY_PAGE_ID, type ClarityPageId } from '@/constants/clarity';
 
