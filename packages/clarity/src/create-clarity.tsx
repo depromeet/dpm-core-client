@@ -1,9 +1,8 @@
 'use client';
 
-import { useCallback, useEffect } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo } from 'react';
 import Clarity from '@microsoft/clarity';
 
-import { createContext } from '../components/create-context';
 import type {
 	ClarityContextValue,
 	ClarityInstance,
@@ -29,11 +28,11 @@ export const createClarity = <
 	ActionId extends string,
 	PageId extends string = string,
 >(): ClarityInstance<ActionId, PageId> => {
-	const [ClarityContextProvider, useClarityContext] = createContext<ClarityContextValue<ActionId>>(
-		'Clarity',
-		{ track: () => undefined },
-	);
-	const useClarity: UseClarity<ActionId> = useClarityContext;
+	const ClarityContext = createContext<ClarityContextValue<ActionId>>({
+		track: () => undefined,
+	});
+	ClarityContext.displayName = 'Clarity';
+	const useClarity: UseClarity<ActionId> = () => useContext(ClarityContext);
 
 	let initializedProjectId: string | null = null;
 	let lastContextKey: string | null = null;
@@ -98,7 +97,7 @@ export const createClarity = <
 		pageId,
 		tags = {},
 	}: Omit<ClarityProviderProps<PageId>, 'children'>) => {
-		if (!initClarity(projectId, enabled ?? true) || actor.status === 'checking') return;
+		if (!initClarity(projectId, enabled ?? true) || !actor || actor.status === 'checking') return;
 
 		const customId =
 			actor.status === 'member'
@@ -150,7 +149,9 @@ export const createClarity = <
 			[actor, enabled, pageId, projectId, tags],
 		);
 
-		return <ClarityContextProvider track={track}>{children}</ClarityContextProvider>;
+		const value = useMemo(() => ({ track }), [track]);
+
+		return <ClarityContext.Provider value={value}>{children}</ClarityContext.Provider>;
 	};
 
 	return { ClarityProvider, useClarity };

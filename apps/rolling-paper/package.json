@@ -13,6 +13,7 @@
 	},
 	"dependencies": {
 		"@depromeet/dpm-system": "2026.12.1",
+		"@dpm-core/clarity": "workspace:*",
 		"@dpm-core/webview": "workspace:*",
 		"@next/third-parties": "15.5.29",
 		"@suspensive/react": "^3.19.2",
