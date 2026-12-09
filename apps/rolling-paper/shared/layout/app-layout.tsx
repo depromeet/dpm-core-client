@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import type { ComponentPropsWithoutRef, ComponentPropsWithRef, ReactNode } from 'react';
 import { createContext, useContext, useLayoutEffect, useRef } from 'react';
 import type { TxtProps } from '@depromeet/dpm-system';
-import { DialogOverlay, DialogPortal, Txt } from '@depromeet/dpm-system';
+import { Txt } from '@depromeet/dpm-system';
 
 import { ChevronLeft } from '../components/icons';
 import { cn } from '../utils';
@@ -65,25 +65,6 @@ export function AppLayoutContent({ className, ...props }: ComponentPropsWithRef<
 				className,
 			)}
 		/>
-	);
-}
-
-interface AppLayoutDialogOverlayProps extends ComponentPropsWithRef<typeof DialogOverlay> {
-	pageBackdrop?: boolean;
-}
-
-function AppLayoutDialogOverlay({
-	pageBackdrop = false,
-	className,
-	...props
-}: AppLayoutDialogOverlayProps) {
-	return (
-		<DialogPortal>
-			<DialogOverlay
-				{...props}
-				className={cn(styles.dialogOverlay, pageBackdrop ? styles.pageBackdrop : null, className)}
-			/>
-		</DialogPortal>
 	);
 }
 
@@ -260,7 +241,6 @@ function AppLayoutFooter({ className, children, ...props }: AppLayoutFooterProps
 }
 
 export const AppLayout = Object.assign(AppLayoutRoot, {
-	DialogOverlay: AppLayoutDialogOverlay,
 	Header: Object.assign(AppLayoutHeader, {
 		Title: AppLayoutHeaderTitle,
 		Back: AppLayoutHeaderBack,

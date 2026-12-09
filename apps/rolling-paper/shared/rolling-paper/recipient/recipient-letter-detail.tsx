@@ -2,22 +2,15 @@
 
 import Link from 'next/link';
 import { type MouseEvent, useState } from 'react';
-import {
-	Dialog,
-	DialogClose,
-	DialogContent,
-	DialogTitle,
-	DialogTrigger,
-	Txt,
-} from '@depromeet/dpm-system';
+import { Txt } from '@depromeet/dpm-system';
 
 import type { RollingPaperPageItem } from '@/shared/api/rolling-paper';
 import { ChevronLeft } from '@/shared/components/icons';
-import { Button } from '@/shared/components/ui';
+import { Button, Dialog, DialogClose, DialogTitle, DialogTrigger } from '@/shared/components/ui';
 import { AppLayout } from '@/shared/layout';
 import {
 	formatElapsedTime,
-	LetterDialogOverlay,
+	LetterDialogContent,
 	type LetterPaper,
 	LetterPaperCard,
 } from '@/shared/rolling-paper';
@@ -57,9 +50,7 @@ export function RecipientLetterDetail({
 					className="focus-visible:outline-rp-sora absolute inset-0 cursor-pointer rounded-[inherit] focus-visible:outline-2 focus-visible:-outline-offset-2"
 				/>
 			</DialogTrigger>
-			<LetterDialogOverlay />
-			<DialogContent
-				showOverlay={false}
+			<LetterDialogContent
 				showCloseButton={false}
 				aria-describedby={undefined}
 				className="text-rp-label-night motion-safe:data-[state=open]:zoom-in-100 inset-0 right-(--removed-body-scroll-bar-size,0px) mx-auto flex max-h-none w-auto max-w-lg translate-none flex-col gap-0 overflow-hidden rounded-none bg-transparent p-0 shadow-none motion-safe:data-[state=closed]:animate-none!"
@@ -119,7 +110,7 @@ export function RecipientLetterDetail({
 						</Button>
 					</article>
 				</div>
-			</DialogContent>
+			</LetterDialogContent>
 		</Dialog>
 	);
 }

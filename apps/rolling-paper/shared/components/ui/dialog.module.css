@@ -1,0 +1,10 @@
+@supports (-webkit-touch-callout: none) {
+	.gradient[data-state='open']
+		+ :global([data-modal-edges])
+		+ :global([data-slot='dialog-content'])
+		> :global(header) {
+		position: sticky;
+		inset-block-start: 0;
+		background-color: var(--dialog-header-background);
+	}
+}

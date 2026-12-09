@@ -1,0 +1,37 @@
+:global(body):has(.pageBackdrop[data-state='open']) :global([data-app-layout]) {
+	background-color: var(--color-rp-editor-bottom);
+	background-image: var(--background-image-rp-editor);
+}
+
+@supports (-webkit-touch-callout: none) {
+	:global(html):has(.overlay[data-state='open']) {
+		background-color: var(--color-rp-editor-top);
+	}
+
+	:global(body):has(.overlay[data-state='open']) {
+		background-color: var(--color-rp-editor-bottom);
+	}
+
+	/* Safari는 포털 아래에 깔린 페이지의 색도 툴바에 사용함 */
+	:global(body):has(.overlay[data-state='open']:not(.pageBackdrop)) :global([data-app-layout]) {
+		background-color: var(--color-rp-editor-top);
+		background-image: var(--background-image-rp-editor);
+
+		&::before {
+			background-image: var(--background-image-rp-editor);
+		}
+
+		& header {
+			background-color: var(--color-rp-editor-top);
+		}
+
+		& [data-app-layout-footer-space] > footer {
+			background-color: var(--color-rp-editor-bottom);
+			background-image: none;
+		}
+	}
+
+	.overlay {
+		box-shadow: inset 0 calc(-1 * var(--spacing-safe-area-bottom)) var(--color-rp-editor-bottom);
+	}
+}

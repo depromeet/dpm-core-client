@@ -1,22 +1,20 @@
 import { type ReactElement, useRef, useState } from 'react';
-import {
-	Button,
-	Dialog,
-	DialogClose,
-	DialogContent,
-	DialogDescription,
-	DialogFooter,
-	DialogHeader,
-	DialogOverlay,
-	DialogPortal,
-	DialogTitle,
-	DialogTrigger,
-	toast,
-} from '@depromeet/dpm-system';
+import { Button, toast } from '@depromeet/dpm-system';
 import { useMutation } from '@tanstack/react-query';
 
 import { toApiError } from '@/shared/api';
 import { rollingPaperMutations } from '@/shared/api/rolling-paper';
+import {
+	DialogContent,
+	dimModalEdge,
+	Dialog,
+	DialogClose,
+	DialogDescription,
+	DialogFooter,
+	DialogHeader,
+	DialogTitle,
+	DialogTrigger,
+} from '@/shared/components/ui';
 
 interface WithdrawDialogProps {
 	children: ReactElement;
@@ -62,11 +60,8 @@ export function WithdrawDialog({ children }: WithdrawDialogProps) {
 	return (
 		<Dialog open={isOpen} onOpenChange={handleOpenChange}>
 			<DialogTrigger asChild>{children}</DialogTrigger>
-			<DialogPortal>
-				<DialogOverlay className="bg-rp-background-dimmer-night" />
-			</DialogPortal>
 			<DialogContent
-				showOverlay={false}
+				backdrop={{ bottom: dimModalEdge('var(--color-background-inverse)') }}
 				showCloseButton={false}
 				onOpenAutoFocus={handleOpenAutoFocus}
 				className="top-auto bottom-[max(1.25rem,var(--spacing-safe-area-bottom))] left-[calc((100%-var(--removed-body-scroll-bar-size,0px)+var(--spacing-safe-area-left)-var(--spacing-safe-area-right))/2)] w-[calc(100%-2.5rem-var(--removed-body-scroll-bar-size,0px)-var(--spacing-safe-area-left)-var(--spacing-safe-area-right))] max-w-[calc(var(--container-lg)-2.5rem-var(--spacing-safe-area-left)-var(--spacing-safe-area-right))] translate-y-0 gap-5 p-5"

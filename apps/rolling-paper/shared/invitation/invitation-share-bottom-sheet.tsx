@@ -3,19 +3,19 @@
 import Image from 'next/image';
 import Script from 'next/script';
 import type { ReactElement } from 'react';
-import {
-	Drawer,
-	DrawerContent,
-	DrawerDescription,
-	DrawerHeader,
-	DrawerTitle,
-	DrawerTrigger,
-	toast,
-} from '@depromeet/dpm-system';
+import { toast } from '@depromeet/dpm-system';
 import { useMutation } from '@tanstack/react-query';
 
 import kakaoShare from '@/public/kakao/kakao-share.png';
 import { rollingPaperMutations } from '@/shared/api/rolling-paper';
+import {
+	DrawerContent,
+	Drawer,
+	DrawerDescription,
+	DrawerHeader,
+	DrawerTitle,
+	DrawerTrigger,
+} from '@/shared/components/ui';
 import { env } from '@/shared/config';
 
 import { LinkIcon } from '../components/icons';
@@ -120,7 +120,10 @@ export function InvitationShareBottomSheet({
 				/>
 			) : null}
 			<DrawerTrigger asChild>{children}</DrawerTrigger>
-			<DrawerContent className="mx-auto max-w-lg rounded-t-[1.25rem] pb-[max(1.875rem,var(--spacing-safe-area-bottom))] data-[vaul-drawer-direction=bottom]:right-(--removed-body-scroll-bar-size,0px)">
+			<DrawerContent
+				edgeColors={{ bottom: 'var(--color-background-normal)' }}
+				className="mx-auto max-w-lg rounded-t-[1.25rem] pb-[max(1.875rem,var(--spacing-safe-area-bottom))] data-[vaul-drawer-direction=bottom]:right-(--removed-body-scroll-bar-size,0px)"
+			>
 				<div
 					aria-hidden="true"
 					className="mx-auto mt-5 h-1 w-12 shrink-0 rounded-full bg-background-heavy"

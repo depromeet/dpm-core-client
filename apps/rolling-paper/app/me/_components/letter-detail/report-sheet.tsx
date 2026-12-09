@@ -1,22 +1,20 @@
 import { type FormEvent, useCallback, useRef, useState } from 'react';
+import { Button, Textarea, Txt, toast } from '@depromeet/dpm-system';
+import { useMutation } from '@tanstack/react-query';
+
+import { toApiError } from '@/shared/api';
+import { rollingPaperMutations, type RollingPaperReportReason } from '@/shared/api/rolling-paper';
 import {
-	Button,
+	DrawerContent,
 	Drawer,
 	DrawerClose,
-	DrawerContent,
 	DrawerDescription,
 	DrawerFooter,
 	DrawerHeader,
 	DrawerTitle,
 	DrawerTrigger,
-	Textarea,
-	Txt,
-	toast,
-} from '@depromeet/dpm-system';
-import { useMutation } from '@tanstack/react-query';
-
-import { toApiError } from '@/shared/api';
-import { rollingPaperMutations, type RollingPaperReportReason } from '@/shared/api/rolling-paper';
+} from '@/shared/components/ui';
+import { letterDialogDimmedEdges } from '@/shared/rolling-paper';
 import { cn } from '@/shared/utils';
 
 const maxDetailLength = 100;
@@ -159,6 +157,7 @@ export function ReportSheet({ rollingPaperId, onReport }: ReportSheetProps) {
 				</button>
 			</DrawerTrigger>
 			<DrawerContent
+				edgeColors={letterDialogDimmedEdges}
 				asChild
 				className={cn(
 					'mx-auto max-w-[calc(var(--container-lg)-2rem)] rounded-2xl after:hidden',
