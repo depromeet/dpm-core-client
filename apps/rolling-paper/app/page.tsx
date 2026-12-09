@@ -28,6 +28,15 @@ export const metadata: Metadata = {
 		title,
 		description,
 		url: homeUrl,
+		images: [
+			{
+				url: new URL('/og-image.png', homeUrl),
+				width: 1200,
+				height: 630,
+				type: 'image/png',
+				alt: title,
+			},
+		],
 	},
 };
 
