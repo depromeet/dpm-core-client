@@ -1,8 +1,8 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import type { ChangeEvent, CompositionEvent, FormEvent, MouseEvent } from 'react';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Textarea, Txt, toast } from '@depromeet/dpm-system';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
@@ -11,11 +11,14 @@ import {
 	rollingPaperMutations,
 	rollingPaperQueries,
 	type WriteRollingPaperRequest,
+	type WriteRollingPaperResponse,
 } from '@/shared/api/rolling-paper';
 import { ChevronLeft, CircleAlert } from '@/shared/components/icons';
 import { Button, Dialog, DialogClose, DialogTitle, DialogTrigger } from '@/shared/components/ui';
+import { CLARITY_ACTION_ID } from '@/shared/constants/clarity';
 import { getInvitationRollingPapersPath } from '@/shared/invitation';
 import { AppLayout } from '@/shared/layout';
+import { useClarity } from '@/shared/providers/rolling-paper-clarity-adapter';
 import { LetterDialogContent, LetterPaperCard, type LetterPaper } from '@/shared/rolling-paper';
 import { cn } from '@/shared/utils';
 
@@ -33,6 +36,9 @@ const stationeryByPaper = {
 const messagePlaceholder = '이곳을 눌러 메세지를 작성해주세요.';
 const messageClassName =
 	'text-rp-label-night min-h-0 flex-1 overflow-hidden text-base/6 font-normal wrap-break-word whitespace-pre-wrap';
+const composeAction = CLARITY_ACTION_ID.RP_COMPOSE;
+
+type WriteVisibility = WriteRollingPaperRequest['body']['visibility'];
 
 interface BrowserNavigation {
 	canGoBack: boolean;
@@ -119,23 +125,33 @@ export function ComposeForm({ target, recipientName, senderName }: ComposeFormPr
 	const [isEditorOpen, setIsEditorOpen] = useState(false);
 
 	const requestKey = useRef<string | null>(null);
+	const lastTrackedPathname = useRef<string | null>(null);
+	const lastTrackedSuccessKey = useRef<string | null>(null);
+	const unconfirmedVisibility = useRef<WriteVisibility | 'mixed' | null>(null);
 
+	const pathname = usePathname();
 	const router = useRouter();
 	const queryClient = useQueryClient();
+	const { track } = useClarity();
+	const writeCallbacks = {
+		onSuccess: (
+			_response: WriteRollingPaperResponse,
+			{ body }: Pick<WriteRollingPaperRequest, 'body'>,
+		) => finishWriting(body.requestKey, body.visibility),
+		onError: (error: unknown, { body }: Pick<WriteRollingPaperRequest, 'body'>) =>
+			handleWriteError(error, body),
+	};
 	const memberWrite = useMutation({
 		...rollingPaperMutations.writeToMember,
-		onSuccess: () => finishWriting(),
-		onError: (error) => handleWriteError(error),
+		...writeCallbacks,
 	});
 	const invitationWrite = useMutation({
 		...rollingPaperMutations.writeViaInvite,
-		onSuccess: () => finishWriting(),
-		onError: (error) => handleWriteError(error),
+		...writeCallbacks,
 	});
 	const replyWrite = useMutation({
 		...rollingPaperMutations.writeReply,
-		onSuccess: () => finishWriting(),
-		onError: (error) => handleWriteError(error),
+		...writeCallbacks,
 	});
 
 	const isInvite = 'slug' in target;
@@ -149,6 +165,14 @@ export function ComposeForm({ target, recipientName, senderName }: ComposeFormPr
 	})();
 	const content = message.trim();
 	const canSend = content.length > 0 && !isPending;
+
+	useEffect(() => {
+		if (lastTrackedPathname.current === pathname) {
+			return;
+		}
+		lastTrackedPathname.current = pathname;
+		track(isReply ? composeAction.REPLY_VIEW : composeAction.VIEW);
+	}, [isReply, pathname, track]);
 
 	const handleFinishEditing = (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
@@ -182,7 +206,16 @@ export function ComposeForm({ target, recipientName, senderName }: ComposeFormPr
 		router.replace(recipientHref);
 	};
 
-	const finishWriting = async () => {
+	const finishWriting = async (submittedRequestKey: string, visibility: WriteVisibility | null) => {
+		if (lastTrackedSuccessKey.current !== submittedRequestKey && (isReply || visibility !== null)) {
+			lastTrackedSuccessKey.current = submittedRequestKey;
+			const writeSuccess =
+				visibility === 'PRIVATE'
+					? composeAction.SEND_SUCCESS_SECRET
+					: composeAction.SEND_SUCCESS_PUBLIC;
+			track(isReply ? composeAction.REPLY_SEND_SUCCESS : writeSuccess);
+		}
+
 		if (isReply) {
 			await queryClient.invalidateQueries({ queryKey: rollingPaperQueries.sent.queryKey });
 			finishSending();
@@ -202,15 +235,29 @@ export function ComposeForm({ target, recipientName, senderName }: ComposeFormPr
 		finishSending();
 	};
 
-	const handleWriteError = async (error: unknown) => {
+	const handleWriteError = async (error: unknown, body: WriteRollingPaperRequest['body']) => {
 		const { status, code, message: errorMessage } = await toApiError(error);
 		const wasAlreadySent = status === 409 && code === 'ROLLING_PAPER-409-01';
 
 		if (wasAlreadySent) {
-			await finishWriting();
+			const earlierVisibility = unconfirmedVisibility.current;
+			await finishWriting(
+				body.requestKey,
+				earlierVisibility === 'mixed' ? null : (earlierVisibility ?? body.visibility),
+			);
 			return;
 		}
 
+		// 응답이 유실됐을 수 있으면 같은 요청 키의 재시도에서 이 공개 범위를 사용함
+		if (status === null || status === 408 || status >= 500) {
+			const earlierVisibility = unconfirmedVisibility.current;
+			unconfirmedVisibility.current =
+				earlierVisibility === null || earlierVisibility === body.visibility
+					? body.visibility
+					: 'mixed';
+		}
+
+		track(composeAction.SEND_FAIL);
 		toast.error(errorMessage);
 	};
 
@@ -219,6 +266,7 @@ export function ComposeForm({ target, recipientName, senderName }: ComposeFormPr
 			return;
 		}
 
+		track(composeAction.SEND_CONFIRM);
 		requestKey.current ??= crypto.randomUUID();
 		const body: WriteRollingPaperRequest['body'] = {
 			content,
@@ -303,6 +351,7 @@ export function ComposeForm({ target, recipientName, senderName }: ComposeFormPr
 								variant="gradient"
 								type="button"
 								className="focus-visible:outline-rp-sora w-full focus-visible:outline-2 focus-visible:outline-offset-2 in-[body:has([data-rp-compose-confirmation])]:rounded-2xl"
+								onClick={() => track(composeAction.SEND_CLICK)}
 								disabled={!canSend}
 							>
 								보내기

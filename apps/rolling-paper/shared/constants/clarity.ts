@@ -33,7 +33,6 @@ export const CLARITY_ACTION_ID = defineClarityActionIds(CLARITY_PAGE_ID, {
 	RP_COMPOSE: {
 		VIEW: 'view',
 		REPLY_VIEW: 'reply_view',
-		INPUT_START: 'input_start',
 		SEND_CLICK: 'send_click',
 		SEND_CONFIRM: 'send_confirm',
 		SEND_SUCCESS_PUBLIC: 'send_success_public',
