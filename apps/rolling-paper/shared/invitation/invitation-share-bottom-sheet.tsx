@@ -3,19 +3,19 @@
 import Image from 'next/image';
 import Script from 'next/script';
 import type { ReactElement } from 'react';
+import { toast } from '@depromeet/dpm-system';
+import { useMutation } from '@tanstack/react-query';
+
+import kakaoShare from '@/public/kakao/kakao-share.png';
+import { rollingPaperMutations } from '@/shared/api/rolling-paper';
 import {
+	DrawerContent,
 	Drawer,
 	DrawerDescription,
 	DrawerHeader,
 	DrawerTitle,
 	DrawerTrigger,
-	toast,
-} from '@depromeet/dpm-system';
-import { useMutation } from '@tanstack/react-query';
-
-import kakaoShare from '@/public/kakao/kakao-share.png';
-import { rollingPaperMutations } from '@/shared/api/rolling-paper';
-import { DrawerContent } from '@/shared/components/ui';
+} from '@/shared/components/ui';
 import { env } from '@/shared/config';
 
 import { LinkIcon } from '../components/icons';

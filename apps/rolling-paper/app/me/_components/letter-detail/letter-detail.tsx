@@ -1,9 +1,9 @@
 import Link from 'next/link';
 import type { MouseEvent } from 'react';
-import { Dialog, DialogClose, DialogTitle, Txt, toast } from '@depromeet/dpm-system';
+import { Txt, toast } from '@depromeet/dpm-system';
 
 import { ChevronLeft } from '@/shared/components/icons';
-import { Button } from '@/shared/components/ui';
+import { Button, Dialog, DialogClose, DialogTitle } from '@/shared/components/ui';
 import { AppLayout } from '@/shared/layout';
 import { formatElapsedTime, LetterDialogContent, LetterPaperCard } from '@/shared/rolling-paper';
 

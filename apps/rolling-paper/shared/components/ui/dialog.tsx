@@ -12,10 +12,24 @@ import { cn } from '@/shared/utils';
 import styles from './dialog.module.css';
 import { defaultModalDim, ModalEdges, type ModalBackdrop } from './modal-backdrop';
 
-interface DialogContentProps extends ComponentProps<typeof SystemDialogContent> {
+export interface DialogContentProps extends ComponentProps<typeof SystemDialogContent> {
 	backdrop?: ModalBackdrop;
 	overlayClassName?: string;
 }
+
+export {
+	DIALOG_FADEOUT_DURATION,
+	Dialog,
+	DialogClose,
+	DialogDescription,
+	DialogFooter,
+	DialogHeader,
+	DialogOverlay,
+	DialogPortal,
+	DialogTitle,
+	DialogTrigger,
+	type DialogProps,
+} from '@depromeet/dpm-system';
 
 export function DialogContent({
 	backdrop,

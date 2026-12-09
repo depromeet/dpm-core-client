@@ -1,6 +1,12 @@
 import { type ReactElement, useRef, useState } from 'react';
+import { Button, toast } from '@depromeet/dpm-system';
+import { useMutation } from '@tanstack/react-query';
+
+import { toApiError } from '@/shared/api';
+import { rollingPaperMutations } from '@/shared/api/rolling-paper';
 import {
-	Button,
+	DialogContent,
+	dimModalEdge,
 	Dialog,
 	DialogClose,
 	DialogDescription,
@@ -8,13 +14,7 @@ import {
 	DialogHeader,
 	DialogTitle,
 	DialogTrigger,
-	toast,
-} from '@depromeet/dpm-system';
-import { useMutation } from '@tanstack/react-query';
-
-import { toApiError } from '@/shared/api';
-import { rollingPaperMutations } from '@/shared/api/rolling-paper';
-import { DialogContent, dimModalEdge } from '@/shared/components/ui';
+} from '@/shared/components/ui';
 
 interface WithdrawDialogProps {
 	children: ReactElement;

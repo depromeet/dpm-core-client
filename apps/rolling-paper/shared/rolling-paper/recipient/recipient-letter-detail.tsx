@@ -2,11 +2,11 @@
 
 import Link from 'next/link';
 import { type MouseEvent, useState } from 'react';
-import { Dialog, DialogClose, DialogTitle, DialogTrigger, Txt } from '@depromeet/dpm-system';
+import { Txt } from '@depromeet/dpm-system';
 
 import type { RollingPaperPageItem } from '@/shared/api/rolling-paper';
 import { ChevronLeft } from '@/shared/components/icons';
-import { Button } from '@/shared/components/ui';
+import { Button, Dialog, DialogClose, DialogTitle, DialogTrigger } from '@/shared/components/ui';
 import { AppLayout } from '@/shared/layout';
 import {
 	formatElapsedTime,

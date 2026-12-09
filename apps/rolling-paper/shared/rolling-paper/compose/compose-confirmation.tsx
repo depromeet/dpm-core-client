@@ -2,8 +2,11 @@
 
 import type { ReactElement } from 'react';
 import { useRef } from 'react';
+import { Button } from '@depromeet/dpm-system';
+
 import {
-	Button,
+	DialogContent,
+	dimModalEdge,
 	Dialog,
 	DialogClose,
 	DialogDescription,
@@ -11,9 +14,7 @@ import {
 	DialogHeader,
 	DialogTitle,
 	DialogTrigger,
-} from '@depromeet/dpm-system';
-
-import { DialogContent, dimModalEdge } from '@/shared/components/ui';
+} from '@/shared/components/ui';
 
 const confirmationCopy = {
 	discard: {

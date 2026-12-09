@@ -3,15 +3,7 @@
 import { useRouter } from 'next/navigation';
 import type { ChangeEvent, CompositionEvent, FormEvent, MouseEvent } from 'react';
 import { useRef, useState } from 'react';
-import {
-	Dialog,
-	DialogClose,
-	DialogTitle,
-	DialogTrigger,
-	Textarea,
-	Txt,
-	toast,
-} from '@depromeet/dpm-system';
+import { Textarea, Txt, toast } from '@depromeet/dpm-system';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { toApiError } from '@/shared/api';
@@ -21,7 +13,7 @@ import {
 	type WriteRollingPaperRequest,
 } from '@/shared/api/rolling-paper';
 import { ChevronLeft, CircleAlert } from '@/shared/components/icons';
-import { Button } from '@/shared/components/ui';
+import { Button, Dialog, DialogClose, DialogTitle, DialogTrigger } from '@/shared/components/ui';
 import { getInvitationRollingPapersPath } from '@/shared/invitation';
 import { AppLayout } from '@/shared/layout';
 import { LetterDialogContent, LetterPaperCard, type LetterPaper } from '@/shared/rolling-paper';

@@ -5,9 +5,23 @@ import { DrawerContent as SystemDrawerContent, DrawerPortal } from '@depromeet/d
 
 import { ModalEdges, type ModalEdgeColors } from './modal-backdrop';
 
-interface DrawerContentProps extends ComponentProps<typeof SystemDrawerContent> {
+export interface DrawerContentProps extends ComponentProps<typeof SystemDrawerContent> {
 	edgeColors?: ModalEdgeColors;
 }
+
+export {
+	Drawer,
+	DrawerClose,
+	DrawerDescription,
+	DrawerFooter,
+	DrawerHeader,
+	DrawerOverlay,
+	DrawerPortal,
+	DrawerTitle,
+	DrawerTrigger,
+	type DrawerHeaderProps,
+	type DrawerProps,
+} from '@depromeet/dpm-system';
 
 export function DrawerContent({ edgeColors, ...props }: DrawerContentProps) {
 	return (
