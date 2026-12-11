@@ -3,7 +3,8 @@ import { StatusBar, StyleSheet, Text, useWindowDimensions, View } from 'react-na
 import Animated, { FadeOut, ReduceMotion, useReducedMotion } from 'react-native-reanimated';
 import type { CSSAnimationKeyframes } from 'react-native-reanimated';
 
-import mailbox from '@/assets/images/rolling-paper-mailbox.webp';
+import loadingLetterFallback from '@/assets/images/rolling-paper-loading-letter-fallback.webp';
+import loadingLetter from '@/assets/images/rolling-paper-loading-letter.webp';
 
 const fadeOut = FadeOut.duration(180).reduceMotion(ReduceMotion.System);
 
@@ -23,7 +24,7 @@ const snowflakes = Array.from({ length: 20 }, (_, index) => ({
 export function RollingPaperLoading() {
 	const { width } = useWindowDimensions();
 	const isReducedMotion = useReducedMotion();
-	const mailboxWidth = Math.min(width, 240);
+	const letterWidth = Math.min(width, 240);
 
 	return (
 		<Animated.View
@@ -55,11 +56,13 @@ export function RollingPaperLoading() {
 				))}
 			</View>
 			<Image
-				source={mailbox}
+				source={isReducedMotion ? loadingLetterFallback : loadingLetter}
+				placeholder={loadingLetterFallback}
+				placeholderContentFit="contain"
 				autoplay={!isReducedMotion}
 				contentFit="contain"
 				useAppleWebpCodec={false}
-				style={[styles.mailbox, { width: mailboxWidth }]}
+				style={[styles.letter, { width: letterWidth }]}
 			/>
 			<Text accessibilityRole="progressbar" style={styles.message}>
 				롤링페이퍼로 이동하고 있어요
@@ -86,8 +89,8 @@ const styles = StyleSheet.create({
 		borderRadius: 999,
 		experimental_backgroundImage: 'radial-gradient(circle, #fff6e3 25%, #fff6e300 70%)',
 	},
-	mailbox: {
-		aspectRatio: 540 / 548,
+	letter: {
+		aspectRatio: 395 / 378,
 	},
 	message: {
 		color: '#fff6e3',

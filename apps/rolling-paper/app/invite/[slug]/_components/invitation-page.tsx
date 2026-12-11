@@ -5,15 +5,17 @@ import Link from 'next/link';
 import { Txt } from '@depromeet/dpm-system';
 import { useQuery } from '@tanstack/react-query';
 
-import mailbox from '@/public/mailbox.webp';
+import inviteRibbonFallback from '@/public/animations/invite-ribbon-fallback.png';
 import { type InvitationPreviewResponse, rollingPaperQueries } from '@/shared/api/rolling-paper';
 import { Button } from '@/shared/components/ui';
 import { useMyInfo } from '@/shared/hooks';
 import { getInvitationPath, getInvitationRollingPapersPath } from '@/shared/invitation';
 import { KakaoStartButton } from '@/shared/kakao';
 import { AppLayout } from '@/shared/layout';
+import { cn } from '@/shared/utils';
 import { useAppSessionReady } from '@/shared/webview';
 
+import styles from './invitation-page.module.css';
 import { SelfInvitationRedirect } from './self-invitation-redirect';
 
 const invitationButtonClassName = 'min-h-12 px-3 text-center wrap-break-word whitespace-normal';
@@ -43,7 +45,25 @@ export function InvitationPage({ slug, invitation }: InvitationPageProps) {
 
 	return (
 		<>
-			<div className="flex flex-col items-center gap-5.25 px-4 pt-[clamp(2rem,calc(50dvh-15.75rem),9.625rem)] pb-12 text-center">
+			<picture className="pointer-events-none absolute inset-x-0 top-0 z-1 mx-auto h-dvh max-w-lg">
+				<source
+					media="(prefers-reduced-motion: no-preference)"
+					srcSet="/animations/invite-ribbon.webp"
+					type="image/webp"
+				/>
+				<Image
+					src={inviteRibbonFallback}
+					alt=""
+					className="h-full w-full object-contain object-top"
+					unoptimized
+				/>
+			</picture>
+			<div
+				className={cn(
+					styles.message,
+					'relative z-2 flex flex-col items-center gap-5.25 px-4 pt-[48dvh] pb-8 text-center',
+				)}
+			>
 				<div className="flex w-full flex-col items-center gap-3">
 					<Txt
 						as="p"
@@ -68,17 +88,6 @@ export function InvitationPage({ slug, invitation }: InvitationPageProps) {
 						<br />
 						따뜻한 한마디를 남겨주세요
 					</Txt>
-				</div>
-				<div className="relative size-50 max-w-full shrink-0 overflow-hidden">
-					<Image
-						src={mailbox}
-						alt=""
-						width={750}
-						height={760}
-						sizes="200px"
-						priority
-						className="absolute top-[calc(50%+0.09375rem)] left-[0.19%] h-auto w-full -translate-y-1/2"
-					/>
 				</div>
 				<Txt as="p" variant="body2" className="flex min-h-10 items-center justify-center">
 					<span>
