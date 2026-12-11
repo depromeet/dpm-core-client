@@ -15,7 +15,7 @@ if (!kakaoNativeAppKey) {
 const config = {
 	name: 'Depromeet',
 	slug: 'depromeet-core',
-	version: '1.2.5',
+	version: '1.2.6',
 	runtimeVersion: { policy: 'appVersion' },
 	updates: {
 		url: `https://u.expo.dev/${easProjectId}`,
