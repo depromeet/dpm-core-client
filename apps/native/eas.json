@@ -12,7 +12,8 @@
 				"EXPO_PUBLIC_WEBVIEW_URL": "https://dev.depromeet.com",
 				"EXPO_PUBLIC_ROLLING_PAPER_URL": "https://dev-rolling-paper.depromeet.com",
 				"EXPO_PUBLIC_WEBVIEW_DEBUG": "true"
-			}
+			},
+			"channel": "development"
 		},
 		"preview": {
 			"environment": "preview",
@@ -24,7 +25,8 @@
 				"EXPO_PUBLIC_WEBVIEW_URL": "https://dev.depromeet.com",
 				"EXPO_PUBLIC_ROLLING_PAPER_URL": "https://dev-rolling-paper.depromeet.com",
 				"EXPO_PUBLIC_WEBVIEW_DEBUG": "true"
-			}
+			},
+			"channel": "preview"
 		},
 		"staging": {
 			"environment": "production",
@@ -33,7 +35,8 @@
 				"EXPO_PUBLIC_WEBVIEW_URL": "https://dev.depromeet.com",
 				"EXPO_PUBLIC_ROLLING_PAPER_URL": "https://dev-rolling-paper.depromeet.com",
 				"EXPO_PUBLIC_WEBVIEW_DEBUG": "true"
-			}
+			},
+			"channel": "staging"
 		},
 		"production": {
 			"environment": "production",
@@ -41,7 +44,8 @@
 			"env": {
 				"EXPO_PUBLIC_WEBVIEW_URL": "https://core.depromeet.com",
 				"EXPO_PUBLIC_ROLLING_PAPER_URL": "https://rolling-paper.depromeet.com"
-			}
+			},
+			"channel": "production"
 		}
 	},
 	"submit": {
