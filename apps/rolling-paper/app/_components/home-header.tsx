@@ -45,8 +45,7 @@ export function HomeHeader({ ref, showMyPage }: HomeHeaderProps) {
 			className={cn(
 				'bg-rp-night-950 text-rp-label-night data-over-guide:bg-rp-blush-50 group z-20 transition-[background-color,color] duration-200 ease-out data-over-guide:text-label-normal',
 				'supports-[((backdrop-filter:blur(8px))_or_(-webkit-backdrop-filter:blur(8px)))_and_(background-color:color-mix(in_oklab,white,transparent))]:data-over-guide:bg-rp-blush-50/86',
-				// Safari가 상단 바 색을 읽을 수 있도록 헤더 맨 위 12px에는 블러를 적용하지 않음.
-				'before:pointer-events-none before:absolute before:inset-x-0 before:top-3 before:bottom-0 before:-z-10',
+				'before:pointer-events-none before:absolute before:inset-0 before:-z-10',
 				'supports-[((backdrop-filter:blur(8px))_or_(-webkit-backdrop-filter:blur(8px)))_and_(background-color:color-mix(in_oklab,white,transparent))]:data-over-guide:before:backdrop-blur-sm',
 			)}
 			leftAddon={

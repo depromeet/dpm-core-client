@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
@@ -40,6 +40,8 @@ export const metadata: Metadata = {
 		],
 	},
 };
+
+export const viewport: Viewport = { viewportFit: 'cover', themeColor: '#02071c' };
 
 const eventDateFormatter = new Intl.DateTimeFormat('en-US', {
 	timeZone: 'Asia/Seoul',

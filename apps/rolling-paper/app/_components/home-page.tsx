@@ -90,10 +90,18 @@ export function HomePage({ eventStatus, eventPeriod, initialMember, isWarmup }: 
 			return;
 		}
 
+		const themeColor = isApp
+			? null
+			: document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+		const initialThemeColor = themeColor?.content;
 		let headerHeight = 0;
 		let heroObserver: IntersectionObserver | undefined;
 		const updateHeaderColor = (heroBottom: number) => {
-			header.toggleAttribute('data-over-guide', heroBottom <= headerHeight);
+			const isOverGuide = heroBottom <= headerHeight;
+			header.toggleAttribute('data-over-guide', isOverGuide);
+			if (themeColor) {
+				themeColor.content = isOverGuide ? '#ffebeb' : '#02071c';
+			}
 		};
 
 		const observeHero = () => {
@@ -123,8 +131,11 @@ export function HomePage({ eventStatus, eventPeriod, initialMember, isWarmup }: 
 		return () => {
 			headerObserver.disconnect();
 			heroObserver?.disconnect();
+			if (themeColor && initialThemeColor !== undefined) {
+				themeColor.content = initialThemeColor;
+			}
 		};
-	}, []);
+	}, [isApp]);
 
 	useEffect(() => {
 		if (!isApp || !canShowScreen) {
