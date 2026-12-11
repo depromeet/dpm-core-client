@@ -2,9 +2,9 @@ import { memo } from 'react';
 import { Txt } from '@depromeet/dpm-system';
 
 const notices = [
-	'보낸 롤페는 고치거나 지울 수 없어요',
-	'최대 200자까지 쓸 수 있어요',
-	'불쾌한 롤페는 신고할 수 있어요',
+	'보낸 롤링페이퍼는 고치거나 지울 수 없어요',
+	'롤링페이퍼는 최대 200자까지 쓸 수 있어요',
+	'불쾌한 롤링페이퍼는 신고할 수 있어요',
 ];
 
 export const HomeNotice = memo(function HomeNotice() {

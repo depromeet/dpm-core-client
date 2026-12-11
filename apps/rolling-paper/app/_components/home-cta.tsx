@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { Txt } from '@depromeet/dpm-system';
 
 import type { MyInfoResponse } from '@/shared/api/rolling-paper';
+import { DoubleChevronDown } from '@/shared/components/icons';
 import { Button } from '@/shared/components/ui';
 import { InvitationShareBottomSheet } from '@/shared/invitation';
 import { KakaoStartButton } from '@/shared/kakao';
@@ -12,18 +13,38 @@ import { cn } from '@/shared/utils';
 
 import styles from './home-page.module.css';
 
-const homeFooterClassName = cn('pt-7', styles.footerBackground);
-
 interface HomeCtaProps {
 	member: MyInfoResponse | null;
 	isBeforeEvent: boolean;
+	showGuideShortcut: boolean;
+	onGuideScroll: () => void;
 }
 
-export function HomeCta({ member, isBeforeEvent }: HomeCtaProps) {
+export function HomeCta({ member, isBeforeEvent, showGuideShortcut, onGuideScroll }: HomeCtaProps) {
+	const guideShortcut = (
+		<button
+			type="button"
+			aria-label="참여 방법 보기"
+			aria-controls="home-participation"
+			inert={!showGuideShortcut}
+			data-visible={showGuideShortcut}
+			onClick={onGuideScroll}
+			className="absolute inset-x-0 bottom-full grid h-17.5 place-items-center bg-[linear-gradient(transparent,var(--color-rp-blush-50))] opacity-0 data-[visible=true]:opacity-100 motion-safe:transition-opacity motion-safe:duration-250 motion-safe:ease-[ease-out] motion-reduce:transition-none"
+		>
+			<DoubleChevronDown
+				className={cn(
+					'text-rp-night-950 size-7.75',
+					showGuideShortcut && styles.guideShortcutBounce,
+				)}
+			/>
+		</button>
+	);
+
 	// 유저 확인하는동안 버튼 스켈레톤으로 보여주기
 	if (isBeforeEvent) {
 		return (
-			<AppLayout.Footer className={homeFooterClassName}>
+			<AppLayout.Footer className="bg-rp-blush-50">
+				{guideShortcut}
 				<Button type="button" variant="gradient" disabled>
 					이벤트 기간이 아니에요
 				</Button>
@@ -33,14 +54,16 @@ export function HomeCta({ member, isBeforeEvent }: HomeCtaProps) {
 
 	if (!member) {
 		return (
-			<AppLayout.Footer className={homeFooterClassName}>
+			<AppLayout.Footer className="bg-rp-blush-50">
+				{guideShortcut}
 				<KakaoStartButton />
 			</AppLayout.Footer>
 		);
 	}
 
 	return (
-		<AppLayout.Footer className={homeFooterClassName}>
+		<AppLayout.Footer className="bg-rp-blush-50">
+			{guideShortcut}
 			{/* GET /v1/rolling-papers/me의 isDeeper로 디퍼/외부인 화면을 분기 처리 */}
 			{member.isDeeper ? (
 				<Button asChild variant="navy">

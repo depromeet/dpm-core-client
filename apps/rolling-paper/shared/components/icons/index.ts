@@ -1,6 +1,7 @@
 export { Asterisk } from './asterisk';
 export { Check } from './check';
 export { ChevronDown } from './chevron-down';
+export { DoubleChevronDown } from './double-chevron-down';
 export { ChevronLeft } from './chevron-left';
 export { ChevronRight } from './chevron-right';
 export { CircleAlert } from './circle-alert';

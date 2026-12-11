@@ -1,21 +1,21 @@
-@supports ((backdrop-filter: blur(8px)) or (-webkit-backdrop-filter: blur(8px))) and
-	(background-color: color-mix(in oklab, white, transparent)) {
-	.header[data-over-guide] {
-		background-color: color-mix(in oklab, var(--color-rp-blush-50) 86%, transparent);
-		-webkit-backdrop-filter: blur(8px);
-		backdrop-filter: blur(8px);
+@media (prefers-reduced-motion: no-preference) {
+	.guideShortcutBounce {
+		animation: guideShortcutBounce 1.4s ease-in-out 350ms 2;
 	}
 }
 
-.hero {
-	/* AppLayout.Header가 히어로 밖에서 고정돼도 배경과 눈의 시작 위치를 유지합니다. */
-	--home-header-height: calc(3rem + var(--spacing-safe-area-top));
-	margin-block-start: calc(-1 * var(--home-header-height));
-	padding-block-start: var(--home-header-height);
-}
+@keyframes guideShortcutBounce {
+	0%,
+	70%,
+	100% {
+		transform: translateY(0);
+	}
 
-.footerBackground {
-	background-image:
-		linear-gradient(180deg in srgb, transparent, var(--color-rp-blush-50) 10.6%),
-		linear-gradient(180deg in srgb, transparent, var(--color-rp-blush-400) 25%);
+	24% {
+		transform: translateY(5px);
+	}
+
+	44% {
+		transform: translateY(-2px);
+	}
 }

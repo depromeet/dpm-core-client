@@ -14,8 +14,6 @@ import {
 	useOpenExternalUrl,
 } from '@/shared/webview';
 
-import styles from './home-page.module.css';
-
 const subscribeToHydration = () => () => {};
 const getClientSnapshot = () => true;
 const getServerSnapshot = () => false;
@@ -45,13 +43,14 @@ export function HomeHeader({ ref, showMyPage }: HomeHeaderProps) {
 		<AppLayout.Header
 			ref={ref}
 			className={cn(
-				'bg-rp-night-950 text-rp-label-night data-[over-guide]:bg-rp-blush-50 group z-20 transition-[background-color,color] duration-200 ease-out data-[over-guide]:text-label-normal',
-				styles.header,
+				'bg-rp-night-950 text-rp-label-night data-over-guide:bg-rp-blush-50 group z-20 transition-[background-color,color] duration-200 ease-out data-over-guide:text-label-normal',
+				'supports-[((backdrop-filter:blur(8px))_or_(-webkit-backdrop-filter:blur(8px)))_and_(background-color:color-mix(in_oklab,white,transparent))]:data-over-guide:bg-rp-blush-50/86',
+				'supports-[((backdrop-filter:blur(8px))_or_(-webkit-backdrop-filter:blur(8px)))_and_(background-color:color-mix(in_oklab,white,transparent))]:data-over-guide:backdrop-blur-sm',
 			)}
 			leftAddon={
 				showBackButton ? (
 					<AppLayout.Header.Back
-						className="text-rp-label-night-assistive flex size-11 items-center transition-colors duration-200 ease-out group-data-[over-guide]:text-label-normal"
+						className="text-rp-label-night-assistive flex size-11 items-center transition-colors duration-200 ease-out group-data-over-guide:text-label-normal"
 						onBack={closeRollingPaper}
 						disabled={!canClose}
 						aria-label="뒤로가기"

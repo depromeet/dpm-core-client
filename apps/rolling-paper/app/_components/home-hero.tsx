@@ -18,9 +18,9 @@ export function HomeHero({ eventPeriod, mailboxPosterRef, shouldAnimateMailbox }
 	const showAnimatedMailbox = shouldAnimateMailbox && isMailboxLoaded;
 
 	return (
-		<AppLayoutContent className="text-rp-label-kv items-center gap-3 pt-2 text-center">
+		<AppLayoutContent className="text-rp-label-kv h-full items-center justify-between gap-2 text-center">
 			<HomeSnowfall />
-			<div className="flex flex-col items-center gap-4 px-4">
+			<div className="flex shrink-0 flex-col items-center gap-4 px-4">
 				<Txt
 					variant="caption1"
 					weight="semibold"
@@ -40,14 +40,17 @@ export function HomeHero({ eventPeriod, mailboxPosterRef, shouldAnimateMailbox }
 				</Txt>
 			</div>
 
-			<div className="relative -z-2 w-full max-w-93.75">
+			<div className="relative -z-2 min-h-0 w-full max-w-107.75 flex-[0_1_450px]">
 				<Image
 					ref={mailboxPosterRef}
 					src="/mailbox-first-frame.webp"
 					alt=""
 					width={375}
 					height={380}
-					className={cn('h-auto w-full', showAnimatedMailbox && 'invisible')}
+					className={cn(
+						'absolute inset-0 h-full w-full object-contain object-bottom',
+						showAnimatedMailbox && 'invisible',
+					)}
 					loading="eager"
 					fetchPriority="high"
 					unoptimized
@@ -58,7 +61,10 @@ export function HomeHero({ eventPeriod, mailboxPosterRef, shouldAnimateMailbox }
 						alt=""
 						width={375}
 						height={380}
-						className={cn('absolute inset-0 h-auto w-full', !showAnimatedMailbox && 'invisible')}
+						className={cn(
+							'absolute inset-0 h-full w-full object-contain object-bottom',
+							!showAnimatedMailbox && 'invisible',
+						)}
 						loading="eager"
 						unoptimized
 						onLoad={(event) => setIsMailboxLoaded(event.currentTarget.naturalWidth > 0)}
