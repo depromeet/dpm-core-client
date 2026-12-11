@@ -1,0 +1,12 @@
+@media (prefers-reduced-motion: no-preference) {
+	.message {
+		animation: reveal-message 0.5s ease-in-out 1.75s backwards;
+	}
+}
+
+@keyframes reveal-message {
+	from {
+		opacity: 0;
+		transform: translateY(0.625rem);
+	}
+}
