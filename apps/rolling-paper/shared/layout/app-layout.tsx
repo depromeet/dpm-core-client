@@ -227,7 +227,7 @@ function AppLayoutFooter({ className, children, ...props }: AppLayoutFooterProps
 				{...props}
 				ref={footerRef}
 				className={cn(
-					'pointer-events-none fixed inset-x-0 right-(--removed-body-scroll-bar-size,0px) bottom-0 z-20 gap-1.5 pb-[max(1.25rem,var(--spacing-safe-area-bottom))]',
+					'pointer-events-none fixed inset-x-0 right-(--removed-body-scroll-bar-size,0px) bottom-0 z-20 gap-1.5 pb-[calc(1.25rem+var(--app-layout-footer-safe-area-padding))]',
 					styles.footer,
 					className,
 				)}

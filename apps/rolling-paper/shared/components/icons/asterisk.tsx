@@ -3,8 +3,8 @@ import type { ComponentProps } from 'react';
 export function Asterisk(props: ComponentProps<'svg'>) {
 	return (
 		<svg
-			width="56"
-			height="56"
+			width="24"
+			height="24"
 			viewBox="0 0 56 56"
 			fill="none"
 			stroke="currentColor"

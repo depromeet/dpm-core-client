@@ -1,5 +1,6 @@
 .layout {
 	--app-layout-footer-height: 0px;
+	--app-layout-footer-safe-area-padding: max(0px, var(--spacing-safe-area-bottom) - 1.25rem);
 }
 
 :where(.content):not(:where(.content .content)) {

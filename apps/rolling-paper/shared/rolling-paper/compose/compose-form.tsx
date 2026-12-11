@@ -334,7 +334,7 @@ export function ComposeForm({ target, recipientName, senderName }: ComposeFormPr
 							variant="caption1"
 							className="text-rp-label-night-assistive flex w-full items-center gap-1 text-xs/4 tracking-[-0.01em]"
 						>
-							<CircleAlert className="shrink-0" />
+							<CircleAlert className="size-3.25 shrink-0" />
 							실명으로 보내지고, 보낸 뒤에는 고치거나 삭제할 수 없어요
 						</Txt>
 					</section>

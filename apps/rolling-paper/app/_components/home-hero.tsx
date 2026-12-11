@@ -1,67 +1,77 @@
-import type { Ref } from 'react';
+import Image from 'next/image';
+import { useState, type Ref } from 'react';
 import { Txt } from '@depromeet/dpm-system';
 
-import { Snowfall } from '@/shared/components';
 import { AppLayoutContent } from '@/shared/layout';
+import { cn } from '@/shared/utils';
 
-import type { MailBoxFormat } from '../_utils/get-mailbox-format';
-
-const mailboxVideoSources = {
-	hevc: '/mailbox-540-hevc-261206.mp4',
-	webm: '/mailbox-540-vp9-261206.webm',
-};
+import { HomeSnowfall } from './home-snowfall';
 
 interface HomeHeroProps {
-	mailboxFormat: MailBoxFormat;
 	eventPeriod: string;
-	mailboxVideoRef: Ref<HTMLVideoElement>;
-	shouldPlayMailbox: boolean;
+	mailboxPosterRef: Ref<HTMLImageElement>;
+	shouldAnimateMailbox: boolean;
 }
 
-export function HomeHero({
-	mailboxFormat,
-	eventPeriod,
-	mailboxVideoRef,
-	shouldPlayMailbox,
-}: HomeHeroProps) {
-	return (
-		<AppLayoutContent className="text-rp-label-kv text-center">
-			<Snowfall />
-			<Txt
-				variant="caption1"
-				weight="bold"
-				className="bg-rp-cream-a14 mx-auto w-fit rounded-full px-2 py-1"
-			>
-				{eventPeriod}
-			</Txt>
-			<Txt variant="headline1" weight="bold" className="mx-auto my-2.5 w-fit whitespace-pre-line">
-				메리크리스마스!
-				<br />
-				롤링페이퍼 쓰기
-			</Txt>
-			<Txt
-				variant="body2"
-				weight="medium"
-				className="mx-auto w-fit wrap-break-word whitespace-pre-line"
-			>
-				디프만에서의 크리스마스를 기념해
-				<br />
-				말하지 못한 따뜻한 마음을 전해보세요
-			</Txt>
+export function HomeHero({ eventPeriod, mailboxPosterRef, shouldAnimateMailbox }: HomeHeroProps) {
+	const [isMailboxLoaded, setIsMailboxLoaded] = useState(false);
+	const showAnimatedMailbox = shouldAnimateMailbox && isMailboxLoaded;
 
-			<video
-				ref={mailboxVideoRef}
-				aria-hidden="true"
-				width={540}
-				height={548}
-				className="mx-auto h-auto w-full max-w-81.25"
-				poster="/mailbox.webp"
-				src={shouldPlayMailbox ? mailboxVideoSources[mailboxFormat] : undefined}
-				autoPlay={shouldPlayMailbox}
-				muted
-				loop
-				playsInline
-			/>
+	return (
+		<AppLayoutContent className="text-rp-label-kv h-full items-center justify-between gap-2 text-center">
+			<HomeSnowfall />
+			<div className="flex shrink-0 flex-col items-center gap-4 px-4">
+				<Txt
+					variant="caption1"
+					weight="semibold"
+					className="bg-rp-cream-a14 rounded-full px-2 py-1"
+				>
+					{eventPeriod}
+				</Txt>
+				<Txt variant="headline1" weight="bold">
+					메리크리스마스!
+					<br />
+					롤링페이퍼 쓰기
+				</Txt>
+				<Txt variant="body2" weight="medium">
+					디프만에서의 크리스마스를 기념해
+					<br />
+					말하지 못한 따뜻한 마음을 전해보세요
+				</Txt>
+			</div>
+
+			<div className="relative -z-2 min-h-0 w-full max-w-107.75 flex-[0_1_450px]">
+				<Image
+					ref={mailboxPosterRef}
+					src="/mailbox-first-frame.webp"
+					alt=""
+					width={375}
+					height={380}
+					className={cn(
+						'absolute inset-0 h-full w-full object-contain object-bottom',
+						showAnimatedMailbox && 'invisible',
+					)}
+					loading="eager"
+					fetchPriority="high"
+					unoptimized
+				/>
+				{shouldAnimateMailbox ? (
+					<Image
+						src="/mailbox.gif"
+						alt=""
+						width={375}
+						height={380}
+						className={cn(
+							'absolute inset-0 h-full w-full object-contain object-bottom',
+							!showAnimatedMailbox && 'invisible',
+						)}
+						loading="eager"
+						unoptimized
+						onLoad={(event) => setIsMailboxLoaded(event.currentTarget.naturalWidth > 0)}
+						onError={() => setIsMailboxLoaded(false)}
+					/>
+				) : null}
+			</div>
 		</AppLayoutContent>
 	);
 }

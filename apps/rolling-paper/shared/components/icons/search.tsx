@@ -3,8 +3,8 @@ import type { ComponentProps } from 'react';
 export function Search(props: ComponentProps<'svg'>) {
 	return (
 		<svg
-			width="17"
-			height="17"
+			width="24"
+			height="24"
 			viewBox="0 0 16.5003 16.5003"
 			fill="currentColor"
 			aria-hidden="true"

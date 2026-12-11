@@ -112,7 +112,7 @@ export function MemberFilter({ kind, options, disabled, value, onApply }: Member
 							label="닫기"
 							variant="ghost"
 							size="sm"
-							icon={<Close className="text-label-assistive" />}
+							icon={<Close className="size-4 text-label-assistive" />}
 						/>
 					</DrawerClose>
 				</DrawerHeader>
@@ -136,7 +136,7 @@ export function MemberFilter({ kind, options, disabled, value, onApply }: Member
 						type="button"
 						label="필터 초기화"
 						className="rounded-md bg-background-strong hover:bg-background-heavy"
-						icon={<RotateCw className="text-label-assistive" />}
+						icon={<RotateCw className="size-5 text-label-assistive" />}
 						onClick={() => setDraft({ values: [], isMyTeamOnly: false })}
 					/>
 					<Button

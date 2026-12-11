@@ -2,7 +2,7 @@ import type { ComponentProps } from 'react';
 
 export function Check(props: ComponentProps<'svg'>) {
 	return (
-		<svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true" {...props}>
+		<svg width="24" height="24" viewBox="0 0 12 12" fill="none" aria-hidden="true" {...props}>
 			<path
 				d="M2.5 6L5 8.5L9.5 3.5"
 				stroke="currentColor"

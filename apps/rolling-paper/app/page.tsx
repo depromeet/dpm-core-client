@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
@@ -12,7 +12,6 @@ import { getQueryClient } from '@/shared/tanstack';
 import { isRollingPaperWarmupUserAgent, parseDPMAppUserAgent } from '@/shared/webview/browser';
 
 import { HomePage } from './_components';
-import { getMailBoxFormat } from './_utils/get-mailbox-format';
 
 const homeUrl = 'https://rolling-paper.depromeet.com/';
 const title = '디프만 롤링페이퍼';
@@ -30,8 +29,19 @@ export const metadata: Metadata = {
 		title,
 		description,
 		url: homeUrl,
+		images: [
+			{
+				url: new URL('/og-image.png', homeUrl),
+				width: 1200,
+				height: 630,
+				type: 'image/png',
+				alt: title,
+			},
+		],
 	},
 };
+
+export const viewport: Viewport = { viewportFit: 'cover', themeColor: '#02071c' };
 
 const eventDateFormatter = new Intl.DateTimeFormat('en-US', {
 	timeZone: 'Asia/Seoul',
@@ -51,9 +61,8 @@ export default async function Page({ searchParams }: PageProps) {
 	}
 
 	const queryClient = getQueryClient();
-	const [event, mailboxFormat, cookieStore, requestHeaders] = await Promise.all([
+	const [event, cookieStore, requestHeaders] = await Promise.all([
 		queryClient.query(rollingPaperQueries.event),
-		getMailBoxFormat(),
 		cookies(),
 		headers(),
 	]);
@@ -97,12 +106,11 @@ export default async function Page({ searchParams }: PageProps) {
 	const endDate = eventDateFormatter.format(new Date(event.endAt)).replace('/', '.');
 
 	return (
-		<AppLayout className="bg-rp-background-blush [--app-layout-document-color:var(--color-rp-night-950)]">
+		<AppLayout className="bg-rp-blush-50 [--app-layout-document-color:var(--color-rp-night-950)]">
 			<HydrationBoundary state={dehydrate(queryClient)}>
 				<HomePage
-					mailboxFormat={mailboxFormat}
 					eventStatus={event.status}
-					eventPeriod={`${startDate} - ${endDate}`}
+					eventPeriod={`${startDate} – ${endDate}`}
 					initialMember={initialMember}
 					isWarmup={isWarmup}
 				/>

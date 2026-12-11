@@ -21,7 +21,7 @@ export function MemberResults({ members }: MemberResultsProps) {
 	if (members.length === 0) {
 		return (
 			<div className="flex flex-1 flex-col items-center justify-center gap-2 p-4 text-center">
-				<Asterisk className="text-icon-strong opacity-20" />
+				<Asterisk className="size-14 text-icon-strong opacity-20" />
 				<Txt variant="body1" weight="medium" className="text-label-assistive">
 					조건에 맞는 멤버를 찾을 수 없어요
 				</Txt>

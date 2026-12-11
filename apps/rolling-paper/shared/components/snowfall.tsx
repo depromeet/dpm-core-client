@@ -1,29 +1,62 @@
-import { memo, type CSSProperties } from 'react';
+import { memo, type CSSProperties, type Ref } from 'react';
 
+import { cn } from '../utils';
 import styles from './snowfall.module.css';
 
-const snowflakes = Array.from({ length: 20 }, (_, index) => {
-	const progress = ((index * 29 + 7) % 97) / 97;
-	const duration = 9 + (index % 5) * 2;
-	const size = 2 + (index % 4);
+interface Snowflake {
+	left: number;
+	progress: number;
+	size: number;
+	opacity: number;
+	blur: number;
+}
+
+interface SnowfallProps {
+	className?: string;
+	flakes?: readonly Snowflake[];
+	ref?: Ref<HTMLDivElement>;
+}
+
+const defaultSnowflakes = Array.from({ length: 20 }, (_, index) => {
+	const size = 8 + (index % 4);
 
 	return {
-		left: `${3 + ((index * 37 + 11) % 94)}%`,
-		opacity: index % 3 === 0 ? 0.65 : 0.35,
-		'--size': `${size}px`,
-		'--blur': size < 4 ? '1.5px' : '0.6px',
-		'--position': `${progress * 100}%`,
-		'--duration': `${duration}s`,
-		'--delay': `${-progress * duration}s`,
-	} as CSSProperties;
+		left: 3 + ((index * 37 + 11) % 94),
+		progress: ((index * 29 + 7) % 97) / 97,
+		size,
+		opacity: 0.45,
+		blur: size < 10 ? 1.5 : 0.6,
+	};
 });
 
-export const Snowfall = memo(function Snowfall() {
+export const Snowfall = memo(function Snowfall({
+	className,
+	flakes = defaultSnowflakes,
+	ref,
+}: SnowfallProps) {
 	return (
-		<div className="pointer-events-none fixed inset-0 -z-1 overflow-hidden" aria-hidden="true">
-			{snowflakes.map((style) => (
-				<span key={style.left} className={styles.flake} style={style} />
-			))}
+		<div
+			ref={ref}
+			className={cn(
+				'text-rp-cream pointer-events-none fixed inset-0 -z-1 overflow-hidden',
+				className,
+			)}
+			aria-hidden="true"
+		>
+			{flakes.map(({ left, progress, size, opacity, blur }, index) => {
+				const duration = 9 + (index % 5) * 2;
+				const style = {
+					left: `${left}%`,
+					opacity,
+					'--size': `${size}px`,
+					'--blur': `${blur}px`,
+					'--position': `${progress * 100}%`,
+					'--duration': `${duration}s`,
+					'--delay': `${-progress * duration}s`,
+				} as CSSProperties;
+
+				return <span key={`${left}-${progress}`} className={styles.flake} style={style} />;
+			})}
 		</div>
 	);
 });
