@@ -160,8 +160,9 @@ export function HomePage({ eventStatus, eventPeriod, initialMember, isWarmup }: 
 				ref={heroRef}
 				className={cn(
 					'relative isolate bg-(image:--background-image-rp-kv)',
-					// 고정 헤더는 히어로 배경 위에 겹치고, 푸터 높이에서 70px 화살표 영역은 제외됨.
-					'-mt-(--home-header-height) h-[calc(100dvh-var(--app-layout-footer-height))] min-h-[calc(var(--home-header-height)+300px)] pt-(--home-header-height) [--home-header-height:calc(3rem+var(--spacing-safe-area-top))]',
+					// 헤더는 히어로 위에 겹치고 푸터 높이에는 화살표가 포함되지 않음.
+					// 브라우저 툴바가 접힐 때 늘어나는 푸터 여백은 히어로 높이에 반영하지 않음.
+					'-mt-(--home-header-height) h-[calc(100svh-var(--app-layout-footer-height)+min(100lvh-100svh,var(--app-layout-footer-safe-area-padding)))] min-h-[calc(var(--home-header-height)+300px)] pt-(--home-header-height) [--home-header-height:calc(3rem+var(--spacing-safe-area-top))]',
 				)}
 			>
 				<HomeHero
