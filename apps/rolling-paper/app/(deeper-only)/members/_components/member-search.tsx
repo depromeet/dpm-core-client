@@ -71,7 +71,7 @@ export function MemberSearch() {
 							className="pr-11 text-base placeholder:text-sm"
 							onChange={(event) => setQuery(event.currentTarget.value)}
 						/>
-						<Search className="pointer-events-none absolute top-1/2 right-4.5 -translate-y-1/2 text-label-assistive" />
+						<Search className="pointer-events-none absolute top-1/2 right-4.5 size-4.25 -translate-y-1/2 text-label-assistive" />
 					</div>
 					<div className="flex items-center justify-between gap-2">
 						<div className="flex shrink-0 items-center gap-0.5">

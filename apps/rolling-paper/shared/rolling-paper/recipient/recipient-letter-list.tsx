@@ -35,7 +35,7 @@ export function RecipientLetterList({ name, letters, receivedCount }: RecipientL
 						onChange={(event) => setShowOnlyMine(event.currentTarget.checked)}
 					/>
 					<span className="bg-rp-navy text-rp-sora-muted peer-checked:bg-rp-sora peer-checked:text-rp-navy peer-focus-visible:outline-rp-sora grid size-4.5 place-items-center rounded-full peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 forced-colors:hidden">
-						<Check />
+						<Check className="size-3" />
 					</span>
 				</label>
 			</div>

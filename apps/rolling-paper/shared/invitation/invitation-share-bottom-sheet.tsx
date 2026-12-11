@@ -156,7 +156,7 @@ export function InvitationShareBottomSheet({
 						className="flex flex-col items-center gap-2 text-sm text-label-tertiary disabled:opacity-40"
 					>
 						<span className="text-rp-night-900 grid size-14 place-items-center rounded-full border border-line-normal bg-background-normal">
-							<LinkIcon />
+							<LinkIcon className="size-5" />
 						</span>
 						링크 복사
 					</button>

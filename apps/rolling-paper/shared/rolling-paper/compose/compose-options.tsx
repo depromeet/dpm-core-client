@@ -65,7 +65,7 @@ export function ComposeOptions({
 								className="inset-ring-rp-accent-normal pointer-events-none absolute inset-0 hidden rounded-xl inset-ring-3 peer-checked:block"
 							>
 								<span className="bg-rp-sora text-rp-label-on-sora absolute top-2 right-2 grid size-4.5 place-items-center rounded-full">
-									<Check />
+									<Check className="size-3" />
 								</span>
 							</span>
 						</label>
