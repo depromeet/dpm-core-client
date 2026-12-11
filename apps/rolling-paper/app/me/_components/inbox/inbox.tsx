@@ -21,7 +21,7 @@ import { CLARITY_ACTION_ID } from '@/shared/constants/clarity';
 import { useMyInfo } from '@/shared/hooks';
 import { InvitationShareBottomSheet } from '@/shared/invitation';
 import { AppLayout } from '@/shared/layout';
-import { useClarity } from '@/shared/providers/rolling-paper-clarity-adapter';
+import { useClarity } from '@/shared/providers/clarity';
 import { useAppSessionReady } from '@/shared/webview';
 import { notifyScreenReady } from '@/shared/webview/notify-screen-ready';
 

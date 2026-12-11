@@ -9,7 +9,7 @@ import { CLARITY_ACTION_ID } from '@/shared/constants/clarity';
 import { InvitationShareBottomSheet } from '@/shared/invitation';
 import { KakaoStartButton } from '@/shared/kakao';
 import { AppLayout } from '@/shared/layout';
-import { useClarity } from '@/shared/providers/rolling-paper-clarity-adapter';
+import { useClarity } from '@/shared/providers/clarity';
 import { cn } from '@/shared/utils';
 
 const homeFooterBackground = 'bg-(image:--background-image-rp-footer-blush)';

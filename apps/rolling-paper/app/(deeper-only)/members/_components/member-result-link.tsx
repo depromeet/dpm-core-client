@@ -4,7 +4,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 
 import { CLARITY_ACTION_ID } from '@/shared/constants/clarity';
-import { useClarity } from '@/shared/providers/rolling-paper-clarity-adapter';
+import { useClarity } from '@/shared/providers/clarity';
 
 interface MemberResultLinkProps {
 	memberId: number;

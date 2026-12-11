@@ -13,10 +13,7 @@ interface RollingPaperClarityAdapterProps extends PropsWithChildren {
 	projectId: string;
 }
 
-export function RollingPaperClarityAdapter({
-	projectId,
-	children,
-}: RollingPaperClarityAdapterProps) {
+export function Clarity({ projectId, children }: RollingPaperClarityAdapterProps) {
 	const pathname = usePathname();
 	const pageId = getClarityPageId(pathname);
 

@@ -1,8 +1,8 @@
 import type { PropsWithChildren } from 'react';
-import { GoogleAnalytics } from '@next/third-parties/google';
 
 import { env } from '../config';
-import { RollingPaperClarityAdapter } from './rolling-paper-clarity-adapter';
+import { Clarity } from './clarity';
+import { GoogleAnalytics } from './google-analytics';
 
 const isVercelProduction = env.VERCEL_ENV === 'production';
 
@@ -10,15 +10,12 @@ const CLARITY_PROJECT_ID = 'zqflbfg89d';
 
 export function AnalyticsProvider({ children }: PropsWithChildren) {
 	if (isVercelProduction) {
-		return (
-			<>
-				<RollingPaperClarityAdapter projectId={CLARITY_PROJECT_ID}>
-					{children}
-				</RollingPaperClarityAdapter>
-				<GoogleAnalytics gaId="G-PY3XXWJ5DZ" />
-			</>
-		);
+		return <Clarity projectId={CLARITY_PROJECT_ID}>{children}</Clarity>;
 	}
 
 	return children;
+}
+
+export function ProductionGoogleAnalytics() {
+	return isVercelProduction ? <GoogleAnalytics /> : null;
 }
