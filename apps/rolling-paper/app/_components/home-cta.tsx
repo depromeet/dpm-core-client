@@ -6,10 +6,10 @@ import { Txt } from '@depromeet/dpm-system';
 import type { MyInfoResponse } from '@/shared/api/rolling-paper';
 import { Button } from '@/shared/components/ui';
 import { CLARITY_ACTION_ID } from '@/shared/constants/clarity';
-import { InvitationShareBottomSheet } from '@/shared/invitation';
+import { InvitationShareTrigger } from '@/shared/invitation';
 import { KakaoStartButton } from '@/shared/kakao';
 import { AppLayout } from '@/shared/layout';
-import { useClarity } from '@/shared/providers/rolling-paper-clarity-adapter';
+import { useClarity } from '@/shared/providers/clarity';
 import { cn } from '@/shared/utils';
 
 const homeFooterBackground = 'bg-(image:--background-image-rp-footer-blush)';
@@ -51,11 +51,11 @@ export function HomeCta({ member, isBeforeEvent }: HomeCtaProps) {
 					</Link>
 				</Button>
 			) : (
-				<InvitationShareBottomSheet memberName={member.name}>
+				<InvitationShareTrigger>
 					<Button type="button" variant="navy">
 						초대장 보내기
 					</Button>
-				</InvitationShareBottomSheet>
+				</InvitationShareTrigger>
 			)}
 			<Button asChild variant="sora" className="gap-1">
 				<Link href="/me" onClick={() => track(CLARITY_ACTION_ID.RP_EVENT.INBOX_CLICK)}>

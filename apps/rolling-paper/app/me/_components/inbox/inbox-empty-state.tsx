@@ -3,7 +3,7 @@ import { Txt } from '@depromeet/dpm-system';
 
 import emptyMailbox from '@/public/empty-mailbox.webp';
 import { Button } from '@/shared/components/ui';
-import { InvitationShareBottomSheet } from '@/shared/invitation';
+import { InvitationShareTrigger } from '@/shared/invitation';
 
 interface InboxEmptyStateProps {
 	isReceived: boolean;
@@ -20,11 +20,11 @@ export function InboxEmptyState({ isReceived, memberName }: InboxEmptyStateProps
 				초대장을 보내면 친구가 써줄 수 있어요
 			</Txt>
 			{memberName !== undefined ? (
-				<InvitationShareBottomSheet memberName={memberName}>
+				<InvitationShareTrigger>
 					<Button type="button" variant="gradient" className="w-full">
 						초대장 보내기
 					</Button>
-				</InvitationShareBottomSheet>
+				</InvitationShareTrigger>
 			) : null}
 		</div>
 	);

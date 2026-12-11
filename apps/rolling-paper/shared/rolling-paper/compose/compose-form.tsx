@@ -18,7 +18,7 @@ import { Button, Dialog, DialogClose, DialogTitle, DialogTrigger } from '@/share
 import { CLARITY_ACTION_ID } from '@/shared/constants/clarity';
 import { getInvitationRollingPapersPath } from '@/shared/invitation';
 import { AppLayout } from '@/shared/layout';
-import { useClarity } from '@/shared/providers/rolling-paper-clarity-adapter';
+import { useClarity } from '@/shared/providers/clarity';
 import { LetterDialogContent, LetterPaperCard, type LetterPaper } from '@/shared/rolling-paper';
 import { cn } from '@/shared/utils';
 

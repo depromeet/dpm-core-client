@@ -11,7 +11,7 @@ import { RouteError, Snowfall } from '@/shared/components';
 import { Skeleton } from '@/shared/components/ui';
 import { CLARITY_ACTION_ID } from '@/shared/constants/clarity';
 import { AppLayout } from '@/shared/layout';
-import { useClarity } from '@/shared/providers/rolling-paper-clarity-adapter';
+import { useClarity } from '@/shared/providers/clarity';
 
 import type { RecipientTarget } from '../recipient-target';
 import { RecipientLetterList } from './recipient-letter-list';

@@ -4,7 +4,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 
 import { ChevronLeft, Share } from '@/shared/components/icons';
-import { InvitationShareBottomSheet } from '@/shared/invitation';
+import { InvitationShareTrigger } from '@/shared/invitation';
 import { AppLayout } from '@/shared/layout';
 import { useAppConfig, useBridgeStatus, useBridgeStore } from '@/shared/webview';
 
@@ -44,7 +44,7 @@ export function InboxHeader({ children, memberName }: InboxHeaderProps) {
 			}
 			rightAddon={
 				memberName !== undefined ? (
-					<InvitationShareBottomSheet memberName={memberName}>
+					<InvitationShareTrigger>
 						<button
 							type="button"
 							aria-label="초대장 공유"
@@ -52,7 +52,7 @@ export function InboxHeader({ children, memberName }: InboxHeaderProps) {
 						>
 							<Share aria-hidden="true" />
 						</button>
-					</InvitationShareBottomSheet>
+					</InvitationShareTrigger>
 				) : null
 			}
 		>

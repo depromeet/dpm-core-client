@@ -8,7 +8,7 @@ import {
 	type DPMAppInfo,
 } from '@/shared/webview';
 
-import { AnalyticsProvider } from './analytics-provider';
+import { AnalyticsProvider, ProductionGoogleAnalytics } from './analytics-provider';
 import { ToastProvider } from './toast-provider';
 
 interface ProvidersProps {
@@ -23,7 +23,10 @@ export function Providers({ appConfig, children }: ProvidersProps) {
 				<TanstckProvider>
 					<BridgeProvider>
 						<ToastProvider />
-						<AppSessionBootstrap>{children}</AppSessionBootstrap>
+						<AppSessionBootstrap>
+							<ProductionGoogleAnalytics />
+							{children}
+						</AppSessionBootstrap>
 					</BridgeProvider>
 				</TanstckProvider>
 			</AppConfigProvider>

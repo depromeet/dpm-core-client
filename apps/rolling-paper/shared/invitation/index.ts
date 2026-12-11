@@ -4,5 +4,6 @@ export {
 	getInvitationRollingPapersPath,
 	getInvitationTitle,
 	invitationImageSize,
+	invitationShareMessage,
 } from './invitation';
-export { InvitationShareBottomSheet } from './invitation-share-bottom-sheet';
+export { InvitationShareTrigger } from './invitation-share-trigger';
