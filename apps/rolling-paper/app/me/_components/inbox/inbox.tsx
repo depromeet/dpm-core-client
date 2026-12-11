@@ -19,7 +19,7 @@ import { RouteError } from '@/shared/components';
 import { Button, Skeleton } from '@/shared/components/ui';
 import { CLARITY_ACTION_ID } from '@/shared/constants/clarity';
 import { useMyInfo } from '@/shared/hooks';
-import { InvitationShareBottomSheet } from '@/shared/invitation';
+import { InvitationShareTrigger } from '@/shared/invitation';
 import { AppLayout } from '@/shared/layout';
 import { useClarity } from '@/shared/providers/clarity';
 import { useAppSessionReady } from '@/shared/webview';
@@ -241,11 +241,11 @@ const InboxTabs = memo(function InboxTabs({
 			</Tabs>
 			{shouldShowShareFooter ? (
 				<AppLayout.Footer className="bg-(image:--background-image-rp-footer-night) pt-5">
-					<InvitationShareBottomSheet memberName={memberName}>
+					<InvitationShareTrigger>
 						<Button type="button" variant="gradient">
 							나도 초대장 보내기
 						</Button>
-					</InvitationShareBottomSheet>
+					</InvitationShareTrigger>
 				</AppLayout.Footer>
 			) : null}
 		</div>

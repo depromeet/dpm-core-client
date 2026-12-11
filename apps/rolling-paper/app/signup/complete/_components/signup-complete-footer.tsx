@@ -5,7 +5,7 @@ import { Txt } from '@depromeet/dpm-system';
 
 import { Button } from '@/shared/components/ui';
 import { useHasMounted } from '@/shared/hooks';
-import { InvitationShareBottomSheet } from '@/shared/invitation';
+import { InvitationShareTrigger } from '@/shared/invitation';
 import { AppLayout } from '@/shared/layout';
 import { getSignupInvitationPath } from '@/shared/rolling-paper';
 
@@ -26,11 +26,11 @@ export function SignupCompleteFooter() {
 						<Link href={`${invitationPath}/rolling-papers/write`}>롤링페이퍼 쓰기</Link>
 					</Button>
 				) : (
-					<InvitationShareBottomSheet>
+					<InvitationShareTrigger>
 						<Button type="button" variant="gradient">
 							초대장 보내기
 						</Button>
-					</InvitationShareBottomSheet>
+					</InvitationShareTrigger>
 				)}
 
 				<Link
