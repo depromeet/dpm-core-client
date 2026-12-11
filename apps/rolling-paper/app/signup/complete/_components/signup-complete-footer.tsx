@@ -23,7 +23,7 @@ export function SignupCompleteFooter() {
 			<>
 				{invitationPath ? (
 					<Button asChild variant="gradient">
-						<Link href={`${invitationPath}/rolling-papers/write`}>롤링페이퍼 쓰기</Link>
+						<Link href={`${invitationPath}/rolling-papers`}>롤링페이퍼 보러가기</Link>
 					</Button>
 				) : (
 					<InvitationShareTrigger>
