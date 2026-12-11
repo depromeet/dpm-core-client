@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 import { toast, Txt } from '@depromeet/dpm-system';
 
-import mailbox from '@/public/mailbox.webp';
+import loadingLetterFallback from '@/public/animations/loading-letter-fallback.png';
 import { env } from '@/shared/config';
 import { consumeKakaoLoginReturnPath } from '@/shared/kakao';
 
@@ -68,7 +68,14 @@ export function KakaoLoginCallback({ isAuthenticated }: KakaoLoginCallbackProps)
 		<div className="flex flex-1 flex-col items-center justify-center gap-7 px-6 py-10">
 			<div className="relative isolate w-full max-w-44">
 				<div className="bg-rp-night-700/60 pointer-events-none absolute inset-5 -z-10 rounded-full blur-2xl" />
-				<Image src={mailbox} alt="" width={176} height={179} className="h-auto w-full" priority />
+				<picture>
+					<source
+						media="(prefers-reduced-motion: no-preference)"
+						srcSet="/animations/loading-letter.webp"
+						type="image/webp"
+					/>
+					<Image src={loadingLetterFallback} alt="" className="h-auto w-full" unoptimized />
+				</picture>
 			</div>
 			<div className="flex items-center justify-center gap-2.5 text-center">
 				<label className="sr-only">
