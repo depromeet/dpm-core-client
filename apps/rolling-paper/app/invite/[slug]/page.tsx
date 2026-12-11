@@ -8,6 +8,7 @@ import {
 	getInvitationImagePath,
 	getInvitationTitle,
 	invitationImageSize,
+	invitationShareMessage,
 } from '@/shared/invitation';
 import { AppLayout, AppLayoutContent } from '@/shared/layout';
 import { parseDPMAppUserAgent } from '@/shared/webview/browser';
@@ -19,8 +20,6 @@ import { getInvitationPreview } from './_utils/get-invitation-preview';
 interface PageProps {
 	params: Promise<{ slug: string }>;
 }
-
-const description = '올해가 가기 전 말하지 못한 따뜻한 마음을 전해보세요';
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
 	const [{ slug }, requestHeaders] = await Promise.all([params, headers()]);
@@ -34,12 +33,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 	return {
 		title,
-		description,
+		description: invitationShareMessage,
 		metadataBase: getRequestOrigin(requestHeaders),
 		openGraph: {
 			type: 'website',
 			title,
-			description,
+			description: invitationShareMessage,
 			images: [
 				{
 					url: getInvitationImagePath(slug),

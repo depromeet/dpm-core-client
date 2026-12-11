@@ -6,9 +6,11 @@ import { Txt } from '@depromeet/dpm-system';
 import type { MyInfoResponse } from '@/shared/api/rolling-paper';
 import { DoubleChevronDown } from '@/shared/components/icons';
 import { Button } from '@/shared/components/ui';
-import { InvitationShareBottomSheet } from '@/shared/invitation';
+import { CLARITY_ACTION_ID } from '@/shared/constants/clarity';
+import { InvitationShareTrigger } from '@/shared/invitation';
 import { KakaoStartButton } from '@/shared/kakao';
 import { AppLayout } from '@/shared/layout';
+import { useClarity } from '@/shared/providers/clarity';
 import { cn } from '@/shared/utils';
 
 import styles from './home-page.module.css';
@@ -21,6 +23,8 @@ interface HomeCtaProps {
 }
 
 export function HomeCta({ member, isBeforeEvent, showGuideShortcut, onGuideScroll }: HomeCtaProps) {
+	const { track } = useClarity();
+
 	const guideShortcut = (
 		<button
 			type="button"
@@ -67,17 +71,19 @@ export function HomeCta({ member, isBeforeEvent, showGuideShortcut, onGuideScrol
 			{/* GET /v1/rolling-papers/me의 isDeeper로 디퍼/외부인 화면을 분기 처리 */}
 			{member.isDeeper ? (
 				<Button asChild variant="navy">
-					<Link href="/members">롤링페이퍼 쓰기</Link>
+					<Link href="/members" onClick={() => track(CLARITY_ACTION_ID.RP_EVENT.WRITE_CLICK)}>
+						롤링페이퍼 쓰기
+					</Link>
 				</Button>
 			) : (
-				<InvitationShareBottomSheet memberName={member.name}>
+				<InvitationShareTrigger>
 					<Button type="button" variant="navy">
 						초대장 보내기
 					</Button>
-				</InvitationShareBottomSheet>
+				</InvitationShareTrigger>
 			)}
 			<Button asChild variant="sora" className="gap-1">
-				<Link href="/me">
+				<Link href="/me" onClick={() => track(CLARITY_ACTION_ID.RP_EVENT.INBOX_CLICK)}>
 					내 롤링페이퍼
 					{member.receivedCount > 0 ? (
 						<Txt

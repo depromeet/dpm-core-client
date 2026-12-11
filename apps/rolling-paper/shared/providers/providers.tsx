@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import { GoogleAnalytics } from '@next/third-parties/google';
 
 import { TanstckProvider } from '@/shared/tanstack';
 import {
@@ -9,6 +8,7 @@ import {
 	type DPMAppInfo,
 } from '@/shared/webview';
 
+import { AnalyticsProvider, ProductionGoogleAnalytics } from './analytics-provider';
 import { ToastProvider } from './toast-provider';
 
 interface ProvidersProps {
@@ -16,20 +16,20 @@ interface ProvidersProps {
 	children: ReactNode;
 }
 
-const isVercelProduction = process.env.VERCEL_ENV === 'production';
-
 export function Providers({ appConfig, children }: ProvidersProps) {
 	return (
-		<>
+		<AnalyticsProvider>
 			<AppConfigProvider config={appConfig}>
 				<TanstckProvider>
 					<BridgeProvider>
 						<ToastProvider />
-						<AppSessionBootstrap>{children}</AppSessionBootstrap>
+						<AppSessionBootstrap>
+							<ProductionGoogleAnalytics />
+							{children}
+						</AppSessionBootstrap>
 					</BridgeProvider>
 				</TanstckProvider>
 			</AppConfigProvider>
-			{isVercelProduction ? <GoogleAnalytics gaId="G-PY3XXWJ5DZ" /> : null}
-		</>
+		</AnalyticsProvider>
 	);
 }

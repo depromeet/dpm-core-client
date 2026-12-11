@@ -7,7 +7,7 @@ import { letterImages, type LetterPaper } from './letter-images';
 
 interface LetterPaperCardProps {
 	recipient: string;
-	sender: string;
+	sender: ReactNode;
 	paper: LetterPaper;
 	children: ReactNode;
 	className?: string;

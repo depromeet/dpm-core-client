@@ -1,14 +1,24 @@
 import Link from 'next/link';
 import type { MouseEvent } from 'react';
+import { useEffect, useRef } from 'react';
 import { Txt, toast } from '@depromeet/dpm-system';
 
 import { ChevronLeft } from '@/shared/components/icons';
 import { Button, Dialog, DialogClose, DialogTitle } from '@/shared/components/ui';
+import { CLARITY_ACTION_ID } from '@/shared/constants/clarity';
 import { AppLayout } from '@/shared/layout';
-import { formatElapsedTime, LetterDialogContent, LetterPaperCard } from '@/shared/rolling-paper';
+import { useClarity } from '@/shared/providers/clarity';
+import {
+	formatElapsedTime,
+	LetterDialogContent,
+	LetterPaperCard,
+	MemberRouteFrom,
+} from '@/shared/rolling-paper';
 
 import type { InboxLetter } from '../../_utils/letters';
 import { ReportSheet } from './report-sheet';
+
+const inboxAction = CLARITY_ACTION_ID.RP_INBOX;
 
 export interface LetterSelection {
 	letter: InboxLetter;
@@ -18,16 +28,23 @@ export interface LetterSelection {
 interface LetterDetailContentProps {
 	selection: LetterSelection;
 	memberName?: string;
+	canViewMemberProfiles: boolean;
 	onReport: () => void;
 }
 
 interface LetterDetailProps {
 	selection: LetterSelection | null;
 	memberName?: string;
+	canViewMemberProfiles: boolean;
 	onClose: () => void;
 }
 
-export function LetterDetail({ selection, memberName, onClose }: LetterDetailProps) {
+export function LetterDetail({
+	selection,
+	memberName,
+	canViewMemberProfiles,
+	onClose,
+}: LetterDetailProps) {
 	const handleReport = () => {
 		onClose();
 		toast.success('신고가 완료됐어요', {
@@ -81,6 +98,7 @@ export function LetterDetail({ selection, memberName, onClose }: LetterDetailPro
 						<LetterDetailContent
 							selection={selection}
 							memberName={memberName}
+							canViewMemberProfiles={canViewMemberProfiles}
 							onReport={handleReport}
 						/>
 					) : null}
@@ -90,11 +108,33 @@ export function LetterDetail({ selection, memberName, onClose }: LetterDetailPro
 	);
 }
 
-function LetterDetailContent({ selection, memberName = '나', onReport }: LetterDetailContentProps) {
+function LetterDetailContent({
+	selection,
+	memberName = '나',
+	canViewMemberProfiles,
+	onReport,
+}: LetterDetailContentProps) {
+	const { track } = useClarity();
+	const lastOpenedReceivedLetterId = useRef<number | null>(null);
 	const { letter, isReceived } = selection;
-	const { counterpartName, message, paper, sentAt, isSecret } = letter;
+	const { authorMemberId, counterpartName, message, paper, sentAt, isSecret } = letter;
 	const sender = isReceived ? counterpartName : memberName;
 	const recipient = isReceived ? memberName : counterpartName;
+	const openedReceivedLetterId = isReceived ? letter.id : null;
+	const authorHref =
+		isReceived && canViewMemberProfiles && authorMemberId !== null
+			? `/members/${authorMemberId}?from=${MemberRouteFrom.Me}`
+			: null;
+
+	useEffect(() => {
+		if (lastOpenedReceivedLetterId.current === openedReceivedLetterId) {
+			return;
+		}
+		lastOpenedReceivedLetterId.current = openedReceivedLetterId;
+		if (openedReceivedLetterId !== null) {
+			track(inboxAction.HIGHLIGHT_OPEN);
+		}
+	}, [openedReceivedLetterId, track]);
 
 	return (
 		<article className="pointer-events-none mx-auto my-auto flex w-full shrink-0 flex-col items-center gap-8 px-4 pt-[max(0rem,calc(0.5rem-var(--spacing-safe-area-top)))] pb-[max(3.5rem,calc(3rem+var(--spacing-safe-area-top)))]">
@@ -106,7 +146,19 @@ function LetterDetailContent({ selection, memberName = '나', onReport }: Letter
 				</div>
 				<LetterPaperCard
 					recipient={recipient}
-					sender={sender}
+					sender={
+						authorHref ? (
+							<Link
+								href={authorHref}
+								className="hover:underline focus-visible:underline"
+								onClick={() => track(inboxAction.AUTHOR_CLICK)}
+							>
+								{sender}
+							</Link>
+						) : (
+							sender
+						)
+					}
 					paper={paper}
 					className="pointer-events-auto"
 					priority={false}
@@ -123,7 +175,11 @@ function LetterDetailContent({ selection, memberName = '나', onReport }: Letter
 				<div className="flex w-full flex-col items-center gap-4">
 					{letter.canReply ? (
 						<Button asChild variant="gradient">
-							<Link href={`/me/reply/${letter.id}`} className="pointer-events-auto w-full">
+							<Link
+								href={`/me/reply/${letter.id}`}
+								className="pointer-events-auto w-full"
+								onClick={() => track(inboxAction.REPLY_CLICK)}
+							>
 								{sender}님에게 이어서 답장하기
 							</Link>
 						</Button>

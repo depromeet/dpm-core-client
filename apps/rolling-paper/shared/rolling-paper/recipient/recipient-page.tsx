@@ -1,6 +1,7 @@
 'use client';
 
-import { redirect } from 'next/navigation';
+import { redirect, usePathname } from 'next/navigation';
+import { useEffect, useRef } from 'react';
 import { ErrorBoundary, Suspense, useErrorBoundaryFallbackProps } from '@suspensive/react';
 import { QueryErrorResetBoundary, useSuspenseQuery } from '@tanstack/react-query';
 
@@ -8,7 +9,9 @@ import { getApiErrorStatus } from '@/shared/api';
 import { rollingPaperQueries } from '@/shared/api/rolling-paper';
 import { RouteError, Snowfall } from '@/shared/components';
 import { Skeleton } from '@/shared/components/ui';
+import { CLARITY_ACTION_ID } from '@/shared/constants/clarity';
 import { AppLayout } from '@/shared/layout';
+import { useClarity } from '@/shared/providers/clarity';
 
 import type { RecipientTarget } from '../recipient-target';
 import { RecipientLetterList } from './recipient-letter-list';
@@ -63,6 +66,7 @@ function RecipientPageContent({
 
 	return (
 		<>
+			<RecipientViewTracker />
 			<Snowfall />
 			<RecipientHeader name={name} backHref={backHref} />
 			<div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
@@ -74,6 +78,23 @@ function RecipientPageContent({
 			</div>
 		</>
 	);
+}
+
+function RecipientViewTracker() {
+	const lastTrackedPathname = useRef<string | null>(null);
+	const pathname = usePathname();
+	const { track } = useClarity();
+
+	useEffect(() => {
+		if (lastTrackedPathname.current === pathname) {
+			return;
+		}
+
+		lastTrackedPathname.current = pathname;
+		track(CLARITY_ACTION_ID.RP_PROFILE.VIEW);
+	}, [pathname, track]);
+
+	return null;
 }
 
 interface RecipientPageErrorProps {

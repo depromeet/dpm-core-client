@@ -1,0 +1,22 @@
+{
+	"name": "@dpm-core/clarity",
+	"version": "0.1.0",
+	"private": true,
+	"exports": {
+		".": "./src/index.ts"
+	},
+	"scripts": {
+		"check-types": "tsc --noEmit"
+	},
+	"dependencies": {
+		"@microsoft/clarity": "^1.0.2"
+	},
+	"devDependencies": {
+		"@dpm-core/typescript-config": "workspace:*",
+		"@types/react": "^19",
+		"typescript": "^5"
+	},
+	"peerDependencies": {
+		"react": "^19.0.1"
+	}
+}

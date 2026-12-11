@@ -3,7 +3,7 @@ import {
 	type ClarityPageIdOf,
 	defineClarityActionIds,
 	defineClarityPageIds,
-} from '@dpm-core/shared';
+} from '@dpm-core/clarity';
 
 /** client Clarity 페이지 ID */
 export const CLARITY_PAGE_ID = defineClarityPageIds({
@@ -47,6 +47,7 @@ export const PROFILE_FORM_ACTION = {
 export const CLARITY_ACTION_ID = defineClarityActionIds(CLARITY_PAGE_ID, {
 	HOME: {
 		VIEWED: 'viewed',
+		RP_BANNER_CLICK: 'rp_banner_click',
 		BANNER_STATE_ACTIVE: 'banner_state_active',
 		BANNER_STATE_INACTIVE: 'banner_state_inactive',
 		BANNER_STATE_NO_SESSION: 'banner_state_no_session',
@@ -130,6 +131,7 @@ export const CLARITY_ACTION_ID = defineClarityActionIds(CLARITY_PAGE_ID, {
 	ANNOUNCEMENT: {},
 	ANNOUNCEMENT_DETAIL: {},
 	MY_PAGE: {
+		RP_MENU_CLICK: 'rp_menu_click',
 		LOGOUT_CONFIRM: 'logout_confirm',
 		WITHDRAW_OPEN: 'withdraw_open',
 		WITHDRAW_CONFIRM: 'withdraw_confirm',

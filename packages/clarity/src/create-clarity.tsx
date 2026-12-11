@@ -1,9 +1,8 @@
 'use client';
 
-import { useCallback, useEffect } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo } from 'react';
 import Clarity from '@microsoft/clarity';
 
-import { createContext } from '../components/create-context';
 import type {
 	ClarityContextValue,
 	ClarityInstance,
@@ -21,6 +20,14 @@ const serializeTags = (tags: ClarityTags) => {
 	return JSON.stringify(entries);
 };
 
+const runClarity = (run: () => void) => {
+	try {
+		run();
+	} catch {
+		// Clarity 오류가 화면과 사용자 동작에 영향을 주지 않도록 함
+	}
+};
+
 /**
  * 앱별 액션과 페이지 ID 타입을 유지하는 Clarity Provider와 hook을 생성한다.
  * 한 앱에서는 반환된 Provider를 하나의 고정된 projectId로 사용한다.
@@ -29,11 +36,11 @@ export const createClarity = <
 	ActionId extends string,
 	PageId extends string = string,
 >(): ClarityInstance<ActionId, PageId> => {
-	const [ClarityContextProvider, useClarityContext] = createContext<ClarityContextValue<ActionId>>(
-		'Clarity',
-		{ track: () => undefined },
-	);
-	const useClarity: UseClarity<ActionId> = useClarityContext;
+	const ClarityContext = createContext<ClarityContextValue<ActionId>>({
+		track: () => undefined,
+	});
+	ClarityContext.displayName = 'Clarity';
+	const useClarity: UseClarity<ActionId> = () => useContext(ClarityContext);
 
 	let initializedProjectId: string | null = null;
 	let lastContextKey: string | null = null;
@@ -98,7 +105,7 @@ export const createClarity = <
 		pageId,
 		tags = {},
 	}: Omit<ClarityProviderProps<PageId>, 'children'>) => {
-		if (!initClarity(projectId, enabled ?? true) || actor.status === 'checking') return;
+		if (!initClarity(projectId, enabled ?? true) || !actor || actor.status === 'checking') return;
 
 		const customId =
 			actor.status === 'member'
@@ -113,7 +120,7 @@ export const createClarity = <
 
 		if (lastContextKey === contextKey) return;
 
-		lastContextKey = contextKey;
+		lastContextKey = null;
 
 		Clarity.identify(
 			customId,
@@ -125,6 +132,8 @@ export const createClarity = <
 		for (const [key, value] of Object.entries(contextTags)) {
 			Clarity.setTag(key, value);
 		}
+
+		lastContextKey = contextKey;
 	};
 
 	const ClarityProvider = ({
@@ -136,21 +145,25 @@ export const createClarity = <
 		children,
 	}: ClarityProviderProps<PageId>) => {
 		useEffect(() => {
-			syncClarityContext({ projectId, enabled, actor, pageId, tags });
+			runClarity(() => syncClarityContext({ projectId, enabled, actor, pageId, tags }));
 		}, [actor, enabled, pageId, projectId, tags]);
 
 		const track = useCallback(
 			(action: ActionId) => {
-				syncClarityContext({ projectId, enabled, actor, pageId, tags });
+				runClarity(() => {
+					syncClarityContext({ projectId, enabled, actor, pageId, tags });
 
-				if (initializedProjectId !== projectId) return;
+					if (initializedProjectId !== projectId) return;
 
-				Clarity.event(`${pageId}_${action}`);
+					Clarity.event(`${pageId}_${action}`);
+				});
 			},
 			[actor, enabled, pageId, projectId, tags],
 		);
 
-		return <ClarityContextProvider track={track}>{children}</ClarityContextProvider>;
+		const value = useMemo(() => ({ track }), [track]);
+
+		return <ClarityContext.Provider value={value}>{children}</ClarityContext.Provider>;
 	};
 
 	return { ClarityProvider, useClarity };

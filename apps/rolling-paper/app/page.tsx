@@ -15,7 +15,8 @@ import { HomePage } from './_components';
 
 const homeUrl = 'https://rolling-paper.depromeet.com/';
 const title = '디프만 롤링페이퍼';
-const description = '올해가 가기 전에 디프만에서 함께한 친구에게 따뜻한 한마디를 전해보세요.';
+const description =
+	'메리 크리스마스! 우리 서로 롤링페이퍼에 한 줄씩 남길래? 다른 친구들한테도 링크 보내고 같이 채워봐~';
 
 export const metadata: Metadata = {
 	description,
