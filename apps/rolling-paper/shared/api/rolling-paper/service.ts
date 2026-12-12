@@ -24,6 +24,9 @@ export const rollingPaperService = {
 		const { data } = await api.get<BaseResponse<MyInfoResponse>>('v1/rolling-papers/me').json();
 		return data;
 	},
+	logout: async () => {
+		await api.post('auth/logout');
+	},
 	withdraw: async () => {
 		await api.delete('v1/rolling-papers/me');
 	},

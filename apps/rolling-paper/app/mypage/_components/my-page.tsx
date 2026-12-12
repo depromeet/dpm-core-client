@@ -3,8 +3,11 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { redirect, RedirectType } from 'next/navigation';
-import { Txt } from '@depromeet/dpm-system';
+import { toast, Txt } from '@depromeet/dpm-system';
+import { useMutation } from '@tanstack/react-query';
 
+import { toApiError } from '@/shared/api';
+import { rollingPaperMutations } from '@/shared/api/rolling-paper';
 import { ChevronRight } from '@/shared/components/icons';
 import { FEEDBACK_URL } from '@/shared/constants';
 import { useMyInfo } from '@/shared/hooks';
@@ -21,6 +24,21 @@ const menuItemClassName =
 
 export function MyPage() {
 	const { data: member, isGuest, isPending } = useMyInfo();
+
+	const {
+		mutate: logout,
+		isPending: isLoggingOut,
+		isSuccess: hasLoggedOut,
+	} = useMutation({
+		...rollingPaperMutations.logout,
+		onSuccess: () => {
+			window.location.replace('/');
+		},
+		onError: async (error) => {
+			const { message } = await toApiError(error);
+			toast.error(message);
+		},
+	});
 
 	if (isPending) {
 		return <MyPageHeader />;
@@ -69,7 +87,12 @@ export function MyPage() {
 								</ExternalLink>
 							</li>
 							<li>
-								<button type="button" className={menuItemClassName} disabled>
+								<button
+									type="button"
+									className={menuItemClassName}
+									disabled={isLoggingOut || hasLoggedOut}
+									onClick={() => logout()}
+								>
 									<MenuLabel>로그아웃</MenuLabel>
 								</button>
 							</li>

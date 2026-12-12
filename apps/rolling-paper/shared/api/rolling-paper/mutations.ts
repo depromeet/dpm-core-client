@@ -3,6 +3,9 @@ import { mutationOptions } from '@tanstack/react-query';
 import { rollingPaperService } from './service';
 
 export const rollingPaperMutations = {
+	logout: mutationOptions({
+		mutationFn: rollingPaperService.logout,
+	}),
 	withdraw: mutationOptions({
 		mutationFn: rollingPaperService.withdraw,
 	}),
