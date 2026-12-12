@@ -2,7 +2,8 @@
 
 import { Button, cn } from '@dpm-core/shared';
 
-import { MEMBER_TYPE_LABEL, PART_LABEL, UNASSIGNED_TEAM_NUMBER } from '../_constants';
+import { MEMBER_TYPE_LABEL, PART_LABEL } from '../_constants';
+import { getTeamLabel } from '../_lib/team-options';
 import type { MemberEditableField, MemberEditableFields } from '../_types';
 
 const MIXED_LABEL = '혼합됨';
@@ -25,7 +26,7 @@ function valueLabel<K extends MemberEditableField>(
 		case 'memberType':
 			return MEMBER_TYPE_LABEL[value as MemberEditableFields['memberType']];
 		case 'teamNumber':
-			return value === UNASSIGNED_TEAM_NUMBER ? '미배정' : `${value}팀`;
+			return getTeamLabel(value as number);
 		default:
 			return MIXED_LABEL;
 	}
