@@ -20,11 +20,31 @@ const ROLLING_PAPER_URL =
 	(process.env.NODE_ENV === 'development' ? 'https://local-core.depromeet.com:3011' : '');
 const OPEN_ERROR_MESSAGE = '링크를 열지 못했어요. 잠시 후 다시 시도해 주세요.';
 
+const MINIMUM_APP_VERSION = [1, 2, 6] as const;
+
+function isBelowMinimumAppVersion(version: string | null) {
+	if (!version || !/^\d+\.\d+\.\d+$/.test(version)) {
+		return false;
+	}
+
+	const versionParts = version.split('.').map(Number);
+
+	for (const [index, minimumPart] of MINIMUM_APP_VERSION.entries()) {
+		const versionPart = versionParts[index];
+
+		if (versionPart !== minimumPart) {
+			return versionPart < minimumPart;
+		}
+	}
+
+	return false;
+}
+
 export const HomeRollingPaperBanner = () => {
 	const [isOpening, setIsOpening] = useState(false);
 	const hasRequestedWarmup = useRef(false);
 
-	const { isApp } = useAppConfig();
+	const { isApp, appVersion } = useAppConfig();
 	const { track } = useClarity();
 	const { openExternalUrl } = useOpenExternalUrl();
 	const { isWebViewBridgeAvailable, isNativeMethodAvailable } = useBridgeStatus();
@@ -42,6 +62,11 @@ export const HomeRollingPaperBanner = () => {
 			}
 
 			await openExternalUrl(ROLLING_PAPER_URL);
+			return;
+		}
+
+		if (isBelowMinimumAppVersion(appVersion)) {
+			toast.info('디프만 앱을 최신 버전으로 업데이트해 주세요.');
 			return;
 		}
 

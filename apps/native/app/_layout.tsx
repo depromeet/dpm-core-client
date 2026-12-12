@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { initializeKakaoSDK } from '@react-native-kakao/core';
 import Constants from 'expo-constants';
 import * as Notifications from 'expo-notifications';
@@ -32,12 +33,24 @@ Notifications.setNotificationHandler({
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
+	const [openedWarmupId, setOpenedWarmupId] = useState<string>();
+
 	return (
 		<Providers>
-			<WebViewWarmupHost screens={warmupScreens}>
+			<WebViewWarmupHost screens={warmupScreens} openedWarmupId={openedWarmupId}>
 				<Stack screenOptions={{ headerShown: false }}>
 					<Stack.Screen name="index" />
-					<Stack.Screen name="rolling-paper" />
+					<Stack.Screen
+						name="rolling-paper"
+						listeners={({ route }) => ({
+							transitionEnd: ({ data }) => {
+								const warmupId = (route.params as { warmupId?: string } | undefined)?.warmupId;
+								if (!data.closing && typeof warmupId === 'string') {
+									setOpenedWarmupId(warmupId);
+								}
+							},
+						})}
+					/>
 				</Stack>
 			</WebViewWarmupHost>
 		</Providers>

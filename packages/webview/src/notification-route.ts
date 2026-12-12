@@ -16,6 +16,7 @@ function toId(value: unknown): number | null {
 
 type NotificationDestination =
 	| { kind: 'web'; href: string }
+	| { kind: 'rollingPaperHome'; href: '/' }
 	| { kind: 'stack'; stack: 'rollingPaper'; params: { rollingPaperId: number } };
 
 export function getNotificationDestination(
@@ -32,6 +33,8 @@ export function getNotificationDestination(
 	}
 
 	switch (type) {
+		case 'ROLLING_PAPER_TEAM_NUDGE':
+			return { kind: 'rollingPaperHome', href: '/' };
 		case 'ROLLING_PAPER_RECEIVED':
 		case 'ROLLING_PAPER_REPLIED': {
 			const rawId = data?.rollingPaperId;

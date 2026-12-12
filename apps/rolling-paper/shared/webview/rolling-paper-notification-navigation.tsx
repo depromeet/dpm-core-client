@@ -2,6 +2,7 @@
 
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef } from 'react';
+import { toast } from '@depromeet/dpm-system';
 import { isCancelledError, useQueryClient } from '@tanstack/react-query';
 import { getNotificationDestination } from '@dpm-core/webview';
 
@@ -55,7 +56,15 @@ export function RollingPaperNotificationNavigation() {
 			: pendingNavigation?.rollingPaperId;
 		let isCancelled = false;
 
-		async function openReceivedLetter(notificationId: string) {
+		async function navigateFromNotification(notificationId: string) {
+			if (destination?.kind === 'rollingPaperHome') {
+				const didConsume = await completeFocusedNotification(notificationId, 'handled');
+				if (didConsume && latestIdentifier.current === notificationId) {
+					router.push(destination.href);
+				}
+				return;
+			}
+
 			if (rollingPaperId === undefined) {
 				if (focusedNotification) {
 					await completeFocusedNotification(notificationId, destination ? 'forward' : 'handled');
@@ -106,7 +115,8 @@ export function RollingPaperNotificationNavigation() {
 			router.push(href);
 		}
 
-		openReceivedLetter(identifier).catch((error) => {
+		navigateFromNotification(identifier).catch((error) => {
+			toast.error('롤링페이퍼로 이동하지 못했어요.');
 			console.error('롤링페이퍼 알림을 열지 못했어요.', error);
 		});
 

@@ -117,6 +117,14 @@ export function NotificationNavigation() {
 				return;
 			}
 
+			if (destination.kind === 'rollingPaperHome') {
+				const didConsume = await completeNotification(identifier);
+				if (didConsume && authEpoch === getAuthEpoch()) {
+					await openStack({ stack: 'rollingPaper', session });
+				}
+				return;
+			}
+
 			await openStack({
 				stack: destination.stack,
 				params: destination.params,

@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { Platform } from 'react-native';
 import { webviewWarmupKey, type WebViewWarmupKey } from '@dpm-core/webview';
 
 import { getRollingPaperInboxUrl, getRollingPaperUrl } from './rolling-paper-session';
@@ -49,6 +50,10 @@ function getSnapshot() {
 
 export function useWebViewWarmup() {
 	return useSyncExternalStore(subscribe, getSnapshot);
+}
+
+export function usesNativeWarmupTransition(key: WebViewWarmupKey | undefined) {
+	return Platform.OS === 'ios' && key === webviewWarmupKey.rollingPaper;
 }
 
 export function claimWebViewWarmupRoute(key: WebViewWarmupKey) {
