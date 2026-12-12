@@ -36,6 +36,7 @@ interface RollingPaperRecipient {
 export interface RecipientsResponse {
 	myTeamNumber?: number | null;
 	recipients: RollingPaperRecipient[];
+	teams: { number: number; displayName: string }[];
 }
 
 export interface RollingPaperParticipant {

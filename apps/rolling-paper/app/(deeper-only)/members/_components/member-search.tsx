@@ -8,15 +8,17 @@ import { rollingPaperQueries } from '@/shared/api/rolling-paper';
 import { Search } from '@/shared/components/icons';
 import { Skeleton } from '@/shared/components/ui';
 import { AppLayoutContent } from '@/shared/layout';
-import { formatPart, formatTeam, partOptions, teamOptions } from '@/shared/utils';
+import { formatPart, partOptions } from '@/shared/utils';
 
-import type { MemberFilterKind, MemberFilterValue } from './member-filter';
+import type { MemberFilterOption, MemberFilterValue } from './member-filter';
 import { MemberFilter } from './member-filter';
 import { MemberResults, MemberResultsError, MemberResultsSkeleton } from './member-results';
 import { MemberSearchHeader } from './member-search-header';
 
+const partFilterOptions = partOptions.map((label) => ({ value: label, label }));
+
 interface AppliedMemberFilters {
-	team: string[];
+	team: (number | null)[];
 	part: string[];
 	isMyTeamOnly: boolean;
 }
@@ -35,6 +37,14 @@ export function MemberSearch() {
 	});
 	const members = data?.recipients ?? [];
 	const myTeamNumber = data?.myTeamNumber;
+	const teams = data?.teams ?? [];
+	const teamOptions = [
+		{ value: null, label: '미배정' },
+		...[...teams]
+			// oxlint-disable-next-line unicorn/no-array-sort -- toSorted가 없는 Safari에서도 원본 배열을 유지함
+			.sort((first, second) => first.number - second.number)
+			.map(({ number, displayName }) => ({ value: number, label: displayName })),
+	];
 
 	const nameQuery = query.trim().normalize();
 	const filteredMembers = members.filter(({ name, teamNumber, part }) => {
@@ -42,7 +52,7 @@ export function MemberSearch() {
 			return false;
 		}
 
-		if (filters.team.length > 0 && !filters.team.includes(formatTeam(teamNumber))) {
+		if (filters.team.length > 0 && !filters.team.includes(teamNumber)) {
 			return false;
 		}
 
@@ -86,7 +96,12 @@ export function MemberSearch() {
 								<Skeleton aria-hidden="true" className="h-4 w-8 rounded-sm" />
 							)}
 						</div>
-						<MemberSearchFilters disabled={!data} filters={filters} setFilters={setFilters} />
+						<MemberSearchFilters
+							disabled={!data}
+							teamOptions={teamOptions}
+							filters={filters}
+							setFilters={setFilters}
+						/>
 					</div>
 				</search>
 			</MemberSearchHeader>
@@ -99,7 +114,7 @@ export function MemberSearch() {
 						if (isLoadingError) {
 							return <MemberResultsError onRetry={() => refetch()} />;
 						}
-						return <MemberResults members={filteredMembers} />;
+						return <MemberResults members={filteredMembers} teams={teams} />;
 					})()}
 				</AppLayoutContent>
 			</div>
@@ -109,18 +124,20 @@ export function MemberSearch() {
 
 interface MemberSearchFiltersProps {
 	disabled: boolean;
+	teamOptions: MemberFilterOption<number | null>[];
 	filters: AppliedMemberFilters;
 	setFilters: Dispatch<SetStateAction<AppliedMemberFilters>>;
 }
 
 const MemberSearchFilters = memo(function MemberSearchFilters({
 	disabled,
+	teamOptions,
 	filters,
 	setFilters,
 }: MemberSearchFiltersProps) {
-	const handleApplyFilter = (
-		kind: MemberFilterKind,
-		{ values, isMyTeamOnly }: MemberFilterValue,
+	const handleApplyFilter = <Kind extends 'team' | 'part'>(
+		kind: Kind,
+		{ values, isMyTeamOnly }: MemberFilterValue<AppliedMemberFilters[Kind][number]>,
 	) => {
 		setFilters((previous) => ({ ...previous, [kind]: values, isMyTeamOnly }));
 	};
@@ -136,7 +153,7 @@ const MemberSearchFilters = memo(function MemberSearchFilters({
 			/>
 			<MemberFilter
 				kind="part"
-				options={partOptions}
+				options={partFilterOptions}
 				disabled={disabled}
 				value={{ values: filters.part, isMyTeamOnly: filters.isMyTeamOnly }}
 				onApply={(value) => handleApplyFilter('part', value)}
