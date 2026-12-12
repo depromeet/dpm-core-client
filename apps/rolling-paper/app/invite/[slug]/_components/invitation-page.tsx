@@ -12,7 +12,6 @@ import { useMyInfo } from '@/shared/hooks';
 import { getInvitationPath, getInvitationRollingPapersPath } from '@/shared/invitation';
 import { KakaoStartButton } from '@/shared/kakao';
 import { AppLayout } from '@/shared/layout';
-import { cn } from '@/shared/utils';
 import { useAppSessionReady } from '@/shared/webview';
 
 import styles from './invitation-page.module.css';
@@ -45,25 +44,7 @@ export function InvitationPage({ slug, invitation }: InvitationPageProps) {
 
 	return (
 		<>
-			<picture className="pointer-events-none absolute inset-x-0 top-0 z-1 mx-auto h-dvh max-w-lg">
-				<source
-					media="(prefers-reduced-motion: no-preference)"
-					srcSet="/animations/invite-ribbon.webp"
-					type="image/webp"
-				/>
-				<Image
-					src={inviteRibbonFallback}
-					alt=""
-					className="h-full w-full object-contain object-top"
-					unoptimized
-				/>
-			</picture>
-			<div
-				className={cn(
-					styles.message,
-					'relative z-2 flex flex-col items-center gap-5.25 px-4 pt-[48dvh] pb-8 text-center',
-				)}
-			>
+			<div className="flex flex-col items-center px-4 pt-[clamp(2rem,18dvh,10.5rem)] pb-3 text-center">
 				<div className="flex w-full flex-col items-center gap-3">
 					<Txt
 						as="p"
@@ -89,6 +70,19 @@ export function InvitationPage({ slug, invitation }: InvitationPageProps) {
 						따뜻한 한마디를 남겨주세요
 					</Txt>
 				</div>
+				<picture className={styles.envelope}>
+					<source
+						media="(prefers-reduced-motion: no-preference)"
+						srcSet="/animations/invite-ribbon.webp"
+						type="image/webp"
+					/>
+					<Image
+						src={inviteRibbonFallback}
+						alt=""
+						className={styles.envelopeImage}
+						unoptimized
+					/>
+				</picture>
 				<Txt as="p" variant="body2" className="flex min-h-10 items-center justify-center">
 					<span>
 						지금까지 <span className="font-semibold">{receivedCount}</span>개의 롤링페이퍼를
