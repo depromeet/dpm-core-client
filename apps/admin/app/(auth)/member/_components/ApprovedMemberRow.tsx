@@ -3,14 +3,8 @@
 import { Pencil } from 'lucide-react';
 import { Button, cn, TableCell, TableCheckbox, TableRow } from '@dpm-core/shared';
 
-import {
-	MEMBER_TYPE_LABEL,
-	MEMBER_TYPE_ORDER,
-	PART_LABEL,
-	PART_ORDER,
-	UNASSIGNED_TEAM_NUMBER,
-} from '../_constants';
-import { getTeamLabel } from '../_lib/team-options';
+import { MEMBER_TYPE_LABEL, MEMBER_TYPE_ORDER, PART_LABEL, PART_ORDER } from '../_constants';
+import { getTeamLabel, type toTeamOptions } from '../_lib/team-options';
 import type { MemberEditableField, MemberEditableFields, MemberRow } from '../_types';
 import { InlineOptionSelect } from './InlineOptionSelect';
 import { MemberActivityStatus } from './MemberActivityStatus';
@@ -22,11 +16,10 @@ const MEMBER_TYPE_OPTIONS = MEMBER_TYPE_ORDER.map((value) => ({
 	value,
 	label: MEMBER_TYPE_LABEL[value],
 }));
-const teamLabel = getTeamLabel;
 
 interface ApprovedMemberRowProps {
 	row: MemberRow;
-	teamNumbers: number[];
+	teamOptions: ReturnType<typeof toTeamOptions>;
 	isSelected: boolean;
 	onToggle: () => void;
 	isEditing: boolean;
@@ -40,7 +33,7 @@ interface ApprovedMemberRowProps {
 
 export const ApprovedMemberRow = ({
 	row,
-	teamNumbers,
+	teamOptions,
 	isSelected,
 	onToggle,
 	isEditing,
@@ -53,11 +46,6 @@ export const ApprovedMemberRow = ({
 }: ApprovedMemberRowProps) => {
 	// 수정 중이면 아직 저장하지 않은 임시 값을, 아니면 서버 값을 그린다.
 	const current: MemberEditableFields = isEditing && draft ? draft : row;
-
-	const teamOptions = [
-		{ value: UNASSIGNED_TEAM_NUMBER, label: '미배정' },
-		...teamNumbers.map((number) => ({ value: number, label: getTeamLabel(number) })),
-	];
 
 	return (
 		<TableRow
@@ -126,10 +114,10 @@ export const ApprovedMemberRow = ({
 						value={current.teamNumber}
 						onChange={(value) => onChange('teamNumber', value)}
 					>
-						<MemberFieldChip label={teamLabel(current.teamNumber)} editable />
+						<MemberFieldChip label={getTeamLabel(current.teamNumber, teamOptions)} editable />
 					</InlineOptionSelect>
 				) : (
-					<MemberFieldChip label={teamLabel(row.teamNumber)} />
+					<MemberFieldChip label={getTeamLabel(row.teamNumber, teamOptions)} />
 				)}
 			</TableCell>
 

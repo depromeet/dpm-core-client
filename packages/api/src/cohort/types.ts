@@ -21,8 +21,8 @@ export interface UpdateCohortRequest {
 export interface CohortTeam {
 	/** 수정 API 에 전달하는 팀 ID */
 	id: number;
-	/** 화면에 표시하는 팀 번호 */
 	number: number;
+	displayName: string;
 }
 
 export interface CohortTeamListResponse {

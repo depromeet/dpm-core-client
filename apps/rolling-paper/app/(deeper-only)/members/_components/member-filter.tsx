@@ -23,19 +23,24 @@ const memberFilterLabels = {
 const focusRing =
 	'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong';
 
-export type MemberFilterKind = keyof typeof memberFilterLabels;
+type MemberFilterKind = keyof typeof memberFilterLabels;
 
-export interface MemberFilterValue {
-	values: string[];
+export interface MemberFilterOption<Value> {
+	value: Value;
+	label: string;
+}
+
+export interface MemberFilterValue<Value> {
+	values: Value[];
 	isMyTeamOnly: boolean;
 }
 
-interface MemberFilterProps {
+interface MemberFilterProps<Value> {
 	kind: MemberFilterKind;
-	options: string[];
+	options: MemberFilterOption<Value>[];
 	disabled: boolean;
-	value: MemberFilterValue;
-	onApply: (value: MemberFilterValue) => void;
+	value: MemberFilterValue<Value>;
+	onApply: (value: MemberFilterValue<Value>) => void;
 }
 
 interface FilterChipProps {
@@ -44,7 +49,13 @@ interface FilterChipProps {
 	onChange: (checked: boolean) => void;
 }
 
-export function MemberFilter({ kind, options, disabled, value, onApply }: MemberFilterProps) {
+export function MemberFilter<Value extends string | number | null>({
+	kind,
+	options,
+	disabled,
+	value,
+	onApply,
+}: MemberFilterProps<Value>) {
 	const [isOpen, setIsOpen] = useState(false);
 	const [draft, setDraft] = useState(value);
 
@@ -58,7 +69,7 @@ export function MemberFilter({ kind, options, disabled, value, onApply }: Member
 		setIsOpen(open);
 	};
 
-	const handleOptionChange = (option: string, checked: boolean) => {
+	const handleOptionChange = (option: Value, checked: boolean) => {
 		setDraft((previous) => ({
 			...previous,
 			values: checked
@@ -122,10 +133,10 @@ export function MemberFilter({ kind, options, disabled, value, onApply }: Member
 						checked={draft.isMyTeamOnly}
 						onChange={(isMyTeamOnly) => setDraft((previous) => ({ ...previous, isMyTeamOnly }))}
 					/>
-					{options.map((option) => (
+					{options.map(({ value: option, label: optionLabel }) => (
 						<FilterChip
-							key={option}
-							label={option}
+							key={option ?? 'unassigned'}
+							label={optionLabel}
 							checked={draft.values.includes(option)}
 							onChange={(checked) => handleOptionChange(option, checked)}
 						/>

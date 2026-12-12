@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import { Button as DpmButton } from '@depromeet/dpm-system';
 
-import errorMailbox from '@/public/error-mailbox.webp';
+import errorSnowman from '@/public/error-snowman.webp';
 
 import { PageFallback } from './page-fallback';
 import { Button } from './ui';
@@ -11,7 +11,7 @@ export function RouteError({ onRetry }: { onRetry: () => void }) {
 		<PageFallback
 			title="페이지를 불러오지 못했어요"
 			description="잠시 후 다시 시도해 주세요."
-			illustration={<Image src={errorMailbox} alt="" width={136} height={136} unoptimized />}
+			illustration={<Image src={errorSnowman} alt="" width={200} height={200} unoptimized />}
 		>
 			<Button type="button" variant="sora" onClick={onRetry}>
 				다시 시도

@@ -1,10 +1,10 @@
 import Image from 'next/image';
-import { Avatar, Button, Separator, Txt } from '@depromeet/dpm-system';
+import { Button, Separator, Txt } from '@depromeet/dpm-system';
 
-import avatarRibbon from '@/public/depromeet/avatar-ribbon.webp';
 import type { RecipientsResponse } from '@/shared/api/rolling-paper';
 import { Asterisk, CircleAlert } from '@/shared/components/icons';
 import { Skeleton } from '@/shared/components/ui';
+import { getProfileImage } from '@/shared/rolling-paper';
 import { cn, formatTeam } from '@/shared/utils';
 
 import { MemberResultLink } from './member-result-link';
@@ -15,9 +15,10 @@ const skeletonRows = [1, 2, 3, 4, 5, 6];
 
 interface MemberResultsProps {
 	members: RecipientsResponse['recipients'];
+	teams: RecipientsResponse['teams'];
 }
 
-export function MemberResults({ members }: MemberResultsProps) {
+export function MemberResults({ members, teams }: MemberResultsProps) {
 	if (members.length === 0) {
 		return (
 			<div className="flex flex-1 flex-col items-center justify-center gap-2 p-4 text-center">
@@ -40,9 +41,13 @@ export function MemberResults({ members }: MemberResultsProps) {
 							'focus-visible:outline-2 focus-visible:outline-primary-normal',
 						)}
 					>
-						<Avatar className="size-11 items-center justify-center bg-background-strong">
-							<Image src={avatarRibbon} alt="" width={32} height={32} />
-						</Avatar>
+						<Image
+							src={getProfileImage(name, 'light')}
+							alt=""
+							width={44}
+							height={44}
+							className="size-11 shrink-0"
+						/>
 						<div className="flex min-w-0 flex-col gap-0.75">
 							<Txt
 								as="span"
@@ -58,7 +63,10 @@ export function MemberResults({ members }: MemberResultsProps) {
 								weight="medium"
 								className="flex flex-wrap items-center gap-1.5 leading-[1.33] text-label-assistive"
 							>
-								<span>{formatTeam(teamNumber)}</span>
+								<span>
+									{teams.find(({ number }) => number === teamNumber)?.displayName ??
+										formatTeam(teamNumber)}
+								</span>
 								<Separator asChild orientation="vertical" className="h-3.5 bg-line-subtle">
 									<span />
 								</Separator>
