@@ -17,8 +17,10 @@
 	},
 	"dependencies": {
 		"@dpm-core/api": "workspace:*",
+		"@dpm-core/clarity": "workspace:*",
 		"@dpm-core/native": "workspace:*",
 		"@dpm-core/shared": "workspace:*",
+		"@dpm-core/webview": "workspace:*",
 		"@hookform/resolvers": "^5.4.2",
 		"@radix-ui/react-dialog": "^1.1.14",
 		"@radix-ui/react-scroll-area": "^1.2.10",

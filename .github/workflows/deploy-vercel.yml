@@ -10,6 +10,8 @@ on:
         required: false
         type: string
     secrets:
+      DDM_PACKAGES_READ_TOKEN:
+        required: true
       VERCEL_TOKEN:
         required: true
       VERCEL_PROJECT_ID_ADMIN:
@@ -33,7 +35,7 @@ jobs:
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
 
     steps:
-      - name: Checkout repository 
+      - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Setup pnpm environment
@@ -44,10 +46,14 @@ jobs:
       - name: Setup node environment
         uses: actions/setup-node@v4
         with:
-          node-version: 22.x 
+          node-version: 22.x
           cache: 'pnpm'
+          registry-url: https://npm.pkg.github.com
+          scope: '@depromeet'
 
       - name: Install Dependencies
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.DDM_PACKAGES_READ_TOKEN }}
         run: pnpm install --frozen-lockfile
 
       - name: Type Check
@@ -57,6 +63,8 @@ jobs:
         run: pnpm dlx vercel@latest pull --yes --environment=${{ inputs.stage }} --token=$VERCEL_TOKEN
 
       - name: Build
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.DDM_PACKAGES_READ_TOKEN }}
         run: |
           if [ "${{ inputs.stage }}" = "production" ]; then
             pnpm dlx vercel@latest build --token=$VERCEL_TOKEN --prod

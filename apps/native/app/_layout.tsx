@@ -2,6 +2,16 @@ import { initializeKakaoSDK } from '@react-native-kakao/core';
 import Constants from 'expo-constants';
 import * as Notifications from 'expo-notifications';
 import { SplashScreen, Stack } from 'expo-router';
+import { webviewWarmupKey } from '@dpm-core/webview';
+
+import { RollingPaperWebView } from '@/components/rolling-paper-webview';
+import { WebViewWarmupHost } from '@/components/webview-warmup-host';
+import { Providers } from '@/providers';
+
+const warmupScreens = {
+	[webviewWarmupKey.rollingPaper]: RollingPaperWebView,
+	[webviewWarmupKey.rollingPaperInbox]: RollingPaperWebView,
+};
 
 const kakaoNativeAppKey = Constants.expoConfig?.extra?.kakaoNativeAppKey as string | undefined;
 
@@ -23,8 +33,13 @@ SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
 	return (
-		<Stack screenOptions={{ headerShown: false }}>
-			<Stack.Screen name="index" />
-		</Stack>
+		<Providers>
+			<WebViewWarmupHost screens={warmupScreens}>
+				<Stack screenOptions={{ headerShown: false }}>
+					<Stack.Screen name="index" />
+					<Stack.Screen name="rolling-paper" />
+				</Stack>
+			</WebViewWarmupHost>
+		</Providers>
 	);
 }

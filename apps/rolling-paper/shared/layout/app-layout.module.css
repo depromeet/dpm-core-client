@@ -1,0 +1,33 @@
+.layout {
+	--app-layout-footer-height: 0px;
+	--app-layout-footer-safe-area-padding: max(0px, var(--spacing-safe-area-bottom) - 1.25rem);
+}
+
+:where(.content):not(:where(.content .content)) {
+	padding-right: var(--spacing-safe-area-right);
+	padding-left: var(--spacing-safe-area-left);
+}
+
+.layout:not(:has([data-app-layout-footer-space])) {
+	padding-block-end: var(--spacing-safe-area-bottom);
+}
+
+.layout
+	:where(a[href], button, input, textarea, select, [tabindex]):not(
+		[data-app-layout-footer-space] *
+	) {
+	scroll-margin-block-end: var(--app-layout-footer-height);
+}
+
+@supports (-webkit-touch-callout: none) {
+	/* 고정 푸터가 문서 끝 너머를 덮는 부분에는 문서색을 표시한다. */
+	.footer::after {
+		position: absolute;
+		z-index: -1;
+		inset-inline: 0;
+		inset-block-end: 0;
+		block-size: min(100%, var(--app-layout-footer-overscroll, 0px));
+		background-color: var(--app-layout-page-color, var(--color-rp-night-950));
+		content: '';
+	}
+}

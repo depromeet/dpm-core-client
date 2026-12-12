@@ -1,0 +1,31 @@
+.edges {
+	display: none;
+}
+
+@supports (-webkit-touch-callout: none) {
+	/* Portal 순서에서 가장 위에 열린 모달의 색만 Safari에 전달함 */
+	.edges:not(:has(~ .edges)) {
+		display: contents;
+
+		& > span {
+			position: fixed;
+			z-index: 52;
+			inset-inline: 0;
+			block-size: 0.75rem;
+			pointer-events: none;
+			background-clip: text;
+		}
+
+		& > .top {
+			inset-block-start: 0;
+		}
+
+		& > .bottom {
+			inset-block-end: 0;
+		}
+
+		&.paint > .bottom {
+			background-clip: border-box;
+		}
+	}
+}

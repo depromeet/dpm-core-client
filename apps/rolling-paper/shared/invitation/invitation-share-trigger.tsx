@@ -1,0 +1,98 @@
+'use client';
+
+import {
+	cloneElement,
+	useState,
+	type ButtonHTMLAttributes,
+	type MouseEvent,
+	type ReactElement,
+} from 'react';
+import { toast } from '@depromeet/dpm-system';
+import { useMutation } from '@tanstack/react-query';
+
+import { withRollingPaperAcquisition } from '@/shared/analytics/acquisition';
+import { rollingPaperMutations } from '@/shared/api/rolling-paper';
+import { useAppSessionReady } from '@/shared/webview';
+
+import { getInvitationPath, invitationShareMessage } from './invitation';
+
+const unsupportedMessage = '이 환경에서는 공유를 지원하지 않아요.';
+
+interface InvitationShareTriggerProps {
+	children: ReactElement<ButtonHTMLAttributes<HTMLButtonElement>>;
+}
+
+export function InvitationShareTrigger({ children }: InvitationShareTriggerProps) {
+	const isAppSessionReady = useAppSessionReady();
+	const { mutateAsync: createInvite } = useMutation(rollingPaperMutations.createInvite);
+	const [isSharing, setIsSharing] = useState(false);
+	const [preparedInviteSlug, setPreparedInviteSlug] = useState<string>();
+
+	const handleShare = async (event: MouseEvent<HTMLButtonElement>) => {
+		children.props.onClick?.(event);
+		if (event.defaultPrevented || isSharing || !isAppSessionReady) {
+			return;
+		}
+
+		const canShare = typeof navigator.share === 'function';
+		const canCopy = typeof navigator.clipboard?.writeText === 'function';
+
+		if (!canShare && !canCopy) {
+			toast.error(unsupportedMessage);
+			return;
+		}
+
+		setIsSharing(true);
+
+		try {
+			let inviteSlug = preparedInviteSlug;
+			setPreparedInviteSlug(undefined);
+
+			if (!inviteSlug) {
+				({ inviteSlug } = await createInvite());
+				// 첫 발급이 늦어 클릭 유효 시간이 끝나면 다음 클릭에서 준비된 링크를 사용함
+				if (navigator.userActivation?.isActive === false) {
+					setPreparedInviteSlug(inviteSlug);
+					toast.info('초대장 링크가 준비됐어요. 버튼을 다시 눌러 주세요.');
+					return;
+				}
+			}
+
+			const invitationUrl = new URL(getInvitationPath(inviteSlug), window.location.origin);
+
+			if (canShare) {
+				try {
+					await navigator.share({ text: invitationShareMessage, url: invitationUrl.href });
+					return;
+				} catch (error) {
+					if (error instanceof DOMException && error.name === 'AbortError') {
+						return;
+					}
+				}
+			}
+
+			if (canCopy) {
+				try {
+					const url = withRollingPaperAcquisition(invitationUrl, 'copyLink').href;
+					await navigator.clipboard.writeText(`${invitationShareMessage}\n${url}`);
+					toast.success('링크를 복사했어요');
+					return;
+				} catch {
+					toast.error(unsupportedMessage);
+					return;
+				}
+			}
+
+			toast.error(unsupportedMessage);
+		} catch {
+			toast.error('초대장 링크를 만들지 못했어요. 다시 시도해 주세요.');
+		} finally {
+			setIsSharing(false);
+		}
+	};
+
+	return cloneElement(children, {
+		disabled: children.props.disabled || isSharing || !isAppSessionReady,
+		onClick: handleShare,
+	});
+}

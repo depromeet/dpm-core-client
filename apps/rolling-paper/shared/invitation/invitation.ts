@@ -1,0 +1,19 @@
+export const invitationImageSize = { width: 1200, height: 630 };
+export const invitationShareMessage =
+	'메리 크리스마스! 내 롤링페이퍼에 한 줄 남겨줘. 너도 만들면 나도 쓰러 갈게 ㅎㅎ';
+
+export function getInvitationPath(slug: string) {
+	return `/invite/${encodeURIComponent(slug)}`;
+}
+
+export function getInvitationImagePath(slug: string) {
+	return `${getInvitationPath(slug)}/image`;
+}
+
+export function getInvitationRollingPapersPath(slug: string) {
+	return `${getInvitationPath(slug)}/rolling-papers`;
+}
+
+export function getInvitationTitle(name: string | null) {
+	return name ? `${name}님의 롤링페이퍼` : '롤링페이퍼 초대장';
+}

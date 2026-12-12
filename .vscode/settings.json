@@ -2,6 +2,7 @@
 	"editor.defaultFormatter": "oxc.oxc-vscode",
 	"editor.formatOnSave": true,
 	"editor.tabSize": 2,
+	"js/ts.tsdk.path": "./apps/rolling-paper/node_modules/typescript/lib",
 	"[handlebars]": {
 		"editor.formatOnSave": false
 	},

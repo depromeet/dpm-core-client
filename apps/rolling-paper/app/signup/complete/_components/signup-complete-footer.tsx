@@ -1,0 +1,47 @@
+'use client';
+
+import Link from 'next/link';
+import { Txt } from '@depromeet/dpm-system';
+
+import { Button } from '@/shared/components/ui';
+import { useHasMounted } from '@/shared/hooks';
+import { InvitationShareTrigger } from '@/shared/invitation';
+import { AppLayout } from '@/shared/layout';
+import { getSignupInvitationPath } from '@/shared/rolling-paper';
+
+export function SignupCompleteFooter() {
+	const hasMounted = useHasMounted();
+
+	if (!hasMounted) {
+		return null;
+	}
+
+	const invitationPath = getSignupInvitationPath();
+
+	return (
+		<AppLayout.Footer className="gap-0 bg-(image:--background-image-rp-footer-night) pt-5">
+			<>
+				{invitationPath ? (
+					<Button asChild variant="gradient">
+						<Link href={`${invitationPath}/rolling-papers`}>롤링페이퍼 보러가기</Link>
+					</Button>
+				) : (
+					<InvitationShareTrigger>
+						<Button type="button" variant="gradient">
+							초대장 보내기
+						</Button>
+					</InvitationShareTrigger>
+				)}
+
+				<Link
+					href="/"
+					className="text-rp-label-night-accent flex min-h-10 items-center justify-center"
+				>
+					<Txt as="span" variant="body2" weight="semibold">
+						롤링페이퍼 홈으로
+					</Txt>
+				</Link>
+			</>
+		</AppLayout.Footer>
+	);
+}

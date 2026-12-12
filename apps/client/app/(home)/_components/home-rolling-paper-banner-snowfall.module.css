@@ -1,0 +1,15 @@
+@media (prefers-reduced-motion: no-preference) {
+	.flake {
+		animation: snowfall var(--duration) linear var(--delay) infinite;
+	}
+}
+
+@keyframes snowfall {
+	from {
+		transform: translateY(-8px);
+	}
+
+	to {
+		transform: translate(18px, calc(100% + 8px));
+	}
+}

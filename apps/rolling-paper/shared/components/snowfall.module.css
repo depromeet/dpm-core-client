@@ -1,0 +1,35 @@
+.flake {
+	position: absolute;
+	inset-block: 0;
+	transform: translateY(var(--position));
+}
+
+.flake::before {
+	display: block;
+	width: var(--size);
+	height: var(--size);
+	border-radius: 50%;
+	background: currentColor;
+	filter: blur(var(--blur));
+	content: '';
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.flake {
+		animation: snowfall var(--duration) linear var(--delay) infinite;
+	}
+
+	[data-snowfall-paused] > .flake {
+		animation-play-state: paused;
+	}
+}
+
+@keyframes snowfall {
+	from {
+		transform: translateY(-8px);
+	}
+
+	to {
+		transform: translate(18px, calc(100% + 8px));
+	}
+}

@@ -19,6 +19,7 @@
 		"./feedback-keyboard-messages": "./bridge/feedback-keyboard-messages.ts"
 	},
 	"dependencies": {
+		"@dpm-core/webview": "workspace:*",
 		"@expo/vector-icons": "^15.0.3",
 		"@react-native-kakao/core": "^2.4.0",
 		"@react-native-kakao/user": "^2.4.0",
@@ -41,6 +42,7 @@
 		"expo-status-bar": "~3.0.9",
 		"expo-symbols": "~1.0.8",
 		"expo-system-ui": "~6.0.9",
+		"expo-updates": "~29.0.20",
 		"expo-web-browser": "~15.0.10",
 		"react": "19.1.0",
 		"react-dom": "19.1.0",

@@ -1,6 +1,7 @@
 const kakaoNativeAppKey = process.env.KAKAO_NATIVE_APP_KEY;
 const isProductionBuild = process.env.EAS_BUILD_PROFILE === 'production';
 const isAppLinksEnabled = ['preview', 'production'].includes(process.env.EAS_BUILD_PROFILE);
+const easProjectId = '036040bf-3e75-4d0e-877c-cb579653f8e8';
 
 if (!kakaoNativeAppKey && isProductionBuild) {
 	throw new Error('KAKAO_NATIVE_APP_KEY is required for production builds');
@@ -14,7 +15,11 @@ if (!kakaoNativeAppKey) {
 const config = {
 	name: 'Depromeet',
 	slug: 'depromeet-core',
-	version: '1.2.4',
+	version: '1.2.6',
+	runtimeVersion: { policy: 'appVersion' },
+	updates: {
+		url: `https://u.expo.dev/${easProjectId}`,
+	},
 	orientation: 'portrait',
 	icon: './assets/images/icon.png',
 	scheme: 'native',
@@ -109,7 +114,7 @@ const config = {
 	extra: {
 		router: {},
 		eas: {
-			projectId: '036040bf-3e75-4d0e-877c-cb579653f8e8',
+			projectId: easProjectId,
 		},
 		kakaoNativeAppKey,
 	},

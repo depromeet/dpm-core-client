@@ -8,6 +8,7 @@ jobs:
     env:
       NEXT_PUBLIC_STAGE: development
       NEXT_PUBLIC_API_BASE_URL: https://dev-api.depromeet.com
+      NEXT_PUBLIC_KAKAO_JAVASCRIPT_KEY: 1a39fcaec62530fbc8bf23bef0893937
 
     steps:
       - uses: actions/checkout@v4
@@ -20,8 +21,12 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: pnpm
+          registry-url: https://npm.pkg.github.com
+          scope: '@depromeet'
 
       - name: Install dependencies
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.DDM_PACKAGES_READ_TOKEN }}
         run: pnpm install --frozen-lockfile
 
       - name: Lint
