@@ -2,6 +2,7 @@ import Image from 'next/image';
 import { type MouseEventHandler, useId, useState } from 'react';
 import { Txt } from '@depromeet/dpm-system';
 
+import { Lock } from '@/shared/components/icons';
 import { letterCardImages } from '@/shared/rolling-paper';
 import { cn } from '@/shared/utils';
 
@@ -17,16 +18,16 @@ interface InboxCardProps {
 
 export function InboxCard({ letter, isReceived, prioritizeImage, onClick }: InboxCardProps) {
 	const [angle] = useState(() => Math.floor(Math.random() * 7) - 3);
-	const newBadgeId = useId();
+	const statusId = useId();
 
-	const { counterpartName, message, paper, sentAt, isNew } = letter;
+	const { counterpartName, message, paper, sentAt, isNew, isReply, isSecret } = letter;
 	const heading = isReceived ? `From. ${counterpartName}` : `To. ${counterpartName}님`;
 
 	return (
 		<button
 			type="button"
 			aria-label={heading}
-			aria-describedby={isNew ? newBadgeId : undefined}
+			aria-describedby={isNew || isReply || isSecret ? statusId : undefined}
 			aria-haspopup="dialog"
 			onClick={onClick}
 			className={cn(
@@ -43,20 +44,36 @@ export function InboxCard({ letter, isReceived, prioritizeImage, onClick }: Inbo
 				sizes="(max-width: 32rem) calc(50vw - 1.375rem), 14.625rem"
 				className="-z-10 object-cover"
 			/>
-			<Txt as="span" variant="body1" weight="semibold" className="w-full truncate">
-				{heading}
-			</Txt>
+			<span className="flex w-full shrink-0 items-center gap-1.5">
+				<Txt as="span" variant="body1" weight="semibold" className="min-w-0 truncate">
+					{heading}
+				</Txt>
+				{isReply ? (
+					<span className="shrink-0 rounded-full bg-black/35 px-1.5 py-0.5 text-xs/4 font-semibold">
+						답장
+					</span>
+				) : null}
+			</span>
 			<Txt as="span" variant="body2" className="line-clamp-3 min-h-0 wrap-break-word">
 				{message}
 			</Txt>
-			{isNew ? (
-				<span id={newBadgeId} className="sr-only">
-					읽지 않은 롤링페이퍼
+			{isNew || isReply || isSecret ? (
+				<span id={statusId} className="sr-only">
+					{[
+						isNew ? '읽지 않은 롤링페이퍼' : null,
+						isReply ? '답장' : null,
+						isSecret ? '비밀 메시지' : null,
+					]
+						.filter(Boolean)
+						.join(', ')}
 				</span>
 			) : null}
-			<time dateTime={sentAt} className="mt-auto self-end text-xs/5 font-medium opacity-80">
-				{formatLetterDate(sentAt)}
-			</time>
+			<span className="mt-auto flex w-full shrink-0 items-center gap-1">
+				{isSecret ? <Lock className="size-4 shrink-0 text-[#e8e6ef]" /> : null}
+				<time dateTime={sentAt} className="ml-auto text-xs/5 font-medium opacity-80">
+					{formatLetterDate(sentAt)}
+				</time>
+			</span>
 		</button>
 	);
 }
