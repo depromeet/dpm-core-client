@@ -12,7 +12,7 @@ import {
 	PART_ICON,
 	UNASSIGNED_TEAM_NUMBER,
 } from '../_constants';
-import { toRealTeamNumbers } from '../_lib/team-options';
+import { getTeamLabel, toRealTeamNumbers } from '../_lib/team-options';
 import type { MemberEditableField, MemberEditableFields, MemberRow } from '../_types';
 
 const PART_PICKER_OPTIONS: SegmentedOption[] = [
@@ -71,7 +71,7 @@ export const MemberBulkEditModal = ({
 					{ value: String(UNASSIGNED_TEAM_NUMBER), label: '미배정' },
 					...toRealTeamNumbers(teams ?? []).map((number) => ({
 						value: String(number),
-						label: `${number}팀`,
+						label: getTeamLabel(number),
 					})),
 				];
 			default:

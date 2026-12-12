@@ -17,13 +17,13 @@ import {
 	PART_OPTIONS,
 	UNASSIGNED_TEAM_NUMBER,
 } from '../_constants';
-import { toRealTeamNumbers } from '../_lib/team-options';
+import { getTeamLabel, toRealTeamNumbers } from '../_lib/team-options';
 import { MultiSelectFilter } from './MultiSelectFilter';
 
 function toTeamOptions(teams: CohortTeam[]) {
 	return [
 		{ value: String(UNASSIGNED_TEAM_NUMBER), label: '미배정' },
-		...toRealTeamNumbers(teams).map((number) => ({ value: String(number), label: `${number}팀` })),
+		...toRealTeamNumbers(teams).map((number) => ({ value: String(number), label: getTeamLabel(number) })),
 	];
 }
 

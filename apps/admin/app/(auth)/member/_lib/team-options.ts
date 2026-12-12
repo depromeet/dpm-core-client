@@ -13,3 +13,14 @@ import { UNASSIGNED_TEAM_NUMBER } from '../_constants';
 export function toRealTeamNumbers(teams: CohortTeam[]): number[] {
 	return teams.map((team) => team.number).filter((number) => number !== UNASSIGNED_TEAM_NUMBER);
 }
+
+/** 특수 팀 번호의 표시 이름. 일반 팀은 `N팀`으로 표시한다. */
+const SPECIAL_TEAM_LABEL: Record<number, string> = {
+	10001: '운영진',
+	10002: '코어',
+};
+
+export function getTeamLabel(teamNumber: number): string {
+	if (teamNumber === UNASSIGNED_TEAM_NUMBER) return '미배정';
+	return SPECIAL_TEAM_LABEL[teamNumber] ?? `${teamNumber}팀`;
+}

@@ -10,6 +10,7 @@ import {
 	PART_ORDER,
 	UNASSIGNED_TEAM_NUMBER,
 } from '../_constants';
+import { getTeamLabel } from '../_lib/team-options';
 import type { MemberEditableField, MemberEditableFields, MemberRow } from '../_types';
 import { InlineOptionSelect } from './InlineOptionSelect';
 import { MemberActivityStatus } from './MemberActivityStatus';
@@ -21,8 +22,7 @@ const MEMBER_TYPE_OPTIONS = MEMBER_TYPE_ORDER.map((value) => ({
 	value,
 	label: MEMBER_TYPE_LABEL[value],
 }));
-const teamLabel = (teamNumber: number) =>
-	teamNumber === UNASSIGNED_TEAM_NUMBER ? '미배정' : `${teamNumber}팀`;
+const teamLabel = getTeamLabel;
 
 interface ApprovedMemberRowProps {
 	row: MemberRow;
@@ -56,7 +56,7 @@ export const ApprovedMemberRow = ({
 
 	const teamOptions = [
 		{ value: UNASSIGNED_TEAM_NUMBER, label: '미배정' },
-		...teamNumbers.map((number) => ({ value: number, label: `${number}팀` })),
+		...teamNumbers.map((number) => ({ value: number, label: getTeamLabel(number) })),
 	];
 
 	return (
