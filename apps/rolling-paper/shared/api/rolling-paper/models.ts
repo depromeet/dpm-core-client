@@ -118,6 +118,7 @@ interface MyRollingPaperItem {
 export interface ReceivedRollingPaper extends MyRollingPaperItem {
 	sender: RollingPaperParticipant;
 	isNew: boolean;
+	isReply: boolean;
 	canReply: boolean;
 }
 
