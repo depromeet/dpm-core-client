@@ -4,7 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Txt } from '@depromeet/dpm-system';
 
-import emptyMailbox from '@/public/empty-mailbox.webp';
+import errorSnowman from '@/public/error-snowman.webp';
 import { Snowfall } from '@/shared/components';
 import { Button } from '@/shared/components/ui';
 import { AppLayout, AppLayoutContent } from '@/shared/layout';
@@ -19,14 +19,7 @@ export default function InviteNotFound() {
 			<AppLayoutContent>
 				<div className="flex flex-col items-center gap-5.25 px-4 pt-[clamp(2rem,50dvh-17.25rem,8.125rem)] pb-5 text-center">
 					<div className="grid size-50 max-w-full place-items-center">
-						<Image
-							src={emptyMailbox}
-							alt=""
-							width={162}
-							height={162}
-							className="translate-y-0.375"
-							unoptimized
-						/>
+						<Image src={errorSnowman} alt="" width={200} height={200} unoptimized />
 					</div>
 					<div className="flex flex-col items-center gap-3 break-keep">
 						<Txt as="h1" variant="headline1" weight="bold" id="invite-not-found-title">
