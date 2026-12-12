@@ -2,7 +2,7 @@
 
 import { usePathname, useRouter } from 'next/navigation';
 import type { ChangeEvent, CompositionEvent, FormEvent, MouseEvent } from 'react';
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { Textarea, Txt, toast } from '@depromeet/dpm-system';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
@@ -327,31 +327,12 @@ export function ComposeForm({ target, recipientName, senderName }: ComposeFormPr
 				</AppLayout.Header>
 				<div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
 					<fieldset disabled={isPending} className="contents">
-						<section className="flex shrink-0 flex-col items-center gap-3 px-9 py-5">
-							<LetterPaperCard recipient={recipientName} sender={senderName} paper={paper}>
-								<p className={messageClassName}>
-									{message ? (
-										message
-									) : (
-										<span className="text-rp-label-night/50">{messagePlaceholder}</span>
-									)}
-								</p>
-								<DialogTrigger asChild>
-									<button
-										type="button"
-										aria-label="롤링페이퍼 메시지 작성"
-										className="focus-visible:outline-rp-sora absolute inset-0 rounded-[1.25rem] focus-visible:outline-2 focus-visible:-outline-offset-2"
-									/>
-								</DialogTrigger>
-							</LetterPaperCard>
-							<Txt
-								variant="caption1"
-								className="text-rp-label-night-assistive flex w-full items-center gap-1 text-xs/4 tracking-[-0.01em]"
-							>
-								<CircleAlert className="size-3.25 shrink-0" />
-								실명으로 보내지고, 보낸 뒤에는 고치거나 삭제할 수 없어요
-							</Txt>
-						</section>
+						<ComposePreview
+							recipientName={recipientName}
+							senderName={senderName}
+							paper={paper}
+							message={message}
+						/>
 						<ComposeOptions
 							recipient={recipientName}
 							paper={paper}
@@ -414,6 +395,44 @@ export function ComposeForm({ target, recipientName, senderName }: ComposeFormPr
 	);
 }
 
+interface ComposePreviewProps {
+	recipientName: string;
+	senderName: string;
+	paper: LetterPaper;
+	message: string;
+}
+
+const ComposePreview = memo(function ComposePreview({
+	recipientName,
+	senderName,
+	paper,
+	message,
+}: ComposePreviewProps) {
+	return (
+		<section className="flex shrink-0 flex-col items-center gap-3 px-9 py-5">
+			<LetterPaperCard recipient={recipientName} sender={senderName} paper={paper}>
+				<p className={messageClassName}>
+					{message ? message : <span className="text-rp-label-night/50">{messagePlaceholder}</span>}
+				</p>
+				<DialogTrigger asChild>
+					<button
+						type="button"
+						aria-label="롤링페이퍼 메시지 작성"
+						className="focus-visible:outline-rp-sora absolute inset-0 rounded-[1.25rem] focus-visible:outline-2 focus-visible:-outline-offset-2"
+					/>
+				</DialogTrigger>
+			</LetterPaperCard>
+			<Txt
+				variant="caption1"
+				className="text-rp-label-night-assistive flex w-full items-center gap-1 text-xs/4 tracking-[-0.01em]"
+			>
+				<CircleAlert className="size-3.25 shrink-0" />
+				실명으로 보내지고, 보낸 뒤에는 고치거나 삭제할 수 없어요
+			</Txt>
+		</section>
+	);
+});
+
 interface ComposeEditorMessageProps {
 	initialMessage: string;
 	recipient: string;
@@ -427,19 +446,27 @@ function ComposeEditorMessage({
 	senderName,
 	paper,
 }: ComposeEditorMessageProps) {
-	const [editingMessage, setEditingMessage] = useState(initialMessage);
-	const characterCount = Array.from(editingMessage).length;
+	const countRef = useRef<HTMLOutputElement>(null);
+
+	const updateMessage = (input: HTMLTextAreaElement, isComposing: boolean) => {
+		const characters = Array.from(input.value);
+		if (!isComposing && characters.length > maxCharacters) {
+			input.value = characters.slice(0, maxCharacters).join('');
+		}
+
+		if (countRef.current) {
+			countRef.current.value = `${Math.min(characters.length, maxCharacters)}/${maxCharacters}`;
+		}
+	};
 
 	const handleMessageChange = (event: ChangeEvent<HTMLTextAreaElement>) => {
 		const { currentTarget, nativeEvent } = event;
 		const isComposing = nativeEvent instanceof InputEvent && nativeEvent.isComposing;
-		const value = currentTarget.value;
-
-		setEditingMessage(isComposing ? value : Array.from(value).slice(0, maxCharacters).join(''));
+		updateMessage(currentTarget, isComposing);
 	};
 
 	const handleCompositionEnd = (event: CompositionEvent<HTMLTextAreaElement>) => {
-		setEditingMessage(Array.from(event.currentTarget.value).slice(0, maxCharacters).join(''));
+		updateMessage(event.currentTarget, false);
 	};
 
 	return (
@@ -457,13 +484,17 @@ function ComposeEditorMessage({
 					)}
 					aria-label="롤링페이퍼 메시지"
 					placeholder={messagePlaceholder}
-					value={editingMessage}
+					defaultValue={initialMessage}
 					onChange={handleMessageChange}
 					onCompositionEnd={handleCompositionEnd}
 				/>
 			</LetterPaperCard>
-			<output aria-label="메시지 글자 수" className="shrink-0 text-sm/5 tabular-nums">
-				{Math.min(characterCount, maxCharacters)}/{maxCharacters}
+			<output
+				ref={countRef}
+				aria-label="메시지 글자 수"
+				className="shrink-0 text-sm/5 tabular-nums"
+			>
+				{`${Array.from(initialMessage).length}/${maxCharacters}`}
 			</output>
 		</section>
 	);
