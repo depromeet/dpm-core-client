@@ -173,7 +173,12 @@ const InboxTabs = memo(function InboxTabs({
 	});
 
 	const tabs = [
-		{ id: 'received', label: '받은 롤페', letters: receivedLetters },
+		{
+			id: 'received',
+			label: '받은 롤페',
+			letters: receivedLetters,
+			hasUnread: receivedLetters?.some((letter) => letter.isNew) === true,
+		},
 		{ id: 'sent', label: '보낸 롤페', letters: sent?.rollingPapers },
 	];
 	const activeLetters = activeTab === 'received' ? receivedLetters : sent?.rollingPapers;
@@ -207,14 +212,23 @@ const InboxTabs = memo(function InboxTabs({
 							aria-label="내 롤링페이퍼"
 							className="bg-rp-background-night-raised h-12 rounded-xl p-1"
 						>
-							{tabs.map(({ id, label, letters }) => (
+							{tabs.map(({ id, label, letters, hasUnread }) => (
 								<TabsTrigger
 									key={id}
 									value={id}
 									className="text-rp-label-night-accent data-[state=active]:bg-rp-sora data-[state=active]:text-rp-label-on-sora min-h-0 min-w-0 gap-0.5 rounded-lg border-b-0 font-normal data-[state=active]:font-bold forced-colors:data-[state=active]:outline"
 								>
 									{label}
-									{letters ? <span className="font-semibold">{letters.length}</span> : null}
+									{letters ? (
+										<span className="relative font-semibold">
+											{letters.length}
+											{hasUnread ? (
+												<span className="bg-rp-red absolute top-0 -right-1.5 size-1 rounded-full">
+													<span className="sr-only">새 롤링페이퍼 있음</span>
+												</span>
+											) : null}
+										</span>
+									) : null}
 								</TabsTrigger>
 							))}
 						</TabsList>
