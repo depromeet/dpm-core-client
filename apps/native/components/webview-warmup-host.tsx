@@ -1,4 +1,4 @@
-import { type ComponentType, type ReactNode, useEffect, useState } from 'react';
+import { createContext, type ComponentType, type ReactNode, useEffect, useState } from 'react';
 import { router, useGlobalSearchParams, usePathname } from 'expo-router';
 import { PanResponder, Platform, StyleSheet, View } from 'react-native';
 import type { WebViewWarmupKey } from '@dpm-core/webview';
@@ -7,20 +7,26 @@ import {
 	discardWebViewWarmup,
 	getVisibleWebViewWarmupId,
 	useWebViewWarmup,
+	usesNativeWarmupTransition,
 } from '@/lib/webview-warmup';
+
+export const VisibleWarmupContext = createContext<string | undefined>(undefined);
 
 interface WarmupWebViewProps {
 	url: URL;
 	isActive: boolean;
 	onWarmupFailure: () => void;
+	onLoadingComplete?: () => void;
 }
 
 interface WebViewWarmupHostProps {
 	screens: Record<WebViewWarmupKey, ComponentType<WarmupWebViewProps>>;
+	openedWarmupId: string | undefined;
 	children: ReactNode;
 }
 
-export function WebViewWarmupHost({ screens, children }: WebViewWarmupHostProps) {
+export function WebViewWarmupHost({ screens, openedWarmupId, children }: WebViewWarmupHostProps) {
+	const [readyWarmupId, setReadyWarmupId] = useState<string>();
 	const [edgeSwipe] = useState(() =>
 		PanResponder.create({
 			onStartShouldSetPanResponder: () => true,
@@ -35,15 +41,19 @@ export function WebViewWarmupHost({ screens, children }: WebViewWarmupHostProps)
 	const pathname = usePathname();
 	const params = useGlobalSearchParams();
 	const warmup = useWebViewWarmup();
-	const visibleWarmupId = getVisibleWebViewWarmupId(warmup, pathname, params);
-	const isVisible = visibleWarmupId !== undefined;
+	const activeWarmupId = getVisibleWebViewWarmupId(warmup, pathname, params);
+	const isActive = activeWarmupId !== undefined;
+	const usesStackLoader = usesNativeWarmupTransition(warmup?.key);
+	const isVisible =
+		isActive &&
+		(!usesStackLoader || (openedWarmupId === activeWarmupId && readyWarmupId === activeWarmupId));
 	const WarmupWebView = warmup ? screens[warmup.key] : undefined;
 
 	useEffect(() => {
-		if (visibleWarmupId) {
-			return () => discardWebViewWarmup(visibleWarmupId);
+		if (activeWarmupId) {
+			return () => discardWebViewWarmup(activeWarmupId);
 		}
-	}, [visibleWarmupId]);
+	}, [activeWarmupId]);
 
 	const panHandlers = Platform.OS === 'ios' && isVisible ? edgeSwipe.panHandlers : undefined;
 
@@ -54,7 +64,9 @@ export function WebViewWarmupHost({ screens, children }: WebViewWarmupHostProps)
 				accessibilityElementsHidden={isVisible}
 				importantForAccessibility={isVisible ? 'no-hide-descendants' : 'auto'}
 			>
-				{children}
+				<VisibleWarmupContext.Provider value={isVisible ? activeWarmupId : undefined}>
+					{children}
+				</VisibleWarmupContext.Provider>
 			</View>
 			{warmup && WarmupWebView ? (
 				<View
@@ -67,8 +79,9 @@ export function WebViewWarmupHost({ screens, children }: WebViewWarmupHostProps)
 				>
 					<WarmupWebView
 						url={warmup.url}
-						isActive={isVisible}
+						isActive={isActive}
 						onWarmupFailure={() => discardWebViewWarmup(warmup.id)}
+						onLoadingComplete={usesStackLoader ? () => setReadyWarmupId(warmup.id) : undefined}
 					/>
 					{panHandlers ? (
 						<View collapsable={false} style={styles.backGestureEdge} {...panHandlers} />

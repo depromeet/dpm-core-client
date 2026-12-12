@@ -13,9 +13,5 @@ export const env = {
 		'NEXT_PUBLIC_API_BASE_URL',
 		process.env.NEXT_PUBLIC_API_BASE_URL,
 	),
-	NEXT_PUBLIC_KAKAO_JAVASCRIPT_KEY: required(
-		'NEXT_PUBLIC_KAKAO_JAVASCRIPT_KEY',
-		process.env.NEXT_PUBLIC_KAKAO_JAVASCRIPT_KEY,
-	),
 	VERCEL_ENV: process.env.VERCEL_ENV,
 } as const;

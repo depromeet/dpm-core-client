@@ -21,9 +21,15 @@ interface RollingPaperWebViewProps {
 	url: URL;
 	isActive: boolean;
 	onWarmupFailure?: () => void;
+	onLoadingComplete?: () => void;
 }
 
-export function RollingPaperWebView({ url, isActive, onWarmupFailure }: RollingPaperWebViewProps) {
+export function RollingPaperWebView({
+	url,
+	isActive,
+	onWarmupFailure,
+	onLoadingComplete,
+}: RollingPaperWebViewProps) {
 	const [isLoading, setIsLoading] = useState(true);
 	const [{ WebView, activate, registerNavigation, resetNavigation, markNavigationReady }] =
 		useState(() => createRollingPaperWebView(onWarmupFailure));
@@ -67,6 +73,12 @@ export function RollingPaperWebView({ url, isActive, onWarmupFailure }: RollingP
 		const timeout = setTimeout(() => setIsLoading(false), 15_000);
 		return () => clearTimeout(timeout);
 	}, [isActive, isLoading]);
+
+	useEffect(() => {
+		if (isActive && !isLoading) {
+			onLoadingComplete?.();
+		}
+	}, [isActive, isLoading, onLoadingComplete]);
 
 	return (
 		<View style={styles.container}>
@@ -130,7 +142,7 @@ export function RollingPaperWebView({ url, isActive, onWarmupFailure }: RollingP
 				onRenderProcessGone={onWarmupFailure}
 				webviewDebuggingEnabled={__DEV__}
 			/>
-			{isActive && isLoading ? <RollingPaperLoading /> : null}
+			{isActive && isLoading && !onLoadingComplete ? <RollingPaperLoading /> : null}
 		</View>
 	);
 }
