@@ -1,9 +1,12 @@
 'use client';
 
+import { useQuery } from '@tanstack/react-query';
 import { Button, cn } from '@dpm-core/shared';
 
+import { getCurrentCohortTeamsQuery } from '@/remotes/queries/cohort';
+
 import { MEMBER_TYPE_LABEL, PART_LABEL } from '../_constants';
-import { getTeamLabel } from '../_lib/team-options';
+import { getTeamLabel, toTeamOptions } from '../_lib/team-options';
 import type { MemberEditableField, MemberEditableFields } from '../_types';
 
 const MIXED_LABEL = '혼합됨';
@@ -17,6 +20,7 @@ const FIELDS: Array<{ field: MemberEditableField; label: string }> = [
 function valueLabel<K extends MemberEditableField>(
 	field: K,
 	value: MemberEditableFields[K] | null,
+	teamOptions: ReturnType<typeof toTeamOptions>,
 ): string {
 	if (value === null || value === undefined) return MIXED_LABEL;
 
@@ -26,7 +30,7 @@ function valueLabel<K extends MemberEditableField>(
 		case 'memberType':
 			return MEMBER_TYPE_LABEL[value as MemberEditableFields['memberType']];
 		case 'teamNumber':
-			return getTeamLabel(value as number);
+			return getTeamLabel(value as MemberEditableFields['teamNumber'], teamOptions);
 		default:
 			return MIXED_LABEL;
 	}
@@ -72,6 +76,9 @@ export const MemberBulkEditBar = ({
 	canSave,
 	isSaving,
 }: MemberBulkEditBarProps) => {
+	const { data: teams } = useQuery(getCurrentCohortTeamsQuery);
+	const teamOptions = toTeamOptions(teams ?? []);
+
 	return (
 		<div className="pointer-events-auto flex items-center justify-between gap-4 overflow-clip rounded-[20px] bg-background-inverse px-6 py-4">
 			<div className="flex shrink-0 items-center gap-2">
@@ -97,7 +104,9 @@ export const MemberBulkEditBar = ({
 							{label}
 							<span aria-hidden className="h-6.5 w-px bg-[#B5BBC8]/30" />
 						</span>
-						<span className="text-gray-0">{valueLabel(field, currentValueOf(field))}</span>
+						<span className="text-gray-0">
+							{valueLabel(field, currentValueOf(field), teamOptions)}
+						</span>
 						<ArrowDecreaseIcon className="-ml-1.25 text-gray-0" />
 					</button>
 				))}

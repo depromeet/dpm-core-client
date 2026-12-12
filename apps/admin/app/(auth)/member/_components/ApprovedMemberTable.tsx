@@ -13,7 +13,7 @@ import {
 
 import { getCurrentCohortTeamsQuery } from '@/remotes/queries/cohort';
 
-import { toRealTeamNumbers } from '../_lib/team-options';
+import { toTeamOptions } from '../_lib/team-options';
 import type { MemberEditableField, MemberEditableFields, MemberRow } from '../_types';
 import { ApprovedMemberRow } from './ApprovedMemberRow';
 import { MemberEmptyView } from './MemberEmptyView';
@@ -51,7 +51,7 @@ export const ApprovedMemberTable = ({
 	isSaving,
 }: ApprovedMemberTableProps) => {
 	const { data: teams } = useQuery(getCurrentCohortTeamsQuery);
-	const teamNumbers = useMemo(() => toRealTeamNumbers(teams ?? []), [teams]);
+	const teamOptions = useMemo(() => toTeamOptions(teams ?? []), [teams]);
 
 	if (rows.length === 0) return <MemberEmptyView />;
 
@@ -87,7 +87,7 @@ export const ApprovedMemberTable = ({
 					<ApprovedMemberRow
 						key={row.id}
 						row={row}
-						teamNumbers={teamNumbers}
+						teamOptions={teamOptions}
 						isSelected={isSelected(row.id)}
 						onToggle={() => onToggle(row.id)}
 						isEditing={editingId === row.id}

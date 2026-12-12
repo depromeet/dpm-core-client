@@ -6,13 +6,8 @@ import { OptionPickerModal, type SegmentedOption } from '@dpm-core/shared';
 
 import { getCurrentCohortTeamsQuery } from '@/remotes/queries/cohort';
 
-import {
-	MEMBER_TYPE_LABEL,
-	MEMBER_TYPE_ORDER,
-	PART_ICON,
-	UNASSIGNED_TEAM_NUMBER,
-} from '../_constants';
-import { getTeamLabel, toRealTeamNumbers } from '../_lib/team-options';
+import { MEMBER_TYPE_LABEL, MEMBER_TYPE_ORDER, PART_ICON } from '../_constants';
+import { toTeamOptions } from '../_lib/team-options';
 import type { MemberEditableField, MemberEditableFields, MemberRow } from '../_types';
 
 const PART_PICKER_OPTIONS: SegmentedOption[] = [
@@ -67,13 +62,10 @@ export const MemberBulkEditModal = ({
 			case 'memberType':
 				return MEMBER_TYPE_ORDER.map((type) => ({ value: type, label: MEMBER_TYPE_LABEL[type] }));
 			case 'teamNumber':
-				return [
-					{ value: String(UNASSIGNED_TEAM_NUMBER), label: '미배정' },
-					...toRealTeamNumbers(teams ?? []).map((number) => ({
-						value: String(number),
-						label: getTeamLabel(number),
-					})),
-				];
+				return toTeamOptions(teams ?? []).map(({ value: teamNumber, label }) => ({
+					value: String(teamNumber),
+					label,
+				}));
 			default:
 				return [];
 		}
@@ -119,8 +111,8 @@ export const MemberBulkEditModal = ({
 			title={FIELD_TITLE[content.field]}
 			description={
 				<>
-					다음 <span className="text-primary-normal">{content.subjects.length}명</span>의 계정 정보를
-					변경합니다.
+					다음 <span className="text-primary-normal">{content.subjects.length}명</span>의 계정
+					정보를 변경합니다.
 				</>
 			}
 			subjects={content.subjects.map(({ id, name, part }) => ({
