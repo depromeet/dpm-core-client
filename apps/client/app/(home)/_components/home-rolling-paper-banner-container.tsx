@@ -2,6 +2,8 @@ import { BASE_URL, type ApiResponse } from '@dpm-core/api';
 
 import { HomeRollingPaperBanner } from './home-rolling-paper-banner';
 
+const ROLLING_PAPER_BANNER_OPEN_AT = Date.parse('2026-12-14T00:00:00+09:00');
+
 interface RollingPaperEventResponse {
 	startAt: string;
 	endAt: string;
@@ -10,6 +12,10 @@ interface RollingPaperEventResponse {
 }
 
 export async function HomeRollingPaperBannerContainer() {
+	if (Date.now() < ROLLING_PAPER_BANNER_OPEN_AT) {
+		return null;
+	}
+
 	const eventStatus = await getRollingPaperEventStatus();
 
 	return eventStatus === 'OPEN' ? <HomeRollingPaperBanner /> : null;
