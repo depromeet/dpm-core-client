@@ -1,10 +1,10 @@
 import Image from 'next/image';
-import { Avatar, Button, Separator, Txt } from '@depromeet/dpm-system';
+import { Button, Separator, Txt } from '@depromeet/dpm-system';
 
-import avatarRibbon from '@/public/depromeet/avatar-ribbon.webp';
 import type { RecipientsResponse } from '@/shared/api/rolling-paper';
 import { Asterisk, CircleAlert } from '@/shared/components/icons';
 import { Skeleton } from '@/shared/components/ui';
+import { getProfileImage } from '@/shared/rolling-paper';
 import { cn, formatTeam } from '@/shared/utils';
 
 import { MemberResultLink } from './member-result-link';
@@ -40,9 +40,13 @@ export function MemberResults({ members }: MemberResultsProps) {
 							'focus-visible:outline-2 focus-visible:outline-primary-normal',
 						)}
 					>
-						<Avatar className="size-11 items-center justify-center bg-background-strong">
-							<Image src={avatarRibbon} alt="" width={32} height={32} />
-						</Avatar>
+						<Image
+							src={getProfileImage(name, 'light')}
+							alt=""
+							width={44}
+							height={44}
+							className="size-11 shrink-0"
+						/>
 						<div className="flex min-w-0 flex-col gap-0.75">
 							<Txt
 								as="span"
