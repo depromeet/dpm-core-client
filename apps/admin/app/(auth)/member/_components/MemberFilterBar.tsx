@@ -2,30 +2,13 @@
 
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import type {
-	CohortTeam,
-	ManagedMemberPart,
-	ManagedMemberType,
-	MemberActivityStatus,
-} from '@dpm-core/api';
+import type { ManagedMemberPart, ManagedMemberType, MemberActivityStatus } from '@dpm-core/api';
 
 import { getCurrentCohortTeamsQuery } from '@/remotes/queries/cohort';
 
-import {
-	MEMBER_TYPE_OPTIONS,
-	ACTIVITY_STATUS_OPTIONS,
-	PART_OPTIONS,
-	UNASSIGNED_TEAM_NUMBER,
-} from '../_constants';
-import { getTeamLabel, toRealTeamNumbers } from '../_lib/team-options';
+import { MEMBER_TYPE_OPTIONS, ACTIVITY_STATUS_OPTIONS, PART_OPTIONS } from '../_constants';
+import { toTeamOptions } from '../_lib/team-options';
 import { MultiSelectFilter } from './MultiSelectFilter';
-
-function toTeamOptions(teams: CohortTeam[]) {
-	return [
-		{ value: String(UNASSIGNED_TEAM_NUMBER), label: '미배정' },
-		...toRealTeamNumbers(teams).map((number) => ({ value: String(number), label: getTeamLabel(number) })),
-	];
-}
 
 interface MemberFilterBarProps {
 	parts: ManagedMemberPart[];
@@ -50,7 +33,10 @@ export const MemberFilterBar = ({
 	onActivityStatusesChange,
 }: MemberFilterBarProps) => {
 	const { data: teams } = useQuery(getCurrentCohortTeamsQuery);
-	const teamOptions = useMemo(() => toTeamOptions(teams ?? []), [teams]);
+	const teamOptions = useMemo(
+		() => toTeamOptions(teams ?? []).map(({ value, label }) => ({ value: String(value), label })),
+		[teams],
+	);
 
 	return (
 		<div className="flex items-center gap-2">
