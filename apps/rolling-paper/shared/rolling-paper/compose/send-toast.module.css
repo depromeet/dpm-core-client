@@ -1,0 +1,31 @@
+.send {
+	/* 보내기 버튼 48px + 간격 22px에서 Sonner의 기본 하단 여백을 제외합니다. */
+	--toast-offset: var(--offset-bottom);
+	margin-bottom: calc(
+		4.375rem + max(1.25rem, var(--spacing-safe-area-bottom)) - var(--toast-offset)
+	);
+}
+
+@media (max-width: 600px) {
+	.send {
+		--toast-offset: var(--mobile-offset-bottom);
+	}
+}
+
+.error [data-slot='toast'] {
+	background-color: var(--color-rp-toast);
+	padding-inline: 1.25rem;
+}
+
+.error svg {
+	width: 1.5rem;
+	height: 1.5rem;
+	fill: #ff6b6b;
+	color: var(--color-rp-toast);
+}
+
+.error span {
+	font-size: 1rem;
+	line-height: 1.5rem;
+	font-weight: 600;
+}
