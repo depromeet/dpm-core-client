@@ -7,7 +7,6 @@ const partLabels = {
 	UNASSIGNED: '미배정',
 };
 
-export const teamOptions = [1, 2, 3, 4, 5, 6, 7, null].map(formatTeam);
 export const partOptions = Object.values(partLabels);
 
 export type Part = keyof typeof partLabels | null;

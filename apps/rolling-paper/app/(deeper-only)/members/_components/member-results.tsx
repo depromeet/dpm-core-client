@@ -15,9 +15,10 @@ const skeletonRows = [1, 2, 3, 4, 5, 6];
 
 interface MemberResultsProps {
 	members: RecipientsResponse['recipients'];
+	teams: RecipientsResponse['teams'];
 }
 
-export function MemberResults({ members }: MemberResultsProps) {
+export function MemberResults({ members, teams }: MemberResultsProps) {
 	if (members.length === 0) {
 		return (
 			<div className="flex flex-1 flex-col items-center justify-center gap-2 p-4 text-center">
@@ -62,7 +63,10 @@ export function MemberResults({ members }: MemberResultsProps) {
 								weight="medium"
 								className="flex flex-wrap items-center gap-1.5 leading-[1.33] text-label-assistive"
 							>
-								<span>{formatTeam(teamNumber)}</span>
+								<span>
+									{teams.find(({ number }) => number === teamNumber)?.displayName ??
+										formatTeam(teamNumber)}
+								</span>
 								<Separator asChild orientation="vertical" className="h-3.5 bg-line-subtle">
 									<span />
 								</Separator>
