@@ -2,11 +2,10 @@
 
 import { usePathname, useRouter } from 'next/navigation';
 import type { ChangeEvent, CompositionEvent, FormEvent, MouseEvent } from 'react';
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { Textarea, Txt, toast } from '@depromeet/dpm-system';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { toApiError } from '@/shared/api';
 import {
 	rollingPaperMutations,
 	rollingPaperQueries,
@@ -25,6 +24,8 @@ import { cn } from '@/shared/utils';
 import type { RecipientTarget } from '../recipient-target';
 import { ComposeConfirmation } from './compose-confirmation';
 import { ComposeOptions } from './compose-options';
+import toastStyles from './send-toast.module.css';
+import { getWriteError } from './write-error';
 
 const maxCharacters = 200;
 const stationeryByPaper = {
@@ -156,23 +157,22 @@ export function ComposeForm({ target, recipientName, senderName }: ComposeFormPr
 
 	const isInvite = 'slug' in target;
 	const isReply = 'rollingPaperId' in target;
-	const isPending = memberWrite.isPending || invitationWrite.isPending || replyWrite.isPending;
-	const recipientHref = (() => {
+
+	const { write, recipientHref } = (function getWriteTarget() {
 		if (isReply) {
-			return '/me';
+			return { write: replyWrite, recipientHref: '/me' };
 		}
-		return isInvite ? getInvitationRollingPapersPath(target.slug) : `/members/${target.memberId}`;
+
+		if (isInvite) {
+			return { write: invitationWrite, recipientHref: getInvitationRollingPapersPath(target.slug) };
+		}
+
+		return { write: memberWrite, recipientHref: `/members/${target.memberId}` };
 	})();
+	const { isPending } = write;
+
 	const content = message.trim();
 	const canSend = content.length > 0 && !isPending;
-
-	useEffect(() => {
-		if (lastTrackedPathname.current === pathname) {
-			return;
-		}
-		lastTrackedPathname.current = pathname;
-		track(isReply ? composeAction.REPLY_VIEW : composeAction.VIEW);
-	}, [isReply, pathname, track]);
 
 	const handleFinishEditing = (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
@@ -236,7 +236,7 @@ export function ComposeForm({ target, recipientName, senderName }: ComposeFormPr
 	};
 
 	const handleWriteError = async (error: unknown, body: WriteRollingPaperRequest['body']) => {
-		const { status, code, message: errorMessage } = await toApiError(error);
+		const { status, code, message: errorMessage } = await getWriteError(error);
 		const wasAlreadySent = status === 409 && code === 'ROLLING_PAPER-409-01';
 
 		if (wasAlreadySent) {
@@ -249,7 +249,9 @@ export function ComposeForm({ target, recipientName, senderName }: ComposeFormPr
 		}
 
 		// 응답이 유실됐을 수 있으면 같은 요청 키의 재시도에서 이 공개 범위를 사용함
-		if (status === null || status === 408 || status >= 500) {
+		const mayHaveBeenSent =
+			code !== 'OFFLINE' && (status === null || status === 408 || status >= 500);
+		if (mayHaveBeenSent) {
 			const earlierVisibility = unconfirmedVisibility.current;
 			unconfirmedVisibility.current =
 				earlierVisibility === null || earlierVisibility === body.visibility
@@ -258,7 +260,10 @@ export function ComposeForm({ target, recipientName, senderName }: ComposeFormPr
 		}
 
 		track(composeAction.SEND_FAIL);
-		toast.error(errorMessage);
+		toast.error(errorMessage, {
+			position: 'bottom-center',
+			className: cn(toastStyles.send, toastStyles.error),
+		});
 	};
 
 	const handleSend = () => {
@@ -288,6 +293,14 @@ export function ComposeForm({ target, recipientName, senderName }: ComposeFormPr
 		memberWrite.mutate({ path: { memberId: target.memberId }, body });
 	};
 
+	useEffect(() => {
+		if (lastTrackedPathname.current === pathname) {
+			return;
+		}
+		lastTrackedPathname.current = pathname;
+		track(isReply ? composeAction.REPLY_VIEW : composeAction.VIEW);
+	}, [isReply, pathname, track]);
+
 	return (
 		<Dialog open={isEditorOpen} onOpenChange={setIsEditorOpen}>
 			<div
@@ -313,38 +326,21 @@ export function ComposeForm({ target, recipientName, senderName }: ComposeFormPr
 					</AppLayout.Header.Title>
 				</AppLayout.Header>
 				<div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-					<section className="flex shrink-0 flex-col items-center gap-3 px-9 py-5">
-						<LetterPaperCard recipient={recipientName} sender={senderName} paper={paper}>
-							<p className={messageClassName}>
-								{message ? (
-									message
-								) : (
-									<span className="text-rp-label-night/50">{messagePlaceholder}</span>
-								)}
-							</p>
-							<DialogTrigger asChild>
-								<button
-									type="button"
-									aria-label="롤링페이퍼 메시지 작성"
-									className="focus-visible:outline-rp-sora absolute inset-0 rounded-[1.25rem] focus-visible:outline-2 focus-visible:-outline-offset-2"
-								/>
-							</DialogTrigger>
-						</LetterPaperCard>
-						<Txt
-							variant="caption1"
-							className="text-rp-label-night-assistive flex w-full items-center gap-1 text-xs/4 tracking-[-0.01em]"
-						>
-							<CircleAlert className="size-3.25 shrink-0" />
-							실명으로 보내지고, 보낸 뒤에는 고치거나 삭제할 수 없어요
-						</Txt>
-					</section>
-					<ComposeOptions
-						recipient={recipientName}
-						paper={paper}
-						isSecret={isSecret}
-						onPaperChange={setPaper}
-						onVisibilityChange={setIsSecret}
-					/>
+					<fieldset disabled={isPending} className="contents">
+						<ComposePreview
+							recipientName={recipientName}
+							senderName={senderName}
+							paper={paper}
+							message={message}
+						/>
+						<ComposeOptions
+							recipient={recipientName}
+							paper={paper}
+							isSecret={isSecret}
+							onPaperChange={setPaper}
+							onVisibilityChange={setIsSecret}
+						/>
+					</fieldset>
 					<AppLayout.Footer className="pt-3">
 						<ComposeConfirmation kind="send" onConfirm={handleSend} isPending={isPending}>
 							<Button
@@ -399,6 +395,44 @@ export function ComposeForm({ target, recipientName, senderName }: ComposeFormPr
 	);
 }
 
+interface ComposePreviewProps {
+	recipientName: string;
+	senderName: string;
+	paper: LetterPaper;
+	message: string;
+}
+
+const ComposePreview = memo(function ComposePreview({
+	recipientName,
+	senderName,
+	paper,
+	message,
+}: ComposePreviewProps) {
+	return (
+		<section className="flex shrink-0 flex-col items-center gap-3 px-9 py-5">
+			<LetterPaperCard recipient={recipientName} sender={senderName} paper={paper}>
+				<p className={messageClassName}>
+					{message ? message : <span className="text-rp-label-night/50">{messagePlaceholder}</span>}
+				</p>
+				<DialogTrigger asChild>
+					<button
+						type="button"
+						aria-label="롤링페이퍼 메시지 작성"
+						className="focus-visible:outline-rp-sora absolute inset-0 rounded-[1.25rem] focus-visible:outline-2 focus-visible:-outline-offset-2"
+					/>
+				</DialogTrigger>
+			</LetterPaperCard>
+			<Txt
+				variant="caption1"
+				className="text-rp-label-night-assistive flex w-full items-center gap-1 text-xs/4 tracking-[-0.01em]"
+			>
+				<CircleAlert className="size-3.25 shrink-0" />
+				실명으로 보내지고, 보낸 뒤에는 고치거나 삭제할 수 없어요
+			</Txt>
+		</section>
+	);
+});
+
 interface ComposeEditorMessageProps {
 	initialMessage: string;
 	recipient: string;
@@ -412,19 +446,27 @@ function ComposeEditorMessage({
 	senderName,
 	paper,
 }: ComposeEditorMessageProps) {
-	const [editingMessage, setEditingMessage] = useState(initialMessage);
-	const characterCount = Array.from(editingMessage).length;
+	const countRef = useRef<HTMLOutputElement>(null);
+
+	const updateMessage = (input: HTMLTextAreaElement, isComposing: boolean) => {
+		const characters = Array.from(input.value);
+		if (!isComposing && characters.length > maxCharacters) {
+			input.value = characters.slice(0, maxCharacters).join('');
+		}
+
+		if (countRef.current) {
+			countRef.current.value = `${Math.min(characters.length, maxCharacters)}/${maxCharacters}`;
+		}
+	};
 
 	const handleMessageChange = (event: ChangeEvent<HTMLTextAreaElement>) => {
 		const { currentTarget, nativeEvent } = event;
 		const isComposing = nativeEvent instanceof InputEvent && nativeEvent.isComposing;
-		const value = currentTarget.value;
-
-		setEditingMessage(isComposing ? value : Array.from(value).slice(0, maxCharacters).join(''));
+		updateMessage(currentTarget, isComposing);
 	};
 
 	const handleCompositionEnd = (event: CompositionEvent<HTMLTextAreaElement>) => {
-		setEditingMessage(Array.from(event.currentTarget.value).slice(0, maxCharacters).join(''));
+		updateMessage(event.currentTarget, false);
 	};
 
 	return (
@@ -442,13 +484,17 @@ function ComposeEditorMessage({
 					)}
 					aria-label="롤링페이퍼 메시지"
 					placeholder={messagePlaceholder}
-					value={editingMessage}
+					defaultValue={initialMessage}
 					onChange={handleMessageChange}
 					onCompositionEnd={handleCompositionEnd}
 				/>
 			</LetterPaperCard>
-			<output aria-label="메시지 글자 수" className="shrink-0 text-sm/5 tabular-nums">
-				{Math.min(characterCount, maxCharacters)}/{maxCharacters}
+			<output
+				ref={countRef}
+				aria-label="메시지 글자 수"
+				className="shrink-0 text-sm/5 tabular-nums"
+			>
+				{`${Array.from(initialMessage).length}/${maxCharacters}`}
 			</output>
 		</section>
 	);

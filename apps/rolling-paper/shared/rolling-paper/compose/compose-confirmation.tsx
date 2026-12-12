@@ -89,9 +89,11 @@ export function ComposeConfirmation({
 							</Button>
 						</DialogClose>
 					) : (
-						<Button variant="secondary" size="lg" onClick={onConfirm} disabled={isPending}>
-							{copy.confirm}
-						</Button>
+						<DialogClose asChild>
+							<Button variant="secondary" size="lg" onClick={onConfirm} disabled={isPending}>
+								{copy.confirm}
+							</Button>
+						</DialogClose>
 					)}
 				</DialogFooter>
 			</DialogContent>
