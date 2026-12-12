@@ -64,7 +64,7 @@ export default async function Page({ params }: PageProps) {
 	}
 
 	return (
-		<AppLayout className="bg-rp-night-950 text-rp-label-kv relative isolate bg-(image:--background-image-rp-kv)">
+		<AppLayout className="bg-rp-night-950 text-rp-label-kv relative isolate overflow-clip bg-(image:--background-image-rp-kv)">
 			<AppLayoutContent>
 				{invitation.isMine ? (
 					<SelfInvitationRedirect />

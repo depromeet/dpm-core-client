@@ -1,6 +1,6 @@
 .envelope {
 	position: relative;
-	overflow: hidden;
+	z-index: 21;
 	width: min(calc(100% + 2rem), 25rem);
 	aspect-ratio: 750 / 360;
 	margin-top: clamp(0.875rem, 3.3dvh, 1.875rem);
@@ -13,5 +13,6 @@
 	inset: 0 auto auto 0;
 	width: 100%;
 	height: auto;
+	/* Align the resting envelope inside the slot while letting the entrance play outside it. */
 	transform: translateY(-25.25%);
 }
