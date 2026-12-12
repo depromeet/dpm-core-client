@@ -28,13 +28,16 @@ export function isSessionError(error: unknown): boolean {
 	);
 }
 
-export async function toApiError(error: unknown): Promise<ApiError> {
+export async function toApiError(
+	error: unknown,
+	fallbackMessage = '요청을 처리하지 못했어요.',
+): Promise<ApiError> {
 	if (isHTTPError(error)) {
 		const status = error.response.status;
 		const body: unknown = await error.response.json().catch(() => undefined);
 		const { data } = errorBodySchema.safeParse(body);
 		const code = data?.code ?? `HTTP_${status}`;
-		const message = data?.message ?? '요청을 처리하지 못했어요.';
+		const message = data?.message ?? fallbackMessage;
 
 		return { status, code, message };
 	}
