@@ -81,16 +81,15 @@ export function RecipientLetterCard({ letter, recipient }: RecipientLetterCardPr
 						aria-label={`${sender}님이 쓴 ${isPrivate ? '비밀 ' : ''}롤링페이퍼 상세 보기`}
 						className="focus-visible:outline-rp-sora absolute inset-0 cursor-pointer rounded-[inherit] focus-visible:outline-2 focus-visible:-outline-offset-2"
 					/>
-					{isOpen ? (
-						<RecipientLetterDetail
-							triggerRef={triggerRef}
-							onOpenChange={setIsOpen}
-							letter={letter}
-							paper={paper}
-							sender={sender}
-							recipient={recipient}
-						/>
-					) : null}
+					<RecipientLetterDetail
+						triggerRef={triggerRef}
+						open={isOpen}
+						onOpenChange={setIsOpen}
+						letter={letter}
+						paper={paper}
+						sender={sender}
+						recipient={recipient}
+					/>
 				</>
 			)}
 		</li>
