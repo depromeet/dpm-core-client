@@ -1,12 +1,12 @@
 'use client';
 
 import Link from 'next/link';
-import { type MouseEvent, useState } from 'react';
+import type { MouseEvent, RefObject } from 'react';
 import { Txt } from '@depromeet/dpm-system';
 
 import type { RollingPaperPageItem } from '@/shared/api/rolling-paper';
 import { ChevronLeft } from '@/shared/components/icons';
-import { Button, Dialog, DialogClose, DialogTitle, DialogTrigger } from '@/shared/components/ui';
+import { Button, Dialog, DialogClose, DialogTitle } from '@/shared/components/ui';
 import { AppLayout } from '@/shared/layout';
 import {
 	formatElapsedTime,
@@ -22,6 +22,8 @@ interface RecipientLetterDetailProps {
 	paper: LetterPaper;
 	sender: string;
 	recipient: string;
+	triggerRef: RefObject<HTMLButtonElement | null>;
+	onOpenChange: (open: boolean) => void;
 }
 
 export function RecipientLetterDetail({
@@ -29,28 +31,26 @@ export function RecipientLetterDetail({
 	paper,
 	sender,
 	recipient,
+	triggerRef,
+	onOpenChange,
 }: RecipientLetterDetailProps) {
-	const [isOpen, setIsOpen] = useState(false);
 	const writeHref = useRecipientWriteHref();
 	const { content, createdAt, visibility } = letter;
 	const isPrivate = visibility === 'PRIVATE';
 
 	const handleBackgroundClick = ({ currentTarget, target }: MouseEvent<HTMLDivElement>) => {
 		if (target === currentTarget) {
-			setIsOpen(false);
+			onOpenChange(false);
 		}
 	};
 
 	return (
-		<Dialog open={isOpen} onOpenChange={setIsOpen}>
-			<DialogTrigger asChild>
-				<button
-					type="button"
-					aria-label={`${sender}님이 쓴 ${isPrivate ? '비밀 ' : ''}롤링페이퍼 상세 보기`}
-					className="focus-visible:outline-rp-sora absolute inset-0 cursor-pointer rounded-[inherit] focus-visible:outline-2 focus-visible:-outline-offset-2"
-				/>
-			</DialogTrigger>
+		<Dialog open onOpenChange={onOpenChange}>
 			<LetterDialogContent
+				onCloseAutoFocus={(event) => {
+					event.preventDefault();
+					triggerRef.current?.focus({ preventScroll: true });
+				}}
 				showCloseButton={false}
 				aria-describedby={undefined}
 				className="text-rp-label-night motion-safe:data-[state=open]:zoom-in-100 inset-0 right-(--removed-body-scroll-bar-size,0px) mx-auto flex max-h-none w-auto max-w-lg translate-none flex-col gap-0 overflow-hidden rounded-none bg-transparent p-0 shadow-none motion-safe:data-[state=closed]:animate-none!"

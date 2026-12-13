@@ -242,7 +242,7 @@ const InboxTabs = memo(function InboxTabs({
 					>
 						{letters ? (
 							<InboxLetterList
-								letters={letters.map(toInboxLetter)}
+								letters={letters}
 								isReceived={id === 'received'}
 								memberName={memberName}
 								onSelectLetter={onSelectLetter}

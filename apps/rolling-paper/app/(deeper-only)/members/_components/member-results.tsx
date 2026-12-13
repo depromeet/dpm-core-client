@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import { memo } from 'react';
 import { Button, Separator, Txt } from '@depromeet/dpm-system';
 
 import type { RecipientsResponse } from '@/shared/api/rolling-paper';
@@ -32,53 +33,66 @@ export function MemberResults({ members, teams }: MemberResultsProps) {
 
 	return (
 		<ul className={resultsList}>
-			{members.map(({ memberId, name, teamNumber, part }) => (
-				<li key={memberId}>
-					<MemberResultLink
-						memberId={memberId}
-						className={cn(
-							memberCard,
-							'focus-visible:outline-2 focus-visible:outline-primary-normal',
-						)}
-					>
-						<Image
-							src={getProfileImage(name, 'light')}
-							alt=""
-							width={44}
-							height={44}
-							className="size-11 shrink-0"
-						/>
-						<div className="flex min-w-0 flex-col gap-0.75">
-							<Txt
-								as="span"
-								variant="body1"
-								weight="bold"
-								className="wrap-break-word text-label-normal"
-							>
-								{name}
-							</Txt>
-							<Txt
-								as="span"
-								variant="body2"
-								weight="medium"
-								className="flex flex-wrap items-center gap-1.5 leading-[1.33] text-label-assistive"
-							>
-								<span>
-									{teams.find(({ number }) => number === teamNumber)?.displayName ??
-										formatTeam(teamNumber)}
-								</span>
-								<Separator asChild orientation="vertical" className="h-3.5 bg-line-subtle">
-									<span />
-								</Separator>
-								<span>{part}</span>
-							</Txt>
-						</div>
-					</MemberResultLink>
-				</li>
+			{members.map((member) => (
+				<MemberResult
+					key={member.memberId}
+					member={member}
+					teamName={
+						teams.find(({ number }) => number === member.teamNumber)?.displayName ??
+						formatTeam(member.teamNumber)
+					}
+				/>
 			))}
 		</ul>
 	);
 }
+
+interface MemberResultProps {
+	member: RecipientsResponse['recipients'][number];
+	teamName: string;
+}
+
+const MemberResult = memo(function MemberResult({ member, teamName }: MemberResultProps) {
+	const { memberId, name, part } = member;
+	return (
+		<li>
+			<MemberResultLink
+				memberId={memberId}
+				className={cn(memberCard, 'focus-visible:outline-2 focus-visible:outline-primary-normal')}
+			>
+				<Image
+					src={getProfileImage(name, 'light')}
+					alt=""
+					width={44}
+					height={44}
+					className="size-11 shrink-0"
+				/>
+				<div className="flex min-w-0 flex-col gap-0.75">
+					<Txt
+						as="span"
+						variant="body1"
+						weight="bold"
+						className="wrap-break-word text-label-normal"
+					>
+						{name}
+					</Txt>
+					<Txt
+						as="span"
+						variant="body2"
+						weight="medium"
+						className="flex flex-wrap items-center gap-1.5 leading-[1.33] text-label-assistive"
+					>
+						<span>{teamName}</span>
+						<Separator asChild orientation="vertical" className="h-3.5 bg-line-subtle">
+							<span />
+						</Separator>
+						<span>{part}</span>
+					</Txt>
+				</div>
+			</MemberResultLink>
+		</li>
+	);
+});
 
 export function MemberResultsSkeleton() {
 	return (

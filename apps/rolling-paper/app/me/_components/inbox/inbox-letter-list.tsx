@@ -1,15 +1,19 @@
-import type { InboxLetter } from '../../_utils/letters';
+import { memo } from 'react';
+
+import type { ReceivedRollingPaper, SentRollingPaper } from '@/shared/api/rolling-paper';
+
+import { type InboxLetter, toInboxLetter } from '../../_utils/letters';
 import { InboxCard } from './inbox-card';
 import { InboxEmptyState } from './inbox-empty-state';
 
 interface InboxLetterListProps {
-	letters: InboxLetter[];
+	letters: ReceivedRollingPaper[] | SentRollingPaper[];
 	isReceived: boolean;
 	memberName?: string;
 	onSelectLetter: (letter: InboxLetter, isReceived: boolean) => void;
 }
 
-export function InboxLetterList({
+export const InboxLetterList = memo(function InboxLetterList({
 	letters,
 	isReceived,
 	memberName,
@@ -21,16 +25,19 @@ export function InboxLetterList({
 
 	return (
 		<ul className="grid grid-cols-2 gap-3 py-5 pr-[19px] pl-4">
-			{letters.map((letter, index) => (
-				<li key={letter.id}>
-					<InboxCard
-						letter={letter}
-						isReceived={isReceived}
-						prioritizeImage={index < 4}
-						onClick={() => onSelectLetter(letter, isReceived)}
-					/>
-				</li>
-			))}
+			{letters.map((item, index) => {
+				const letter = toInboxLetter(item);
+				return (
+					<li key={letter.id}>
+						<InboxCard
+							letter={letter}
+							isReceived={isReceived}
+							prioritizeImage={index < 4}
+							onClick={() => onSelectLetter(letter, isReceived)}
+						/>
+					</li>
+				);
+			})}
 		</ul>
 	);
-}
+});
