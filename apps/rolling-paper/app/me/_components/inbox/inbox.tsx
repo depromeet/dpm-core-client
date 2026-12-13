@@ -244,7 +244,8 @@ const InboxTabs = memo(function InboxTabs({
 					<TabsContent
 						key={id}
 						value={id}
-						className="min-h-0 flex-col data-[state=active]:flex supports-[-webkit-touch-callout:none]:overflow-y-auto supports-[-webkit-touch-callout:none]:overscroll-y-contain"
+						forceMount={letters?.length === 0 ? true : undefined}
+						className="min-h-0 flex-col data-[state=active]:flex data-[state=inactive]:hidden supports-[-webkit-touch-callout:none]:overflow-y-auto supports-[-webkit-touch-callout:none]:overscroll-y-contain"
 					>
 						{letters ? (
 							<InboxLetterList
