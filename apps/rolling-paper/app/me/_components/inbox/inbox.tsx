@@ -221,7 +221,7 @@ const InboxTabs = memo(function InboxTabs({
 									{label}
 									{letters ? (
 										<span className="relative font-semibold">
-											{letters.length}
+											{letters.length.toLocaleString('ko-KR')}
 											{hasUnread ? (
 												<span className="bg-rp-red absolute top-0 -right-1.5 size-1 rounded-full">
 													<span className="sr-only">새 롤링페이퍼 있음</span>
