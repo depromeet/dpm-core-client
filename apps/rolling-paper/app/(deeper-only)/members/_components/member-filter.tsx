@@ -60,7 +60,8 @@ export function MemberFilter<Value extends string | number | null>({
 	const [draft, setDraft] = useState(value);
 
 	const label = memberFilterLabels[kind];
-	const isApplied = value.values.length > 0 || value.isMyTeamOnly;
+	const hasMyTeamOption = kind === 'team';
+	const isApplied = value.values.length > 0 || (hasMyTeamOption && value.isMyTeamOnly);
 
 	const handleOpenChange = (open: boolean) => {
 		if (open) {
@@ -128,11 +129,13 @@ export function MemberFilter<Value extends string | number | null>({
 					</DrawerClose>
 				</DrawerHeader>
 				<div className="flex shrink-0 flex-wrap gap-2 px-4 pb-4">
-					<FilterChip
-						label="내 팀만 보기"
-						checked={draft.isMyTeamOnly}
-						onChange={(isMyTeamOnly) => setDraft((previous) => ({ ...previous, isMyTeamOnly }))}
-					/>
+					{hasMyTeamOption && (
+						<FilterChip
+							label="내 팀만 보기"
+							checked={draft.isMyTeamOnly}
+							onChange={(isMyTeamOnly) => setDraft((previous) => ({ ...previous, isMyTeamOnly }))}
+						/>
+					)}
 					{options.map(({ value: option, label: optionLabel }) => (
 						<FilterChip
 							key={option ?? 'unassigned'}

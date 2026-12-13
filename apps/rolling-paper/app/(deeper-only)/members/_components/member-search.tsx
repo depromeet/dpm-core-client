@@ -142,7 +142,11 @@ const MemberSearchFilters = memo(function MemberSearchFilters({
 		kind: Kind,
 		{ values, isMyTeamOnly }: MemberFilterValue<AppliedMemberFilters[Kind][number]>,
 	) => {
-		setFilters((previous) => ({ ...previous, [kind]: values, isMyTeamOnly }));
+		setFilters((previous) => ({
+			...previous,
+			[kind]: values,
+			isMyTeamOnly: kind === 'team' ? isMyTeamOnly : previous.isMyTeamOnly,
+		}));
 	};
 
 	return (
