@@ -51,7 +51,10 @@ interface InvitationLinkProps {
 }
 
 function InvitationLink({ slug }: InvitationLinkProps) {
-	const { data } = useQuery(rollingPaperQueries.invitationPreview(slug));
+	const { data } = useQuery({
+		...rollingPaperQueries.invitationPreview(slug),
+		throwOnError: false,
+	});
 	const name = data?.ownerName;
 
 	return (
