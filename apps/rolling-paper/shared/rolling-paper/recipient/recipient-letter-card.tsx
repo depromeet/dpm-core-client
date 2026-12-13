@@ -30,6 +30,7 @@ export function RecipientLetterCard({ letter, recipient }: RecipientLetterCardPr
 	const [isOpen, setIsOpen] = useState(false);
 	const triggerRef = useRef<HTMLButtonElement>(null);
 	const { isSecret, rollingPaperId, stationery, createdAt, content } = letter;
+	const isPrivate = letter.visibility === 'PRIVATE';
 	const paper = letterPapers[stationery];
 	const sender = letter.sender?.name ?? '알 수 없는 사용자';
 	const angle = (rollingPaperId % 7) - 3;
@@ -62,14 +63,14 @@ export function RecipientLetterCard({ letter, recipient }: RecipientLetterCardPr
 						<Txt variant="body2" className="line-clamp-3 min-h-0 wrap-break-word">
 							{content}
 						</Txt>
-						{createdAt && (
-							<time
-								dateTime={createdAt}
-								className="mt-auto shrink-0 text-right text-xs/4 font-medium opacity-80"
-							>
-								{sentDateFormat.format(new Date(createdAt)).replace('/', '.')}
-							</time>
-						)}
+						<div className="mt-auto flex shrink-0 items-center">
+							{isPrivate ? <Lock className="size-5 text-[#e8e6ef]" /> : null}
+							{createdAt ? (
+								<time dateTime={createdAt} className="ml-auto text-xs/4 font-medium opacity-80">
+									{sentDateFormat.format(new Date(createdAt)).replace('/', '.')}
+								</time>
+							) : null}
+						</div>
 					</div>
 					<button
 						type="button"
@@ -77,7 +78,7 @@ export function RecipientLetterCard({ letter, recipient }: RecipientLetterCardPr
 						aria-expanded={isOpen}
 						ref={triggerRef}
 						onClick={() => setIsOpen(true)}
-						aria-label={`${sender}님이 쓴 ${letter.visibility === 'PRIVATE' ? '비밀 ' : ''}롤링페이퍼 상세 보기`}
+						aria-label={`${sender}님이 쓴 ${isPrivate ? '비밀 ' : ''}롤링페이퍼 상세 보기`}
 						className="focus-visible:outline-rp-sora absolute inset-0 cursor-pointer rounded-[inherit] focus-visible:outline-2 focus-visible:-outline-offset-2"
 					/>
 					{isOpen ? (

@@ -12,7 +12,16 @@ export const partOptions = Object.values(partLabels);
 export type Part = keyof typeof partLabels | null;
 
 export function formatTeam(teamNumber: number | null) {
-	return teamNumber == null ? '미배정' : `${teamNumber}팀`;
+	switch (teamNumber) {
+		case null:
+			return '미배정';
+		case 10001:
+			return '운영진팀';
+		case 10002:
+			return '코어팀';
+		default:
+			return `${teamNumber}팀`;
+	}
 }
 
 export function formatPart(part: Part | null) {
