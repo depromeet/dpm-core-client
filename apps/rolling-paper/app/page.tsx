@@ -52,14 +52,18 @@ const eventDateFormatter = new Intl.DateTimeFormat('en-US', {
 });
 
 interface PageProps {
-	searchParams: Promise<{ authenticated?: string | string[] }>;
+	searchParams: Promise<{ authenticated?: string | string[]; isNewUser?: string | string[] }>;
 }
 
 export default async function Page({ searchParams }: PageProps) {
-	const { authenticated } = await searchParams;
+	const { authenticated, isNewUser } = await searchParams;
 	// OAuth 서버가 홈으로 복귀시킨 경우에도 전용 라우트에서 로그인 결과를 처리함
 	if (authenticated === 'true' || authenticated === 'false') {
-		redirect(`/redirect?authenticated=${authenticated}`);
+		const params = new URLSearchParams({ authenticated });
+		if (isNewUser === 'true' || isNewUser === 'false') {
+			params.set('isNewUser', isNewUser);
+		}
+		redirect(`/redirect?${params}`);
 	}
 
 	const queryClient = getQueryClient();

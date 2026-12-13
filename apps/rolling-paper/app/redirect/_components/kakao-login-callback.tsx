@@ -30,9 +30,10 @@ async function saveKakaoSession() {
 
 interface KakaoLoginCallbackProps {
 	isAuthenticated: boolean;
+	isNewUser: boolean;
 }
 
-export function KakaoLoginCallback({ isAuthenticated }: KakaoLoginCallbackProps) {
+export function KakaoLoginCallback({ isAuthenticated, isNewUser }: KakaoLoginCallbackProps) {
 	const hasStartedCallback = useRef(false);
 
 	const router = useRouter();
@@ -58,11 +59,11 @@ export function KakaoLoginCallback({ isAuthenticated }: KakaoLoginCallbackProps)
 				return;
 			}
 
-			window.location.replace(returnPath);
+			window.location.replace(isNewUser ? '/signup/complete' : returnPath);
 		};
 
 		completeLogin();
-	}, [isAuthenticated, router]);
+	}, [isAuthenticated, isNewUser, router]);
 
 	return (
 		<div className="flex flex-1 flex-col items-center justify-center gap-7 px-6 py-10">
