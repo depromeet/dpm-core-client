@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import { useRef, useState } from 'react';
 import { Txt } from '@depromeet/dpm-system';
 
 import type { RollingPaperPageItem } from '@/shared/api/rolling-paper';
@@ -26,6 +27,8 @@ interface RecipientLetterCardProps {
 }
 
 export function RecipientLetterCard({ letter, recipient }: RecipientLetterCardProps) {
+	const [isOpen, setIsOpen] = useState(false);
+	const triggerRef = useRef<HTMLButtonElement>(null);
 	const { isSecret, rollingPaperId, stationery, createdAt, content } = letter;
 	const paper = letterPapers[stationery];
 	const sender = letter.sender?.name ?? '알 수 없는 사용자';
@@ -68,12 +71,25 @@ export function RecipientLetterCard({ letter, recipient }: RecipientLetterCardPr
 							</time>
 						)}
 					</div>
-					<RecipientLetterDetail
-						letter={letter}
-						paper={paper}
-						sender={sender}
-						recipient={recipient}
+					<button
+						type="button"
+						aria-haspopup="dialog"
+						aria-expanded={isOpen}
+						ref={triggerRef}
+						onClick={() => setIsOpen(true)}
+						aria-label={`${sender}님이 쓴 ${letter.visibility === 'PRIVATE' ? '비밀 ' : ''}롤링페이퍼 상세 보기`}
+						className="focus-visible:outline-rp-sora absolute inset-0 cursor-pointer rounded-[inherit] focus-visible:outline-2 focus-visible:-outline-offset-2"
 					/>
+					{isOpen ? (
+						<RecipientLetterDetail
+							triggerRef={triggerRef}
+							onOpenChange={setIsOpen}
+							letter={letter}
+							paper={paper}
+							sender={sender}
+							recipient={recipient}
+						/>
+					) : null}
 				</>
 			)}
 		</li>

@@ -1,6 +1,6 @@
 'use client';
 
-import { type Dispatch, memo, type SetStateAction, useState } from 'react';
+import { type Dispatch, memo, type SetStateAction, useMemo, useState } from 'react';
 import { Input, Txt } from '@depromeet/dpm-system';
 import { useQuery } from '@tanstack/react-query';
 
@@ -38,13 +38,16 @@ export function MemberSearch() {
 	const members = data?.recipients ?? [];
 	const myTeamNumber = data?.myTeamNumber;
 	const teams = data?.teams ?? [];
-	const teamOptions = [
-		{ value: null, label: '미배정' },
-		...[...teams]
-			// oxlint-disable-next-line unicorn/no-array-sort -- toSorted가 없는 Safari에서도 원본 배열을 유지함
-			.sort((first, second) => first.number - second.number)
-			.map(({ number, displayName }) => ({ value: number, label: displayName })),
-	];
+	const teamOptions = useMemo(
+		() => [
+			{ value: null, label: '미배정' },
+			...[...(data?.teams ?? [])]
+				// oxlint-disable-next-line unicorn/no-array-sort -- toSorted가 없는 Safari에서도 원본 배열을 유지함
+				.sort((first, second) => first.number - second.number)
+				.map(({ number, displayName }) => ({ value: number, label: displayName })),
+		],
+		[data?.teams],
+	);
 
 	const nameQuery = query.trim().normalize();
 	const filteredMembers = members.filter(({ name, teamNumber, part }) => {

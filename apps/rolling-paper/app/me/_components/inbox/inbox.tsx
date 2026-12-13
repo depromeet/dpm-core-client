@@ -80,7 +80,9 @@ function InboxContent({ receivedLetterId }: InboxProps) {
 					),
 				};
 			});
-			return queryClient.invalidateQueries({ queryKey: rollingPaperQueries.myInfo.queryKey });
+			return queryClient.invalidateQueries({
+				queryKey: rollingPaperQueries.myInfo.queryKey,
+			});
 		},
 	});
 
@@ -221,7 +223,7 @@ const InboxTabs = memo(function InboxTabs({
 									{label}
 									{letters ? (
 										<span className="relative font-semibold">
-											{letters.length}
+											{letters.length.toLocaleString('ko-KR')}
 											{hasUnread ? (
 												<span className="bg-rp-red absolute top-0 -right-1.5 size-1 rounded-full">
 													<span className="sr-only">새 롤링페이퍼 있음</span>
@@ -242,7 +244,7 @@ const InboxTabs = memo(function InboxTabs({
 					>
 						{letters ? (
 							<InboxLetterList
-								letters={letters.map(toInboxLetter)}
+								letters={letters}
 								isReceived={id === 'received'}
 								memberName={memberName}
 								onSelectLetter={onSelectLetter}
@@ -268,7 +270,7 @@ const InboxTabs = memo(function InboxTabs({
 
 function InboxLetterListSkeleton() {
 	return (
-		<div className="grid grid-cols-2 gap-3 py-5 pr-[19px] pl-4" aria-busy="true">
+		<div className="grid grid-cols-2 gap-3 py-5 pr-4.75 pl-4" aria-busy="true">
 			{[1, 2, 3, 4].map((card) => (
 				<Skeleton key={card} className="bg-rp-navy -m-[0.75px] aspect-square rounded-[1.25rem]" />
 			))}
