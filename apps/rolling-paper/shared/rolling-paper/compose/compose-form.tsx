@@ -38,6 +38,11 @@ const messagePlaceholder = '이곳을 눌러 메세지를 작성해주세요.';
 const messageClassName =
 	'text-rp-label-night min-h-0 flex-1 overflow-hidden text-base/6 font-normal wrap-break-word whitespace-pre-wrap';
 const composeAction = CLARITY_ACTION_ID.RP_COMPOSE;
+const editorFadeClassName =
+	'motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-300 motion-safe:group-data-[state=closed]:animate-out motion-safe:group-data-[state=closed]:fade-out-0 motion-safe:group-data-[state=closed]:duration-200';
+// 쓰기 화면의 편지지 자리(py-5)에서 입력 화면의 자리(py-2)로 크기 변화 없이 이어서 이동한다.
+const editorPaperClassName =
+	'motion-safe:animate-in motion-safe:slide-in-from-bottom-3 motion-safe:duration-300 motion-safe:ease-out motion-safe:group-data-[state=closed]:animate-out motion-safe:group-data-[state=closed]:slide-out-to-bottom-3 motion-safe:group-data-[state=closed]:duration-200';
 
 type WriteVisibility = WriteRollingPaperRequest['body']['visibility'];
 
@@ -304,7 +309,10 @@ export function ComposeForm({ target, recipientName, senderName }: ComposeFormPr
 	return (
 		<Dialog open={isEditorOpen} onOpenChange={setIsEditorOpen}>
 			<div
-				className={cn('relative z-10 flex min-h-0 flex-1 flex-col', isEditorOpen && 'invisible')}
+				className={cn(
+					'relative z-10 flex min-h-0 flex-1 flex-col transition-[opacity,visibility] duration-300 ease-out motion-reduce:transition-none',
+					isEditorOpen && 'invisible opacity-0',
+				)}
 			>
 				<AppLayout.Header
 					className="bg-rp-night-950"
@@ -358,11 +366,11 @@ export function ComposeForm({ target, recipientName, senderName }: ComposeFormPr
 			</div>
 			<LetterDialogContent
 				pageBackdrop
-				overlayClassName="motion-safe:data-[state=open]:animate-none!"
+				overlayClassName="motion-safe:data-[state=open]:fade-in-0! motion-safe:data-[state=open]:duration-300 motion-safe:data-[state=closed]:animate-out! motion-safe:data-[state=closed]:fade-out-0 motion-safe:data-[state=closed]:duration-200"
 				asChild
 				showCloseButton={false}
 				aria-describedby={undefined}
-				className="text-rp-label-night inset-x-0 top-(--letter-dialog-offset,0px) right-(--removed-body-scroll-bar-size,0px) mx-auto h-(--letter-dialog-height,100dvh) max-h-none w-auto max-w-lg translate-none grid-rows-[auto_minmax(0,1fr)] gap-0 overflow-clip rounded-none bg-transparent p-0 shadow-none motion-safe:data-[state=closed]:animate-none! motion-safe:data-[state=open]:animate-none!"
+				className="text-rp-label-night motion-safe:data-[state=closed]:animate-out motion-safe:data-[state=closed]:fade-out-100 group inset-x-0 top-(--letter-dialog-offset,0px) right-(--removed-body-scroll-bar-size,0px) mx-auto h-(--letter-dialog-height,100dvh) max-h-none w-auto max-w-lg translate-none grid-rows-[auto_minmax(0,1fr)] gap-0 overflow-clip rounded-none bg-transparent p-0 shadow-none motion-safe:data-[state=closed]:duration-200 motion-safe:data-[state=open]:animate-none!"
 				onOpenAutoFocus={handleOpenAutoFocus}
 				onCloseAutoFocus={handleCloseAutoFocus}
 				onInteractOutside={(event) => event.preventDefault()}
@@ -370,6 +378,7 @@ export function ComposeForm({ target, recipientName, senderName }: ComposeFormPr
 				<form ref={syncEditorViewport} onSubmit={handleFinishEditing}>
 					<DialogTitle className="sr-only">{recipientName}님에게 롤페 쓰기</DialogTitle>
 					<AppLayout.Header
+						className={editorFadeClassName}
 						leftAddon={
 							<DialogClose asChild>
 								<button
@@ -478,7 +487,12 @@ function ComposeEditorMessage({
 			onMouseDown={handleEditorSurfaceMouseDown}
 			className="scrollbar-none flex min-h-0 flex-col items-center gap-2 overflow-x-hidden overflow-y-auto overscroll-y-none px-9 py-2"
 		>
-			<LetterPaperCard recipient={recipient} sender={senderName} paper={paper} className="shrink-0">
+			<LetterPaperCard
+				recipient={recipient}
+				sender={senderName}
+				paper={paper}
+				className={cn('shrink-0', editorPaperClassName)}
+			>
 				<Textarea
 					name="message"
 					rows={4}
@@ -496,7 +510,7 @@ function ComposeEditorMessage({
 			<output
 				ref={countRef}
 				aria-label="메시지 글자 수"
-				className="shrink-0 text-sm/5 tabular-nums"
+				className={cn('shrink-0 text-sm/5 tabular-nums', editorFadeClassName)}
 			>
 				{`${Array.from(initialMessage).length}/${maxCharacters}`}
 			</output>
