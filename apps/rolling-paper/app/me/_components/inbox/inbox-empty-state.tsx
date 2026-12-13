@@ -30,13 +30,15 @@ export function InboxEmptyState({ isReceived, memberName }: InboxEmptyStateProps
 					? '초대장을 보내면 친구가 써줄 수 있어요'
 					: '친구에게 받은 초대장에서 쓸 수 있어요'}
 			</Txt>
-			{shouldShowInviteButton ? (
-				<InvitationShareTrigger>
-					<Button type="button" variant="gradient" className="w-full max-w-54">
-						초대장 보내기
-					</Button>
-				</InvitationShareTrigger>
-			) : null}
+			<div className="min-h-12 w-full max-w-54">
+				{shouldShowInviteButton ? (
+					<InvitationShareTrigger>
+						<Button type="button" variant="gradient" className="w-full">
+							초대장 보내기
+						</Button>
+					</InvitationShareTrigger>
+				) : null}
+			</div>
 		</div>
 	);
 }
