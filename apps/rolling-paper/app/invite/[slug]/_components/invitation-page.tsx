@@ -76,12 +76,7 @@ export function InvitationPage({ slug, invitation }: InvitationPageProps) {
 						srcSet="/animations/invite-ribbon.webp"
 						type="image/webp"
 					/>
-					<Image
-						src={inviteRibbonFallback}
-						alt=""
-						className={styles.envelopeImage}
-						unoptimized
-					/>
+					<Image src={inviteRibbonFallback} alt="" className={styles.envelopeImage} unoptimized />
 				</picture>
 				<Txt as="p" variant="body2" className="flex min-h-10 items-center justify-center">
 					<span>

@@ -24,7 +24,7 @@ export const InboxLetterList = memo(function InboxLetterList({
 	}
 
 	return (
-		<ul className="grid grid-cols-2 gap-3 py-5 pr-[19px] pl-4">
+		<ul className="grid grid-cols-2 gap-3 py-5 pr-4.75 pl-4">
 			{letters.map((item, index) => {
 				const letter = toInboxLetter(item);
 				return (
