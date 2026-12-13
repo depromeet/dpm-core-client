@@ -199,7 +199,11 @@ export function ComposeForm({ target, recipientName, senderName }: ComposeFormPr
 			position: 'bottom-center',
 			style: { marginBottom: 'calc(2.5rem + max(1.25rem, var(--spacing-safe-area-bottom)))' },
 		});
-		if (!isReply && canReturnToRecipient(recipientHref)) {
+		if (isReply) {
+			router.replace('/me?tab=sent');
+			return;
+		}
+		if (canReturnToRecipient(recipientHref)) {
 			router.back();
 			return;
 		}
@@ -372,13 +376,17 @@ export function ComposeForm({ target, recipientName, senderName }: ComposeFormPr
 					<AppLayout.Header
 						leftAddon={
 							<DialogClose asChild>
-								<button type="button" className="min-h-11 text-body2">
-									취소
+								<button
+									type="button"
+									aria-label="뒤로가기"
+									className="flex min-h-11 min-w-11 items-center text-label-inverse"
+								>
+									<ChevronLeft aria-hidden="true" />
 								</button>
 							</DialogClose>
 						}
 						rightAddon={
-							<button type="submit" className="min-h-11 text-body2">
+							<button type="submit" className="min-h-11 text-body2 font-semibold">
 								완료
 							</button>
 						}

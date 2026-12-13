@@ -1,15 +1,16 @@
 'use client';
 
-import { type Dispatch, memo, type SetStateAction, useMemo, useState } from 'react';
-import { Input, Txt } from '@depromeet/dpm-system';
+import { memo, useLayoutEffect, useMemo, useRef } from 'react';
+import { IconButton, Input, Txt } from '@depromeet/dpm-system';
 import { useQuery } from '@tanstack/react-query';
 
 import { rollingPaperQueries } from '@/shared/api/rolling-paper';
-import { Search } from '@/shared/components/icons';
+import { Close, Search } from '@/shared/components/icons';
 import { Skeleton } from '@/shared/components/ui';
 import { AppLayoutContent } from '@/shared/layout';
 import { formatPart, partOptions } from '@/shared/utils';
 
+import { type AppliedMemberFilters, useMemberSearch } from '../../_providers/member-search';
 import type { MemberFilterOption, MemberFilterValue } from './member-filter';
 import { MemberFilter } from './member-filter';
 import { MemberResults, MemberResultsError, MemberResultsSkeleton } from './member-results';
@@ -17,19 +18,9 @@ import { MemberSearchHeader } from './member-search-header';
 
 const partFilterOptions = partOptions.map((label) => ({ value: label, label }));
 
-interface AppliedMemberFilters {
-	team: (number | null)[];
-	part: string[];
-	isMyTeamOnly: boolean;
-}
-
 export function MemberSearch() {
-	const [query, setQuery] = useState('');
-	const [filters, setFilters] = useState<AppliedMemberFilters>({
-		team: [],
-		part: [],
-		isMyTeamOnly: false,
-	});
+	const inputRef = useRef<HTMLInputElement>(null);
+	const { query, setQuery, filters: appliedFilters, setFilters, scrollY } = useMemberSearch();
 
 	const { data, isLoading, isLoadingError, refetch } = useQuery({
 		...rollingPaperQueries.recipients,
@@ -37,6 +28,24 @@ export function MemberSearch() {
 	});
 	const members = data?.recipients ?? [];
 	const myTeamNumber = data?.myTeamNumber;
+
+	const filters = useMemo<AppliedMemberFilters>(
+		() => appliedFilters ?? { team: [], part: [], isMyTeamOnly: myTeamNumber != null },
+		[appliedFilters, myTeamNumber],
+	);
+
+	const hasResults = data !== undefined;
+	useLayoutEffect(() => {
+		if (!hasResults) {
+			return;
+		}
+
+		window.scrollTo(0, scrollY.current);
+		return () => {
+			scrollY.current = window.scrollY;
+		};
+	}, [hasResults, scrollY]);
+
 	const teams = data?.teams ?? [];
 	const teamOptions = useMemo(
 		() => [
@@ -55,15 +64,18 @@ export function MemberSearch() {
 			return false;
 		}
 
-		if (filters.team.length > 0 && !filters.team.includes(teamNumber)) {
+		// '내 팀만'과 다른 팀을 함께 고르면 선택한 팀 중 하나에 속한 디퍼를 모두 보여준다.
+		const hasTeamFilter = filters.team.length > 0 || filters.isMyTeamOnly;
+		const isMyTeam = myTeamNumber != null && teamNumber === myTeamNumber;
+		if (
+			hasTeamFilter &&
+			!filters.team.includes(teamNumber) &&
+			!(filters.isMyTeamOnly && isMyTeam)
+		) {
 			return false;
 		}
 
 		if (filters.part.length > 0 && !filters.part.includes(formatPart(part))) {
-			return false;
-		}
-
-		if (filters.isMyTeamOnly && (myTeamNumber == null || teamNumber !== myTeamNumber)) {
 			return false;
 		}
 
@@ -76,15 +88,31 @@ export function MemberSearch() {
 				<search className="flex flex-col gap-4 px-5 pt-5 pb-3">
 					<div className="relative -mr-2">
 						<Input
+							ref={inputRef}
 							type="search"
 							variant="line"
 							aria-label="디퍼 이름으로 검색"
 							placeholder="디퍼 이름으로 검색할 수 있어요"
 							value={query}
-							className="pr-11 text-base placeholder:text-sm"
+							className="pr-11 text-base placeholder:text-sm [&::-webkit-search-cancel-button]:hidden"
 							onChange={(event) => setQuery(event.currentTarget.value)}
 						/>
-						<Search className="pointer-events-none absolute top-1/2 right-4.5 size-4.25 -translate-y-1/2 text-label-assistive" />
+						{query ? (
+							<IconButton
+								type="button"
+								label="검색어 지우기"
+								variant="ghost"
+								className="absolute top-1/2 right-1.5 -translate-y-1/2"
+								icon={<Close className="size-5 text-label-assistive" />}
+								onMouseDown={(event) => event.preventDefault()}
+								onClick={() => {
+									setQuery('');
+									inputRef.current?.focus({ preventScroll: true });
+								}}
+							/>
+						) : (
+							<Search className="pointer-events-none absolute top-1/2 right-4.5 size-4.25 -translate-y-1/2 text-label-assistive" />
+						)}
 					</div>
 					<div className="flex items-center justify-between gap-2">
 						<div className="flex shrink-0 items-center gap-0.5">
@@ -129,7 +157,7 @@ interface MemberSearchFiltersProps {
 	disabled: boolean;
 	teamOptions: MemberFilterOption<number | null>[];
 	filters: AppliedMemberFilters;
-	setFilters: Dispatch<SetStateAction<AppliedMemberFilters>>;
+	setFilters: (filters: AppliedMemberFilters) => void;
 }
 
 const MemberSearchFilters = memo(function MemberSearchFilters({
@@ -142,7 +170,11 @@ const MemberSearchFilters = memo(function MemberSearchFilters({
 		kind: Kind,
 		{ values, isMyTeamOnly }: MemberFilterValue<AppliedMemberFilters[Kind][number]>,
 	) => {
-		setFilters((previous) => ({ ...previous, [kind]: values, isMyTeamOnly }));
+		setFilters({
+			...filters,
+			[kind]: values,
+			isMyTeamOnly: kind === 'team' ? isMyTeamOnly : filters.isMyTeamOnly,
+		});
 	};
 
 	return (

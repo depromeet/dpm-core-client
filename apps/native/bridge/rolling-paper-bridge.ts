@@ -1,6 +1,6 @@
 import { bridge, createWebView } from '@webview-bridge/react-native';
 import { router } from 'expo-router';
-import { Linking } from 'react-native';
+import { Linking, Share } from 'react-native';
 
 import { getRollingPaperSession, isCurrentRollingPaperSession } from '@/lib/rolling-paper-session';
 import {
@@ -66,6 +66,11 @@ export function createRollingPaperWebView(onSessionRequestedBeforeActivation?: (
 				return;
 			}
 			router.replace('/');
+		},
+		async shareText(message: string) {
+			if (isActivated) {
+				await Share.share({ message });
+			}
 		},
 		async openExternalUrl(url: string) {
 			if (isActivated) {

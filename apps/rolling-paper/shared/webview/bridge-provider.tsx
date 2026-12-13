@@ -11,6 +11,7 @@ type AppBridge = BridgeStore<{
 		outcome: 'handled' | 'forward' | 'sessionExpired',
 	) => Promise<boolean>;
 	completeRollingPaperNavigation: (identifier: string) => Promise<boolean>;
+	shareText: (message: string) => Promise<void>;
 	openExternalUrl: (url: string) => Promise<void>;
 	getRollingPaperSession: () => Promise<{ accessToken: string; refreshToken: string } | null>;
 	closeRollingPaper: () => Promise<void>;

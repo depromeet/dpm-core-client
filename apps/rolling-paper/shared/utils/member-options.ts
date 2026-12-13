@@ -2,7 +2,7 @@ const partLabels = {
 	WEB: '웹',
 	SERVER: '서버',
 	DESIGN: '디자이너',
-	IOS: 'IOS',
+	IOS: 'iOS',
 	ANDROID: '안드로이드',
 	UNASSIGNED: '미배정',
 };

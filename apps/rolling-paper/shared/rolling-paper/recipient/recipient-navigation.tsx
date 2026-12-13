@@ -24,7 +24,7 @@ export function RecipientHeader({ name, backHref }: RecipientHeaderProps) {
 			leftAddon={
 				<AppLayout.Header.Back
 					className="text-rp-label-night-assistive"
-					onBack={() => router.replace(backHref)}
+					onBack={() => router.replace(backHref, { scroll: backHref !== '/members' })}
 					aria-label="뒤로가기"
 				/>
 			}

@@ -58,9 +58,11 @@ export function MemberFilter<Value extends string | number | null>({
 }: MemberFilterProps<Value>) {
 	const [isOpen, setIsOpen] = useState(false);
 	const [draft, setDraft] = useState(value);
+	const [resetCount, setResetCount] = useState(0);
 
 	const label = memberFilterLabels[kind];
-	const isApplied = value.values.length > 0 || value.isMyTeamOnly;
+	const hasMyTeamOption = kind === 'team';
+	const isApplied = value.values.length > 0 || (hasMyTeamOption && value.isMyTeamOnly);
 
 	const handleOpenChange = (open: boolean) => {
 		if (open) {
@@ -98,7 +100,7 @@ export function MemberFilter<Value extends string | number | null>({
 					)}
 				>
 					<Txt as="span" variant="body2" weight={isApplied ? 'semibold' : 'medium'}>
-						{label}
+						{formatAppliedLabel(kind, options, value)}
 					</Txt>
 					<ChevronDown className="size-3 text-label-assistive" />
 				</button>
@@ -128,11 +130,13 @@ export function MemberFilter<Value extends string | number | null>({
 					</DrawerClose>
 				</DrawerHeader>
 				<div className="flex shrink-0 flex-wrap gap-2 px-4 pb-4">
-					<FilterChip
-						label="내 팀만 보기"
-						checked={draft.isMyTeamOnly}
-						onChange={(isMyTeamOnly) => setDraft((previous) => ({ ...previous, isMyTeamOnly }))}
-					/>
+					{hasMyTeamOption && (
+						<FilterChip
+							label="내 팀만 보기"
+							checked={draft.isMyTeamOnly}
+							onChange={(isMyTeamOnly) => setDraft((previous) => ({ ...previous, isMyTeamOnly }))}
+						/>
+					)}
 					{options.map(({ value: option, label: optionLabel }) => (
 						<FilterChip
 							key={option ?? 'unassigned'}
@@ -147,8 +151,16 @@ export function MemberFilter<Value extends string | number | null>({
 						type="button"
 						label="필터 초기화"
 						className="rounded-md bg-background-strong hover:bg-background-heavy"
-						icon={<RotateCw className="size-5 text-label-assistive" />}
-						onClick={() => setDraft({ values: [], isMyTeamOnly: false })}
+						icon={
+							<RotateCw
+								className="size-5 text-label-assistive motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out"
+								style={{ transform: `rotate(${resetCount}turn)` }}
+							/>
+						}
+						onClick={() => {
+							setDraft({ values: [], isMyTeamOnly: false });
+							setResetCount((count) => count + 1);
+						}}
 					/>
 					<Button
 						type="button"
@@ -188,4 +200,24 @@ function FilterChip({ label, checked, onChange }: FilterChipProps) {
 			</Txt>
 		</label>
 	);
+}
+
+function formatAppliedLabel<Value>(
+	kind: MemberFilterKind,
+	options: MemberFilterOption<Value>[],
+	{ values, isMyTeamOnly }: MemberFilterValue<Value>,
+) {
+	const selectedLabels = [
+		...(kind === 'team' && isMyTeamOnly ? ['내 팀만'] : []),
+		...options.filter(({ value }) => values.includes(value)).map(({ label }) => label),
+	];
+
+	const [firstLabel] = selectedLabels;
+	if (firstLabel === undefined) {
+		return memberFilterLabels[kind];
+	}
+	if (selectedLabels.length === 1) {
+		return firstLabel;
+	}
+	return `${firstLabel} 외 ${selectedLabels.length - 1}`;
 }

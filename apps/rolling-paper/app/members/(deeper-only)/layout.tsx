@@ -13,7 +13,7 @@ export default function OnlyDeeperLayout({ children }: OnlyDeeperLayout) {
 	const { data, isPending, isGuest } = useMyInfo();
 
 	if (isPending) {
-		return null; // 필요하면 스켈레톤
+		return null;
 	}
 
 	if (isGuest || data?.isDeeper !== true) {
