@@ -58,6 +58,7 @@ export function MemberFilter<Value extends string | number | null>({
 }: MemberFilterProps<Value>) {
 	const [isOpen, setIsOpen] = useState(false);
 	const [draft, setDraft] = useState(value);
+	const [resetCount, setResetCount] = useState(0);
 
 	const label = memberFilterLabels[kind];
 	const hasMyTeamOption = kind === 'team';
@@ -150,8 +151,16 @@ export function MemberFilter<Value extends string | number | null>({
 						type="button"
 						label="필터 초기화"
 						className="rounded-md bg-background-strong hover:bg-background-heavy"
-						icon={<RotateCw className="size-5 text-label-assistive" />}
-						onClick={() => setDraft({ values: [], isMyTeamOnly: false })}
+						icon={
+							<RotateCw
+								className="size-5 text-label-assistive motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out"
+								style={{ transform: `rotate(${resetCount}turn)` }}
+							/>
+						}
+						onClick={() => {
+							setDraft({ values: [], isMyTeamOnly: false });
+							setResetCount((count) => count + 1);
+						}}
 					/>
 					<Button
 						type="button"
