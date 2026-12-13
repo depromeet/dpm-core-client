@@ -37,6 +37,15 @@ export function MemberSearch() {
 	});
 	const members = data?.recipients ?? [];
 	const myTeamNumber = data?.myTeamNumber;
+
+	// 목록을 처음 불러왔을 때 팀이 있는 디퍼는 '내 팀만' 필터를 켠 상태로 시작한다.
+	const [hasAppliedDefaultFilter, setHasAppliedDefaultFilter] = useState(false);
+	if (data && !hasAppliedDefaultFilter) {
+		setHasAppliedDefaultFilter(true);
+		if (myTeamNumber != null) {
+			setFilters((previous) => ({ ...previous, isMyTeamOnly: true }));
+		}
+	}
 	const teams = data?.teams ?? [];
 	const teamOptions = useMemo(
 		() => [
