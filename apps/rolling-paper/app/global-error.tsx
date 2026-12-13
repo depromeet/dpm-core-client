@@ -1,13 +1,24 @@
 'use client';
 
 import { useEffect } from 'react';
+import { captureException } from '@sentry/browser';
 
 import { RouteError } from '@/shared/components';
+import { sentryDsn } from '@/shared/sentry';
 import { notifyScreenReady } from '@/shared/webview/notify-screen-ready';
 
 import './globals.css';
 
-export default function GlobalError() {
+interface GlobalErrorProps {
+	error: Error & { digest?: string };
+}
+
+export default function GlobalError({ error }: GlobalErrorProps) {
+	useEffect(() => {
+		if (sentryDsn) {
+			captureException(error, { tags: { digest: error.digest } });
+		}
+	}, [error]);
 	useEffect(notifyScreenReady, []);
 
 	return (
