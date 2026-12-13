@@ -7,6 +7,7 @@
 		"editor.formatOnSave": false
 	},
 	"editor.codeActionsOnSave": {
+		"source.fixAll.eslint": "never",
 		"source.fixAll.oxc": "explicit",
 		"source.addMissingImports": "explicit"
 	}
