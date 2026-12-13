@@ -199,7 +199,11 @@ export function ComposeForm({ target, recipientName, senderName }: ComposeFormPr
 			position: 'bottom-center',
 			style: { marginBottom: 'calc(2.5rem + max(1.25rem, var(--spacing-safe-area-bottom)))' },
 		});
-		if (!isReply && canReturnToRecipient(recipientHref)) {
+		if (isReply) {
+			router.replace('/me?tab=sent');
+			return;
+		}
+		if (canReturnToRecipient(recipientHref)) {
 			router.back();
 			return;
 		}

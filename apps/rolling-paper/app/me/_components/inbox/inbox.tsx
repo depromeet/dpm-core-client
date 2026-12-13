@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@depromeet/dpm-system';
 import { ErrorBoundary, useErrorBoundaryFallbackProps } from '@suspensive/react';
@@ -168,7 +169,9 @@ const InboxTabs = memo(function InboxTabs({
 	receivedLetters,
 	onSelectLetter,
 }: InboxTabsProps) {
-	const [activeTab, setActiveTab] = useState('received');
+	const searchParams = useSearchParams();
+	const shouldOpenSent = searchParams.get('tab') === 'sent' && !searchParams.has('rollingPaperId');
+	const [activeTab, setActiveTab] = useState(shouldOpenSent ? 'sent' : 'received');
 	const lastVisibleTab = useRef<string | null>(null);
 	const isAppSessionReady = useAppSessionReady();
 	const { track } = useClarity();
