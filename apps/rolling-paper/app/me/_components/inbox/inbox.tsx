@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@depromeet/dpm-system';
 import { ErrorBoundary, useErrorBoundaryFallbackProps } from '@suspensive/react';
@@ -140,6 +141,7 @@ function InboxContent({ receivedLetterId }: InboxProps) {
 		<>
 			<InboxTabs
 				memberName={member?.name}
+				isDeeper={member?.isDeeper === true}
 				receivedLetters={received?.rollingPapers}
 				onSelectLetter={handleSelectLetter}
 			/>
@@ -154,12 +156,14 @@ function InboxContent({ receivedLetterId }: InboxProps) {
 }
 
 interface InboxTabsProps {
+	isDeeper: boolean;
 	memberName?: string;
 	receivedLetters?: ReceivedRollingPaper[];
 	onSelectLetter: (letter: InboxLetter, isReceived: boolean) => void;
 }
 
 const InboxTabs = memo(function InboxTabs({
+	isDeeper,
 	memberName,
 	receivedLetters,
 	onSelectLetter,
@@ -184,7 +188,7 @@ const InboxTabs = memo(function InboxTabs({
 		{ id: 'sent', label: '보낸 롤페', letters: sent?.rollingPapers },
 	];
 	const activeLetters = activeTab === 'received' ? receivedLetters : sent?.rollingPapers;
-	const shouldShowShareFooter = Boolean(activeLetters?.length) && memberName !== undefined;
+	const shouldShowFooter = Boolean(activeLetters?.length) && memberName !== undefined;
 	const visibleTab = isAppSessionReady && activeLetters !== undefined ? activeTab : null;
 
 	useEffect(() => {
@@ -210,22 +214,19 @@ const InboxTabs = memo(function InboxTabs({
 			>
 				<InboxHeader memberName={memberName}>
 					<div className="px-4 py-2">
-						<TabsList
-							aria-label="내 롤링페이퍼"
-							className="bg-rp-background-night-raised h-12 rounded-xl p-1"
-						>
+						<TabsList aria-label="내 롤링페이퍼" className="bg-rp-night-800 h-12 rounded-xl p-1">
 							{tabs.map(({ id, label, letters, hasUnread }) => (
 								<TabsTrigger
 									key={id}
 									value={id}
-									className="text-rp-label-night-accent data-[state=active]:bg-rp-sora data-[state=active]:text-rp-label-on-sora min-h-0 min-w-0 gap-0.5 rounded-lg border-b-0 font-normal data-[state=active]:font-bold forced-colors:data-[state=active]:outline"
+									className="group text-rp-label-night-accent data-[state=active]:bg-rp-night-950 data-[state=active]:text-rp-label-night min-h-0 min-w-0 gap-0.5 rounded-lg border-b-0 font-normal data-[state=active]:font-bold forced-colors:data-[state=active]:outline"
 								>
 									{label}
 									{letters ? (
-										<span className="relative font-semibold">
+										<span className="relative group-data-[state=active]:leading-[normal] group-data-[state=inactive]:font-semibold">
 											{letters.length.toLocaleString('ko-KR')}
 											{hasUnread ? (
-												<span className="bg-rp-red absolute top-0 -right-1.5 size-1 rounded-full">
+												<span className="bg-rp-red absolute top-0 -right-1.5 size-1 rounded-full group-data-[state=inactive]:top-1 group-data-[state=inactive]:bg-[#ff4662] group-data-[state=inactive]:opacity-60">
 													<span className="sr-only">새 롤링페이퍼 있음</span>
 												</span>
 											) : null}
@@ -255,13 +256,19 @@ const InboxTabs = memo(function InboxTabs({
 					</TabsContent>
 				))}
 			</Tabs>
-			{shouldShowShareFooter ? (
+			{shouldShowFooter ? (
 				<AppLayout.Footer className="bg-(image:--background-image-rp-footer-night) pt-5">
-					<InvitationShareTrigger>
-						<Button type="button" variant="gradient">
-							나도 초대장 보내기
+					{isDeeper ? (
+						<Button asChild variant="gradient">
+							<Link href="/members">다른 디퍼 찾아보기</Link>
 						</Button>
-					</InvitationShareTrigger>
+					) : (
+						<InvitationShareTrigger>
+							<Button type="button" variant="gradient">
+								초대장 보내기
+							</Button>
+						</InvitationShareTrigger>
+					)}
 				</AppLayout.Footer>
 			) : null}
 		</div>

@@ -1,0 +1,13 @@
+.toast {
+	/* 하단 버튼 높이와 간격에서 Sonner 기본 여백을 뺌 */
+	--toast-offset: var(--offset-bottom);
+	margin-bottom: calc(
+		4.25rem + max(1.25rem, var(--spacing-safe-area-bottom)) - var(--toast-offset)
+	);
+}
+
+@media (max-width: 600px) {
+	.toast {
+		--toast-offset: var(--mobile-offset-bottom);
+	}
+}

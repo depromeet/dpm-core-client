@@ -62,7 +62,7 @@ export function InvitationShareTrigger({ children }: InvitationShareTriggerProps
 
 			if (canShare) {
 				try {
-					await navigator.share({ text: invitationShareMessage, url: invitationUrl.href });
+					await navigator.share({ text: `${invitationShareMessage}\n${invitationUrl.href}` });
 					return;
 				} catch (error) {
 					if (error instanceof DOMException && error.name === 'AbortError') {
