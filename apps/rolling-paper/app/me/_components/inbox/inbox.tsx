@@ -219,14 +219,14 @@ const InboxTabs = memo(function InboxTabs({
 								<TabsTrigger
 									key={id}
 									value={id}
-									className="text-rp-label-night-accent data-[state=active]:bg-rp-night-950 data-[state=active]:text-rp-label-night min-h-0 min-w-0 gap-0.5 rounded-lg border-b-0 font-normal data-[state=active]:font-bold forced-colors:data-[state=active]:outline"
+									className="group text-rp-label-night-accent data-[state=active]:bg-rp-night-950 data-[state=active]:text-rp-label-night min-h-0 min-w-0 gap-0.5 rounded-lg border-b-0 font-normal data-[state=active]:font-bold forced-colors:data-[state=active]:outline"
 								>
 									{label}
 									{letters ? (
-										<span className="relative font-semibold">
+										<span className="relative group-data-[state=active]:leading-[normal] group-data-[state=inactive]:font-semibold">
 											{letters.length.toLocaleString('ko-KR')}
 											{hasUnread ? (
-												<span className="bg-rp-red absolute top-0 -right-1.5 size-1 rounded-full">
+												<span className="bg-rp-red absolute top-0 -right-1.5 size-1 rounded-full group-data-[state=inactive]:top-1 group-data-[state=inactive]:bg-[#ff4662] group-data-[state=inactive]:opacity-60">
 													<span className="sr-only">새 롤링페이퍼 있음</span>
 												</span>
 											) : null}
