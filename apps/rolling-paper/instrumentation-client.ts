@@ -3,10 +3,11 @@ import { isHTTPError, isTimeoutError } from 'ky';
 
 import { getErrorRoute } from '@/shared/error-route';
 import { getClarityPageId } from '@/shared/lib/clarity/page';
+import { notifyError } from '@/shared/notify-error';
 import { sentryDsn } from '@/shared/sentry';
 
 if (sentryDsn) {
-	init({
+	const client = init({
 		dsn: sentryDsn,
 		dataCollection: {
 			userInfo: false,
@@ -57,5 +58,10 @@ if (sentryDsn) {
 			}
 			return event;
 		},
+	});
+	client?.on('afterSendEvent', (event, { statusCode }) => {
+		if (statusCode && statusCode >= 200 && statusCode < 300) {
+			notifyError(event);
+		}
 	});
 }
