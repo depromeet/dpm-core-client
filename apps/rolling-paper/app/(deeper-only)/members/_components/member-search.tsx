@@ -55,15 +55,18 @@ export function MemberSearch() {
 			return false;
 		}
 
-		if (filters.team.length > 0 && !filters.team.includes(teamNumber)) {
+		// '내 팀만'과 다른 팀을 함께 고르면 선택한 팀 중 하나에 속한 디퍼를 모두 보여준다.
+		const hasTeamFilter = filters.team.length > 0 || filters.isMyTeamOnly;
+		const isMyTeam = myTeamNumber != null && teamNumber === myTeamNumber;
+		if (
+			hasTeamFilter &&
+			!filters.team.includes(teamNumber) &&
+			!(filters.isMyTeamOnly && isMyTeam)
+		) {
 			return false;
 		}
 
 		if (filters.part.length > 0 && !filters.part.includes(formatPart(part))) {
-			return false;
-		}
-
-		if (filters.isMyTeamOnly && (myTeamNumber == null || teamNumber !== myTeamNumber)) {
 			return false;
 		}
 
