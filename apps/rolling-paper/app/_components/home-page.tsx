@@ -179,6 +179,7 @@ export function HomePage({ eventStatus, eventPeriod, initialMember, isWarmup }: 
 				<HomeHero
 					eventPeriod={eventPeriod}
 					mailboxPosterRef={mailboxPosterRef}
+					isFooterReady={showCta}
 					shouldAnimateMailbox={canRenderActiveContent}
 				/>
 				<div className="from-rp-blush-50/0 to-rp-blush-50 pointer-events-none absolute inset-x-0 bottom-0 h-17.5 bg-linear-to-b" />

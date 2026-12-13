@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import { useState, type Ref } from 'react';
+import { memo, type Ref, useState } from 'react';
 import { Txt } from '@depromeet/dpm-system';
 
 import { AppLayoutContent } from '@/shared/layout';
@@ -10,10 +10,16 @@ import { HomeSnowfall } from './home-snowfall';
 interface HomeHeroProps {
 	eventPeriod: string;
 	mailboxPosterRef: Ref<HTMLImageElement>;
+	isFooterReady: boolean;
 	shouldAnimateMailbox: boolean;
 }
 
-export function HomeHero({ eventPeriod, mailboxPosterRef, shouldAnimateMailbox }: HomeHeroProps) {
+export const HomeHero = memo(function HomeHero({
+	eventPeriod,
+	mailboxPosterRef,
+	isFooterReady,
+	shouldAnimateMailbox,
+}: HomeHeroProps) {
 	const [isMailboxLoaded, setIsMailboxLoaded] = useState(false);
 	const showAnimatedMailbox = shouldAnimateMailbox && isMailboxLoaded;
 
@@ -40,13 +46,18 @@ export function HomeHero({ eventPeriod, mailboxPosterRef, shouldAnimateMailbox }
 				</Txt>
 			</div>
 
-			<div className="relative -z-2 min-h-0 w-full max-w-107.75 flex-[0_1_450px]">
+			<div
+				className={cn(
+					'relative -z-2 mb-12 min-h-0 w-full max-w-107.75 flex-[0_1_450px] mask-b-from-[calc(100%-1.5rem)]',
+					!isFooterReady && 'invisible',
+				)}
+			>
 				<Image
 					ref={mailboxPosterRef}
 					src="/mailbox-first-frame.webp"
 					alt=""
 					width={375}
-					height={380}
+					height={390}
 					className={cn(
 						'absolute inset-0 h-full w-full object-contain object-bottom',
 						showAnimatedMailbox && 'invisible',
@@ -57,10 +68,10 @@ export function HomeHero({ eventPeriod, mailboxPosterRef, shouldAnimateMailbox }
 				/>
 				{shouldAnimateMailbox ? (
 					<Image
-						src="/mailbox.gif"
+						src="/mailbox.webp"
 						alt=""
 						width={375}
-						height={380}
+						height={390}
 						className={cn(
 							'absolute inset-0 h-full w-full object-contain object-bottom',
 							!showAnimatedMailbox && 'invisible',
@@ -68,10 +79,9 @@ export function HomeHero({ eventPeriod, mailboxPosterRef, shouldAnimateMailbox }
 						loading="eager"
 						unoptimized
 						onLoad={(event) => setIsMailboxLoaded(event.currentTarget.naturalWidth > 0)}
-						onError={() => setIsMailboxLoaded(false)}
 					/>
 				) : null}
 			</div>
 		</AppLayoutContent>
 	);
-}
+});

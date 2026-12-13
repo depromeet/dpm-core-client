@@ -9,9 +9,11 @@ import { type MyInfoResponse, rollingPaperQueries } from '@/shared/api/rolling-p
 import { accessCookieName, refreshCookieName } from '@/shared/api/session-cookie';
 import { AppLayout } from '@/shared/layout';
 import { getQueryClient } from '@/shared/tanstack';
+import { cn } from '@/shared/utils';
 import { isRollingPaperWarmupUserAgent, parseDPMAppUserAgent } from '@/shared/webview/browser';
 
 import { HomePage } from './_components';
+import styles from './_components/home-page.module.css';
 
 const homeUrl = 'https://rolling-paper.depromeet.com/';
 const title = '디프만 롤링페이퍼';
@@ -102,11 +104,18 @@ export default async function Page({ searchParams }: PageProps) {
 	}
 
 	const initialMember = queryClient.getQueryData(rollingPaperQueries.myInfo.queryKey);
+	const hasTwoActions = event.status !== 'BEFORE' && Boolean(initialMember);
 	const startDate = eventDateFormatter.format(new Date(event.startAt)).replace('/', '.');
 	const endDate = eventDateFormatter.format(new Date(event.endAt)).replace('/', '.');
 
 	return (
-		<AppLayout className="bg-rp-blush-50 [--app-layout-document-color:var(--color-rp-night-950)]">
+		<AppLayout
+			className={cn(
+				'bg-rp-blush-50 [--app-layout-document-color:var(--color-rp-night-950)]',
+				styles.home,
+				hasTwoActions && styles.twoActions,
+			)}
+		>
 			<HydrationBoundary state={dehydrate(queryClient)}>
 				<HomePage
 					eventStatus={event.status}

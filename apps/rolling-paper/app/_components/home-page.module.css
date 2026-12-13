@@ -1,3 +1,15 @@
+/* 푸터 실측 전에도 버튼과 하단 안전 영역만큼 공간을 확보합니다. */
+.home[data-app-layout] {
+	--home-actions-height: 3rem;
+	--app-layout-footer-height: calc(
+		var(--home-actions-height) + 1.25rem + var(--app-layout-footer-safe-area-padding)
+	);
+}
+
+.home.twoActions {
+	--home-actions-height: calc(3rem * 2 + 0.375rem);
+}
+
 @media (prefers-reduced-motion: no-preference) {
 	.guideShortcutBounce {
 		animation: guideShortcutBounce 1.4s ease-in-out 350ms 2;
