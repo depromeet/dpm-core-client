@@ -21,7 +21,7 @@ export function RecipientLetterList({ name, letters, receivedCount }: RecipientL
 	return (
 		<section>
 			<div className="flex min-h-6 items-center justify-between gap-2">
-				<Txt as="h2" variant="body1" weight="semibold">
+				<Txt as="h2" variant="body2" weight="medium">
 					{name}님이 받은 롤페 <span className="text-rp-label-night-accent">{receivedCount}</span>
 				</Txt>
 				<label className="relative -my-2.5 inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1">
