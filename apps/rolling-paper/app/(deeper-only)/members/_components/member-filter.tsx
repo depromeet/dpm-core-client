@@ -98,7 +98,7 @@ export function MemberFilter<Value extends string | number | null>({
 					)}
 				>
 					<Txt as="span" variant="body2" weight={isApplied ? 'semibold' : 'medium'}>
-						{label}
+						{formatAppliedLabel(kind, options, value)}
 					</Txt>
 					<ChevronDown className="size-3 text-label-assistive" />
 				</button>
@@ -188,4 +188,24 @@ function FilterChip({ label, checked, onChange }: FilterChipProps) {
 			</Txt>
 		</label>
 	);
+}
+
+function formatAppliedLabel<Value>(
+	kind: MemberFilterKind,
+	options: MemberFilterOption<Value>[],
+	{ values, isMyTeamOnly }: MemberFilterValue<Value>,
+) {
+	const selectedLabels = [
+		...(kind === 'team' && isMyTeamOnly ? ['내 팀만'] : []),
+		...options.filter(({ value }) => values.includes(value)).map(({ label }) => label),
+	];
+
+	const [firstLabel] = selectedLabels;
+	if (firstLabel === undefined) {
+		return memberFilterLabels[kind];
+	}
+	if (selectedLabels.length === 1) {
+		return firstLabel;
+	}
+	return `${firstLabel} 외 ${selectedLabels.length - 1}`;
 }
