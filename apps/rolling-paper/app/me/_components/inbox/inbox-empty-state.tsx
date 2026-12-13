@@ -15,7 +15,14 @@ export function InboxEmptyState({ isReceived, memberName }: InboxEmptyStateProps
 
 	return (
 		<div className="flex flex-1 flex-col items-center justify-center gap-5 px-4 py-6 text-center">
-			<Image src={emptyMailbox} alt="" width={194} height={194} className="shrink-0" />
+			<Image
+				src={emptyMailbox}
+				alt=""
+				width={194}
+				height={194}
+				loading="eager"
+				className="shrink-0"
+			/>
 			<Txt variant="body2">
 				{isReceived ? '아직 받은 롤링페이퍼가 없어요' : '아직 보낸 롤링페이퍼가 없어요'}
 				<br />
