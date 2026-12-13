@@ -17,7 +17,7 @@ export default function GlobalError() {
 				<title>페이지를 불러오지 못했어요 | 디프만 롤링페이퍼</title>
 			</head>
 			<body>
-				<RouteError onRetry={() => window.location.reload()} />
+				<RouteError />
 			</body>
 		</html>
 	);

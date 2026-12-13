@@ -12,11 +12,12 @@ import { useMutation } from '@tanstack/react-query';
 
 import { withRollingPaperAcquisition } from '@/shared/analytics/acquisition';
 import { rollingPaperMutations } from '@/shared/api/rolling-paper';
+import { getMobileOS } from '@/shared/utils/browser';
 import { useAppSessionReady } from '@/shared/webview';
 
 import { getInvitationPath, invitationShareMessage } from './invitation';
 
-const unsupportedMessage = '이 환경에서는 공유를 지원하지 않아요.';
+const copyErrorMessage = '초대장 링크를 복사하지 못했어요. 다시 시도해 주세요.';
 
 interface InvitationShareTriggerProps {
 	children: ReactElement<ButtonHTMLAttributes<HTMLButtonElement>>;
@@ -34,11 +35,13 @@ export function InvitationShareTrigger({ children }: InvitationShareTriggerProps
 			return;
 		}
 
-		const canShare = typeof navigator.share === 'function';
+		const isDesktopModeIPad = /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
+		const isMobile = getMobileOS(navigator.userAgent) !== null || isDesktopModeIPad;
+		const canShare = isMobile && typeof navigator.share === 'function';
 		const canCopy = typeof navigator.clipboard?.writeText === 'function';
 
 		if (!canShare && !canCopy) {
-			toast.error(unsupportedMessage);
+			toast.error(copyErrorMessage);
 			return;
 		}
 
@@ -62,7 +65,7 @@ export function InvitationShareTrigger({ children }: InvitationShareTriggerProps
 
 			if (canShare) {
 				try {
-					await navigator.share({ text: invitationShareMessage, url: invitationUrl.href });
+					await navigator.share({ text: `${invitationShareMessage}\n${invitationUrl.href}` });
 					return;
 				} catch (error) {
 					if (error instanceof DOMException && error.name === 'AbortError') {
@@ -71,19 +74,18 @@ export function InvitationShareTrigger({ children }: InvitationShareTriggerProps
 				}
 			}
 
-			if (canCopy) {
-				try {
-					const url = withRollingPaperAcquisition(invitationUrl, 'copyLink').href;
-					await navigator.clipboard.writeText(`${invitationShareMessage}\n${url}`);
-					toast.success('링크를 복사했어요');
-					return;
-				} catch {
-					toast.error(unsupportedMessage);
-					return;
-				}
+			if (!canCopy) {
+				toast.error(copyErrorMessage);
+				return;
 			}
 
-			toast.error(unsupportedMessage);
+			const url = withRollingPaperAcquisition(invitationUrl, 'copyLink').href;
+			try {
+				await navigator.clipboard.writeText(`${invitationShareMessage}\n${url}`);
+				toast.success('링크를 복사했어요');
+			} catch {
+				toast.error(copyErrorMessage);
+			}
 		} catch {
 			toast.error('초대장 링크를 만들지 못했어요. 다시 시도해 주세요.');
 		} finally {

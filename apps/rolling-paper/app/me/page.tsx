@@ -7,7 +7,10 @@ import { MyRollingPaperPage } from './_components';
 export const metadata: Metadata = { title: '내 롤링페이퍼' };
 
 interface PageProps {
-	searchParams: Promise<{ rollingPaperId?: string | string[]; notificationVisit?: string }>;
+	searchParams: Promise<{
+		rollingPaperId?: string | string[];
+		notificationVisit?: string;
+	}>;
 }
 
 export default async function Page({ searchParams }: PageProps) {

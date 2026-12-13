@@ -85,15 +85,18 @@ export function HomeCta({ member, isBeforeEvent, showGuideShortcut, onGuideScrol
 			<Button asChild variant="sora" className="gap-1">
 				<Link href="/me" onClick={() => track(CLARITY_ACTION_ID.RP_EVENT.INBOX_CLICK)}>
 					내 롤링페이퍼
-					{member.receivedCount > 0 ? (
+					{member.newCount > 0 ? (
 						<Txt
 							as="span"
 							variant="caption1"
 							weight="bold"
-							aria-label={`받은 롤링페이퍼 ${member.receivedCount}개`}
-							className="bg-rp-navy text-rp-accent-normal grid size-4 place-items-center rounded-full"
+							aria-label={`읽지 않은 롤링페이퍼 ${member.newCount}개`}
+							className={cn(
+								'bg-rp-navy text-rp-accent-normal grid h-4 place-items-center rounded-full leading-3.5',
+								member.newCount < 10 ? 'w-4' : 'px-1 py-px',
+							)}
 						>
-							{member.receivedCount}
+							{member.newCount >= 100 ? '+99' : member.newCount}
 						</Txt>
 					) : null}
 				</Link>

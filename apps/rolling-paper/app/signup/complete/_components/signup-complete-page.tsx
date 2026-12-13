@@ -9,17 +9,17 @@ export function SignupCompletePage() {
 	return (
 		<>
 			<Snowfall />
-			<div className="flex flex-col items-center gap-5 px-4 pt-[clamp(2rem,calc(50dvh-16rem),8.125rem)] pb-12 text-center">
+			<div className="flex flex-col items-center gap-1 pt-[clamp(var(--spacing-safe-area-top),50dvh-18.625rem,10rem)] pb-5 text-center">
 				<Image
 					src="/signup-complete.gif"
 					alt=""
-					width={200}
-					height={200}
-					className="aspect-square max-w-full object-cover"
+					width={375}
+					height={375}
+					className="aspect-square h-auto w-full max-w-[min(23.4375rem,58dvh)]"
 					priority
 					unoptimized
 				/>
-				<div className="flex flex-col gap-3">
+				<div className="flex flex-col gap-3 px-4">
 					<Txt as="h1" variant="headline1" weight="bold">
 						가입을 완료했어요!
 					</Txt>

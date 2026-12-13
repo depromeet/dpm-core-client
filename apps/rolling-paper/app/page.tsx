@@ -9,9 +9,11 @@ import { type MyInfoResponse, rollingPaperQueries } from '@/shared/api/rolling-p
 import { accessCookieName, refreshCookieName } from '@/shared/api/session-cookie';
 import { AppLayout } from '@/shared/layout';
 import { getQueryClient } from '@/shared/tanstack';
+import { cn } from '@/shared/utils';
 import { isRollingPaperWarmupUserAgent, parseDPMAppUserAgent } from '@/shared/webview/browser';
 
 import { HomePage } from './_components';
+import styles from './_components/home-page.module.css';
 
 const homeUrl = 'https://rolling-paper.depromeet.com/';
 const title = '디프만 롤링페이퍼';
@@ -50,14 +52,18 @@ const eventDateFormatter = new Intl.DateTimeFormat('en-US', {
 });
 
 interface PageProps {
-	searchParams: Promise<{ authenticated?: string | string[] }>;
+	searchParams: Promise<{ authenticated?: string | string[]; isNewUser?: string | string[] }>;
 }
 
 export default async function Page({ searchParams }: PageProps) {
-	const { authenticated } = await searchParams;
+	const { authenticated, isNewUser } = await searchParams;
 	// OAuth 서버가 홈으로 복귀시킨 경우에도 전용 라우트에서 로그인 결과를 처리함
 	if (authenticated === 'true' || authenticated === 'false') {
-		redirect(`/redirect?authenticated=${authenticated}`);
+		const params = new URLSearchParams({ authenticated });
+		if (isNewUser === 'true' || isNewUser === 'false') {
+			params.set('isNewUser', isNewUser);
+		}
+		redirect(`/redirect?${params}`);
 	}
 
 	const queryClient = getQueryClient();
@@ -102,11 +108,18 @@ export default async function Page({ searchParams }: PageProps) {
 	}
 
 	const initialMember = queryClient.getQueryData(rollingPaperQueries.myInfo.queryKey);
+	const hasTwoActions = event.status !== 'BEFORE' && Boolean(initialMember);
 	const startDate = eventDateFormatter.format(new Date(event.startAt)).replace('/', '.');
 	const endDate = eventDateFormatter.format(new Date(event.endAt)).replace('/', '.');
 
 	return (
-		<AppLayout className="bg-rp-blush-50 [--app-layout-document-color:var(--color-rp-night-950)]">
+		<AppLayout
+			className={cn(
+				'bg-rp-blush-50 [--app-layout-document-color:var(--color-rp-night-950)]',
+				styles.home,
+				hasTwoActions && styles.twoActions,
+			)}
+		>
 			<HydrationBoundary state={dehydrate(queryClient)}>
 				<HomePage
 					eventStatus={event.status}
