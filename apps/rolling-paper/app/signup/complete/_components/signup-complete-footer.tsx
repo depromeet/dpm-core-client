@@ -2,12 +2,14 @@
 
 import Link from 'next/link';
 import { Txt } from '@depromeet/dpm-system';
+import { useQuery } from '@tanstack/react-query';
 
+import { rollingPaperQueries } from '@/shared/api/rolling-paper';
 import { Button } from '@/shared/components/ui';
 import { useHasMounted } from '@/shared/hooks';
-import { InvitationShareTrigger } from '@/shared/invitation';
+import { getInvitationRollingPapersPath, InvitationShareTrigger } from '@/shared/invitation';
 import { AppLayout } from '@/shared/layout';
-import { getSignupInvitationPath } from '@/shared/rolling-paper';
+import { getSignupInvitationSlug } from '@/shared/rolling-paper';
 
 export function SignupCompleteFooter() {
 	const hasMounted = useHasMounted();
@@ -16,15 +18,13 @@ export function SignupCompleteFooter() {
 		return null;
 	}
 
-	const invitationPath = getSignupInvitationPath();
+	const invitationSlug = getSignupInvitationSlug();
 
 	return (
 		<AppLayout.Footer className="gap-0 bg-(image:--background-image-rp-footer-night) pt-5">
 			<>
-				{invitationPath ? (
-					<Button asChild variant="gradient">
-						<Link href={`${invitationPath}/rolling-papers`}>롤링페이퍼 보러가기</Link>
-					</Button>
+				{invitationSlug ? (
+					<InvitationLink slug={invitationSlug} />
 				) : (
 					<InvitationShareTrigger>
 						<Button type="button" variant="gradient">
@@ -43,5 +43,26 @@ export function SignupCompleteFooter() {
 				</Link>
 			</>
 		</AppLayout.Footer>
+	);
+}
+
+interface InvitationLinkProps {
+	slug: string;
+}
+
+function InvitationLink({ slug }: InvitationLinkProps) {
+	const { data } = useQuery(rollingPaperQueries.invitationPreview(slug));
+	const name = data?.ownerName;
+
+	return (
+		<Button
+			asChild
+			variant="gradient"
+			className="min-h-12 px-3 text-center wrap-break-word whitespace-normal"
+		>
+			<Link href={getInvitationRollingPapersPath(slug)}>
+				{name ? `${name}님 롤링페이퍼 보러가기` : '롤링페이퍼 보러가기'}
+			</Link>
+		</Button>
 	);
 }

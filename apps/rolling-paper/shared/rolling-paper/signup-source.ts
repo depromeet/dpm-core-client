@@ -1,9 +1,10 @@
 const signupSourceKey = 'rolling-paper:signup-source';
 
-export function getSignupInvitationPath() {
+export function getSignupInvitationSlug() {
 	try {
 		const path = sessionStorage.getItem(signupSourceKey);
-		return path && /^\/invite\/[^/?#\\]+$/.test(path) ? path : null;
+		const slug = path?.match(/^\/invite\/([^/?#\\]+)$/)?.[1];
+		return slug ? decodeURIComponent(slug) : null;
 	} catch {
 		return null;
 	}
