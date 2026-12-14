@@ -64,7 +64,10 @@ export const MultipleBanners = meta.story({
 
 export const NoBannerNoNotification = meta.story({
 	name: '배너 없음 · 알림 없음',
-	args: { banners: [], summary: { hasUnreadNotification: false } },
+	args: {
+		banners: [],
+		summary: { ...MOCK_COFFEE_CHAT_HOME_SUMMARY, hasUnreadNotification: false },
+	},
 	parameters: {
 		caseConditions: [
 			'노출 중인 배너가 없으면 배너 영역을 숨겨요.',
