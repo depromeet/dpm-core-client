@@ -13,6 +13,7 @@ import {
 } from '../_lib/coffee-chat-home';
 import { CoffeeChatAppBar, getCoffeeChatPanelId, getCoffeeChatTabId } from './coffee-chat-app-bar';
 import { CoffeeChatEventBannerList } from './coffee-chat-event-banner';
+import { CoffeeChatHeroSection } from './coffee-chat-hero-section';
 
 interface CoffeeChatScreenProps {
 	summary: CoffeeChatHomeSummary;
@@ -34,6 +35,7 @@ export const CoffeeChatScreen = ({ summary, banners }: CoffeeChatScreenProps) =>
 					<TabPanel tab="coffee-chat" className="flex flex-col gap-6 px-4 pt-5 pb-10">
 						<div className="flex flex-col gap-3">
 							<CoffeeChatEventBannerList banners={banners} />
+							<CoffeeChatHeroSection heroCard={summary.heroCard} />
 						</div>
 					</TabPanel>
 				) : (
