@@ -86,7 +86,7 @@ export function MemberFilter<Value extends string | number | null>({
 	};
 
 	return (
-		<Drawer open={isOpen} onOpenChange={handleOpenChange}>
+		<Drawer open={isOpen} onOpenChange={handleOpenChange} repositionInputs={false}>
 			<DrawerTrigger asChild>
 				<button
 					type="button"
