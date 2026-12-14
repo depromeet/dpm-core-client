@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { Suspense } from 'react';
 import {
 	defaultShouldDehydrateQuery,
 	dehydrate,
@@ -18,7 +17,7 @@ import { HomeAnnouncementBanner } from './_components/home-announcement-banner';
 import { HomeBannerList } from './_components/home-banner-list';
 import { HomeBannerStateTracker } from './_components/home-banner-state-tracker';
 import { HomeCoachmark } from './_components/home-coachmark';
-import { HomeRollingPaperBannerContainer } from './_components/home-rolling-paper-banner-container';
+import { HomeRollingPaperEvent } from './_components/home-rolling-paper-event';
 import { HomeScreen } from './_components/home-screen';
 import { HomeViewTracker } from './_components/home-view-tracker';
 import { MemberStatusRedirect } from './_components/member-status-redirect';
@@ -82,9 +81,7 @@ export default function HomePage() {
 		>
 			<HydrationBoundary state={dehydratedState}>
 				<HomeAnnouncementBanner />
-				<Suspense>
-					<HomeRollingPaperBannerContainer />
-				</Suspense>
+				<HomeRollingPaperEvent />
 				<HomeBannerStateTracker>
 					<HomeBannerList />
 				</HomeBannerStateTracker>
