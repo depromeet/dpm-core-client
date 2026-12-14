@@ -55,7 +55,7 @@ export async function POST(request: NextRequest) {
 }
 
 async function sendAlert(webhook: string, eventId: string) {
-	const details = await getClientError(eventId).catch(() => null);
+	const details = await getClientError(eventId);
 	const content = [
 		'🚨 **롤링페이퍼 운영 환경에서 오류가 발생했습니다.**',
 		...(details ? [formatClientError(details.error, details.route)] : []),
