@@ -74,7 +74,7 @@ export async function getClientError(eventId: string) {
 			const entry = event.entries.find(({ type }) => type === 'exception');
 			const { data } = exceptionData.safeParse(entry?.data);
 			const error = data?.values.at(-1);
-			if (!error) {
+			if (!error || (!error.type && !error.value && !error.stacktrace?.frames.length)) {
 				return warn(entry ? 'invalid_exception' : 'missing_exception');
 			}
 			if (!error.stacktrace?.frames.length) {
