@@ -1,0 +1,40 @@
+/**
+ * 커피챗 홈 화면이 그리는 데이터 모양이에요.
+ * 서버 API가 나오기 전까지 퍼블리싱용으로 쓰고, 연동할 때 `@dpm-core/api` 타입으로 옮겨요.
+ */
+
+export const COFFEE_CHAT_TABS = ['coffee-chat', 'meetup'] as const;
+export type CoffeeChatTab = (typeof COFFEE_CHAT_TABS)[number];
+
+export const COFFEE_CHAT_TAB_LABELS = {
+	'coffee-chat': '커피챗',
+	meetup: '모임',
+} as const satisfies Record<CoffeeChatTab, string>;
+
+/** 다른 커피챗 화면은 후속 이슈에서 만들어요. 경로는 여기 한 곳에서 관리해요. */
+export const COFFEE_CHAT_ROUTES = {
+	home: '/coffee-chat',
+	my: '/coffee-chat/my',
+	notifications: '/coffee-chat/notifications',
+} as const;
+
+/** 한 번에 보여주는 이벤트 배너 최대 개수 */
+export const MAX_EVENT_BANNERS = 3;
+
+export interface CoffeeChatEventBanner {
+	bannerId: number;
+	/** 배너 위 작은 라벨. 예) Event */
+	label: string;
+	title: string;
+	/** 운영진이 등록한 이미지. 없으면 기본 커피잔 그림을 써요. */
+	imageUrl: string | null;
+	/** 누르면 여는 이벤트 안내 화면 */
+	linkUrl: string;
+}
+
+export interface CoffeeChatHomeSummary {
+	hasUnreadNotification: boolean;
+}
+
+export const isCoffeeChatTab = (value: string | null): value is CoffeeChatTab =>
+	COFFEE_CHAT_TABS.some((tab) => tab === value);
