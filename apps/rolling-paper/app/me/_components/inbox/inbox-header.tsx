@@ -6,7 +6,7 @@ import type { ReactNode } from 'react';
 import { ChevronLeft, Share } from '@/shared/components/icons';
 import { InvitationShareTrigger } from '@/shared/invitation';
 import { AppLayout } from '@/shared/layout';
-import { useAppConfig, useBridgeStatus, useBridgeStore } from '@/shared/webview';
+import { tryCloseRollingPaper, useAppConfig } from '@/shared/webview';
 
 const backClassName = 'text-rp-label-night-assistive flex min-h-11 min-w-11 items-center';
 
@@ -16,31 +16,26 @@ interface InboxHeaderProps {
 }
 
 export function InboxHeader({ children, memberName }: InboxHeaderProps) {
-	const closeRollingPaper = useBridgeStore((bridge) => bridge.closeRollingPaper);
 	const { isFromCoreMyPage } = useAppConfig();
-	const { isWebViewBridgeAvailable, isNativeMethodAvailable } = useBridgeStatus();
-	const canCloseStack =
-		isFromCoreMyPage && isWebViewBridgeAvailable && isNativeMethodAvailable('closeRollingPaper');
 
 	return (
 		<AppLayout.Header
 			className="bg-rp-night-950"
 			bottomAddon={children}
 			leftAddon={
-				canCloseStack ? (
-					<button
-						type="button"
-						aria-label="뒤로 가기"
-						className={backClassName}
-						onClick={() => closeRollingPaper()}
-					>
-						<ChevronLeft aria-hidden="true" />
-					</button>
-				) : (
-					<Link href="/" replace aria-label="뒤로 가기" className={backClassName}>
-						<ChevronLeft aria-hidden="true" />
-					</Link>
-				)
+				<Link
+					href="/"
+					replace
+					aria-label="뒤로 가기"
+					className={backClassName}
+					onNavigate={(event) => {
+						if (isFromCoreMyPage && tryCloseRollingPaper()) {
+							event.preventDefault();
+						}
+					}}
+				>
+					<ChevronLeft aria-hidden="true" />
+				</Link>
 			}
 			rightAddon={
 				memberName !== undefined ? (
