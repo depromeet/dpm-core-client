@@ -6,9 +6,7 @@ import type { CoffeeChatEventBanner } from '../_lib/coffee-chat-home';
 import {
 	MOCK_COFFEE_CHAT_EVENT_BANNERS,
 	MOCK_COFFEE_CHAT_HOME_SUMMARY,
-	mockFetchOpenDippers,
 } from '../_lib/mock-coffee-chat-home';
-import { QueryClientCase } from './with-query-client';
 
 const extraBanners: CoffeeChatEventBanner[] = [
 	{
@@ -40,14 +38,9 @@ const meta = preview.meta({
 	args: {
 		summary: MOCK_COFFEE_CHAT_HOME_SUMMARY,
 		banners: MOCK_COFFEE_CHAT_EVENT_BANNERS,
-		fetchOpenDippers: mockFetchOpenDippers,
 	},
 	parameters: { nextjs: { navigation: { pathname: '/coffee-chat' } } },
-	render: (args, { id }) => (
-		<QueryClientCase key={id}>
-			<CoffeeChatScreen {...args} />
-		</QueryClientCase>
-	),
+	render: (args, { id }) => <CoffeeChatScreen key={id} {...args} />,
 });
 
 export const Default = meta.story({

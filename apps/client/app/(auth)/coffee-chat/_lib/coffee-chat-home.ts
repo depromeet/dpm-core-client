@@ -22,7 +22,6 @@ export const COFFEE_CHAT_ROUTES = {
 	settings: '/coffee-chat/settings',
 	request: (coffeeChatId: number) => `/coffee-chat/requests/${coffeeChatId}`,
 	talkMenu: (coffeeChatId: number) => `/coffee-chat/${coffeeChatId}/talk-menu`,
-	dipperCard: (memberId: number) => `/coffee-chat/dippers/${memberId}?source=coffee-chat`,
 } as const;
 
 /** 한 번에 보여주는 이벤트 배너 최대 개수 */
@@ -78,46 +77,6 @@ export type CoffeeChatHeroCard =
 	| { case: 'CLOSED' }
 	| { case: 'OPEN'; openDipperCount: number }
 	| { case: 'NONE' };
-
-export const DIPPER_PART_FILTERS = ['ALL', 'DESIGN', 'WEB', 'SERVER', 'IOS', 'ANDROID'] as const;
-export type DipperPartFilter = (typeof DIPPER_PART_FILTERS)[number];
-
-export const DIPPER_PART_FILTER_LABELS = {
-	ALL: '전체',
-	DESIGN: '디자인',
-	WEB: '웹',
-	SERVER: '서버',
-	IOS: 'iOS',
-	ANDROID: 'Android',
-} as const satisfies Record<DipperPartFilter, string>;
-
-/** 열어둔 디퍼 목록을 한 번에 불러오는 개수 */
-export const DIPPER_PAGE_SIZE = 20;
-
-export interface CoffeeChatDipper {
-	memberId: number;
-	name: string;
-	part: Part;
-	teamNumber: number;
-	/** 회사 인증을 하지 않았으면 비어 있어요. */
-	company: string | null;
-}
-
-export interface CoffeeChatDipperPage {
-	/** 지금 고른 파트의 열어둔 디퍼 전체 수 */
-	totalCount: number;
-	dippers: CoffeeChatDipper[];
-	page: number;
-	hasNext: boolean;
-}
-
-export interface FetchOpenDippersParams {
-	part: DipperPartFilter;
-	page: number;
-	size: number;
-}
-
-export type FetchOpenDippers = (params: FetchOpenDippersParams) => Promise<CoffeeChatDipperPage>;
 
 export const isCoffeeChatTab = (value: string | null): value is CoffeeChatTab =>
 	COFFEE_CHAT_TABS.some((tab) => tab === value);
