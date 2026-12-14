@@ -1,6 +1,11 @@
 :global(body):has(.pageBackdrop[data-state='open']) :global([data-app-layout]) {
 	background-color: var(--color-rp-editor-bottom);
 	background-image: var(--background-image-rp-editor);
+	/* 오버레이가 페이드인하는 동안 기존 페이지 배경을 유지하고, 끝난 뒤 바꾼다. */
+	transition-property: background-color, background-image;
+	transition-duration: 0s;
+	transition-delay: 300ms;
+	transition-behavior: allow-discrete;
 }
 
 @supports (-webkit-touch-callout: none) {

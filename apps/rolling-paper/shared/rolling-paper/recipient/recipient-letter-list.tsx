@@ -6,7 +6,8 @@ import { Txt } from '@depromeet/dpm-system';
 import type { RollingPaperPageItem } from '@/shared/api/rolling-paper';
 import { Check } from '@/shared/components/icons';
 
-import { RecipientLetterCard } from './recipient-letter-card';
+import { preloadLetterPaper } from '../letter-paper-card';
+import { RecipientLetterCard, letterPapers } from './recipient-letter-card';
 
 interface RecipientLetterListProps {
 	name: string;
@@ -18,10 +19,19 @@ export function RecipientLetterList({ name, letters, receivedCount }: RecipientL
 	const [showOnlyMine, setShowOnlyMine] = useState(false);
 	const visibleLetters = showOnlyMine ? letters.filter(({ writtenByMe }) => writtenByMe) : letters;
 
+	const papers = new Set(
+		visibleLetters
+			.filter((letter) => !letter.isSecret)
+			.map((letter) => letterPapers[letter.stationery]),
+	);
+	for (const paper of papers) {
+		preloadLetterPaper(paper);
+	}
+
 	return (
 		<section>
 			<div className="flex min-h-6 items-center justify-between gap-2">
-				<Txt as="h2" variant="body1" weight="semibold">
+				<Txt as="h2" variant="body2" weight="medium">
 					{name}님이 받은 롤페 <span className="text-rp-label-night-accent">{receivedCount}</span>
 				</Txt>
 				<label className="relative -my-2.5 inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1">

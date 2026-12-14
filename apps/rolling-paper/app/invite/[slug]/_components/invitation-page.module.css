@@ -16,3 +16,17 @@
 	/* Align the resting envelope inside the slot while letting the entrance play outside it. */
 	transform: translateY(-25.25%);
 }
+
+/* 봉투가 다 올라온 뒤 글자가 나타나도록, 화면이 열린 뒤 800ms를 기다렸다가 페이드인한다.
+   봉투 이미지 로딩과 상관없이 시간 기준이라 봉투를 못 불러와도 글자는 항상 보인다. */
+@media (prefers-reduced-motion: no-preference) {
+	.delayedText {
+		animation: delayed-text-in 300ms ease-out 800ms both;
+	}
+}
+
+@keyframes delayed-text-in {
+	from {
+		opacity: 0;
+	}
+}

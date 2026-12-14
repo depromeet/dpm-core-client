@@ -15,6 +15,8 @@ import treeThumbnail from '@/public/letter-assets/tree-thumbnail.webp';
 
 export type LetterPaper = 'holly' | 'bells' | 'tree' | 'snowman';
 
+export const letterCardSizes = '(max-width: 512px) calc(50vw - 22px), 234px';
+
 export const letterCardImages = {
 	bells: bellsCard,
 	holly: hollyCard,
