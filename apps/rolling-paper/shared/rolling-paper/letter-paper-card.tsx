@@ -1,9 +1,28 @@
-import Image from 'next/image';
+import Image, { getImageProps } from 'next/image';
 import type { ReactNode } from 'react';
 import { Txt } from '@depromeet/dpm-system';
+import { preload } from 'react-dom';
 
 import { cn } from '../utils';
 import { letterImages, type LetterPaper } from './letter-images';
+
+const letterPaperSizes = 'calc((min(100vw, 32rem) - 4.5rem) * 1.18812)';
+
+export function preloadLetterPaper(paper: LetterPaper) {
+	const { props } = getImageProps({
+		src: letterImages[paper],
+		alt: '',
+		fill: true,
+		sizes: letterPaperSizes,
+	});
+
+	preload(props.src, {
+		as: 'image',
+		imageSrcSet: props.srcSet,
+		imageSizes: props.sizes,
+		fetchPriority: 'low',
+	});
+}
 
 interface LetterPaperCardProps {
 	recipient: string;
@@ -34,7 +53,7 @@ export function LetterPaperCard({
 				src={letterImages[paper]}
 				alt=""
 				fill
-				sizes="calc((min(100vw, 32rem) - 4.5rem) * 1.18812)"
+				sizes={letterPaperSizes}
 				className="-z-1 scale-[1.18812] object-cover"
 				priority={priority}
 			/>
