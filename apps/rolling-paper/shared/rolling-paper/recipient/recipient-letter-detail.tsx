@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { type MouseEvent, type RefObject, useCallback } from 'react';
+import { type MouseEvent, type RefObject, useCallback, useRef } from 'react';
 import { Txt } from '@depromeet/dpm-system';
 
 import type { RollingPaperPageItem } from '@/shared/api/rolling-paper';
@@ -16,7 +16,39 @@ import {
 } from '@/shared/rolling-paper';
 import { cn } from '@/shared/utils';
 
+import motion from './recipient-letter-detail.module.css';
 import { useRecipientWriteHref } from './recipient-write-href';
+
+const paperBackgrounds = {
+	holly: 'bg-rp-paper-a',
+	bells: 'bg-rp-paper-b',
+	tree: 'bg-rp-paper-c',
+	snowman: 'bg-rp-paper-d',
+} satisfies Record<LetterPaper, string>;
+
+function preparePaperBackground(card: HTMLElement, trigger: HTMLElement) {
+	const paper = card.querySelector('img');
+	if (!paper || (paper.complete && paper.naturalWidth > 0)) {
+		return;
+	}
+
+	// 상세 이미지가 늦게 도착하면 목록에서 이미 표시한 같은 편지지를 먼저 사용함
+	const preview = trigger.parentElement?.querySelector('img');
+	if (preview?.naturalWidth) {
+		card.style.backgroundImage = `url("${preview.currentSrc}")`;
+	}
+}
+
+function getCardTransform(paper: HTMLElement, trigger: HTMLElement) {
+	const paperRect = paper.getBoundingClientRect();
+	const triggerRect = trigger.getBoundingClientRect();
+	const x = triggerRect.left + triggerRect.width / 2 - (paperRect.left + paperRect.width / 2);
+	const y = triggerRect.top + triggerRect.height / 2 - (paperRect.top + paperRect.height / 2);
+	const scale = trigger.offsetWidth / paper.offsetWidth;
+	const rotate = trigger.parentElement?.style.rotate || '0deg';
+
+	return `translate(${x}px, ${y}px) scale(${scale}) rotate(${rotate})`;
+}
 
 interface RecipientLetterDetailProps {
 	letter: RollingPaperPageItem;
@@ -26,39 +58,7 @@ interface RecipientLetterDetailProps {
 	triggerRef: RefObject<HTMLButtonElement | null>;
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
-}
-
-const letterPaperMotionClassName =
-	'motion-safe:animate-in motion-safe:duration-300 motion-safe:ease-out motion-safe:group-data-[state=closed]:animate-out motion-safe:group-data-[state=closed]:duration-250 motion-safe:group-data-[state=closed]:ease-in-out';
-// 닫을 때 CTA는 편지보다 먼저 빠르게 사라진다.
-const ctaExitClassName =
-	'motion-safe:group-data-[state=closed]:animate-out motion-safe:group-data-[state=closed]:fade-out-0 motion-safe:group-data-[state=closed]:duration-60 motion-safe:group-data-[state=closed]:fill-mode-forwards';
-
-// 편지지가 누른 카드 자리·크기·기울기에서 커지고, 닫을 때 그 자리로 돌아가도록 시작·끝 값을 맞춘다.
-const letterPaperMotionPhases = ['enter', 'exit'] as const;
-const letterPaperMotionProperties = ['translate-x', 'translate-y', 'scale', 'rotate'] as const;
-
-function syncLetterPaperOrigin(paper: HTMLElement, trigger: HTMLElement) {
-	// 이전 값이 변환에 반영된 채로 재지 않도록 먼저 비운다.
-	for (const phase of letterPaperMotionPhases) {
-		for (const property of letterPaperMotionProperties) {
-			paper.style.removeProperty(`--tw-${phase}-${property}`);
-		}
-	}
-
-	const paperRect = paper.getBoundingClientRect();
-	const triggerRect = trigger.getBoundingClientRect();
-	const x = `${triggerRect.left + triggerRect.width / 2 - (paperRect.left + paperRect.width / 2)}px`;
-	const y = `${triggerRect.top + triggerRect.height / 2 - (paperRect.top + paperRect.height / 2)}px`;
-	const scale = String(trigger.offsetWidth / paper.offsetWidth);
-	const rotate = trigger.parentElement?.style.rotate || '0deg';
-
-	for (const phase of letterPaperMotionPhases) {
-		paper.style.setProperty(`--tw-${phase}-translate-x`, x);
-		paper.style.setProperty(`--tw-${phase}-translate-y`, y);
-		paper.style.setProperty(`--tw-${phase}-scale`, scale);
-		paper.style.setProperty(`--tw-${phase}-rotate`, rotate);
-	}
+	onCloseComplete: () => void;
 }
 
 export function RecipientLetterDetail({
@@ -69,7 +69,10 @@ export function RecipientLetterDetail({
 	triggerRef,
 	open,
 	onOpenChange,
+	onCloseComplete,
 }: RecipientLetterDetailProps) {
+	const openingMotion = useRef<Animation | null>(null);
+
 	const writeHref = useRecipientWriteHref();
 	const { content, createdAt, visibility } = letter;
 	const isPrivate = visibility === 'PRIVATE';
@@ -80,29 +83,65 @@ export function RecipientLetterDetail({
 		}
 	};
 
-	// 포털 안 편지지가 화면에 붙는 순간 한 번 재서, 첫 프레임부터 카드 자리에서 시작한다.
-	const syncPaperFrame = useCallback(
+	const handleCloseAutoFocus = (event: Event) => {
+		event.preventDefault();
+		if (!open) {
+			triggerRef.current?.focus({ preventScroll: true });
+			onCloseComplete();
+		}
+	};
+
+	const animatePaper = useCallback(
 		(frame: HTMLDivElement | null) => {
 			const letterCard = frame?.querySelector<HTMLElement>('[data-letter-card]');
 			const trigger = triggerRef.current;
-			if (letterCard && trigger) {
-				syncLetterPaperOrigin(letterCard, trigger);
+			if (!letterCard || !trigger) {
+				return;
 			}
+
+			if (open) {
+				preparePaperBackground(letterCard, trigger);
+			}
+
+			const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+			if (prefersReducedMotion) {
+				return;
+			}
+
+			if (open) {
+				openingMotion.current?.cancel();
+				const origin = getCardTransform(letterCard, trigger);
+				openingMotion.current = letterCard.animate(
+					{ transform: [origin, 'none'] },
+					{ duration: 300, easing: 'ease-out' },
+				);
+				return;
+			}
+
+			// 열기 도중 닫아도 현재 위치에서 이어지도록 변환을 저장한 뒤 스크롤이 반영된 위치를 다시 측정함
+			const current = getComputedStyle(letterCard).transform;
+			openingMotion.current?.cancel();
+			openingMotion.current = null;
+			const destination = getCardTransform(letterCard, trigger);
+			letterCard.animate(
+				{ transform: [current, destination] },
+				{ duration: 250, easing: 'ease-in-out', fill: 'forwards' },
+			);
 		},
-		[triggerRef],
+		[open, triggerRef],
 	);
 
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
 			<LetterDialogContent
-				overlayClassName="motion-safe:data-[state=open]:fade-in-0! motion-safe:data-[state=open]:duration-300 motion-safe:data-[state=closed]:animate-out! motion-safe:data-[state=closed]:fade-out-0 motion-safe:data-[state=closed]:duration-250"
-				onCloseAutoFocus={(event) => {
-					event.preventDefault();
-					triggerRef.current?.focus({ preventScroll: true });
-				}}
+				overlayClassName={motion.dialog}
+				onCloseAutoFocus={handleCloseAutoFocus}
 				showCloseButton={false}
 				aria-describedby={undefined}
-				className="text-rp-label-night motion-safe:data-[state=open]:zoom-in-100 group motion-safe:data-[state=closed]:animate-out motion-safe:data-[state=closed]:fade-out-0 motion-safe:data-[state=closed]:zoom-out-100 inset-0 right-(--removed-body-scroll-bar-size,0px) mx-auto flex max-h-none w-auto max-w-lg translate-none flex-col gap-0 overflow-hidden rounded-none bg-transparent p-0 shadow-none motion-safe:data-[state=closed]:duration-250 motion-safe:data-[state=open]:duration-300"
+				className={cn(
+					'text-rp-label-night group inset-0 right-(--removed-body-scroll-bar-size,0px) mx-auto flex max-h-none w-auto max-w-lg translate-none flex-col gap-0 overflow-hidden rounded-none bg-transparent p-0 shadow-none',
+					motion.dialog,
+				)}
 			>
 				<DialogTitle className="sr-only">{sender}님이 쓴 롤링페이퍼</DialogTitle>
 				<AppLayout.Header
@@ -128,7 +167,7 @@ export function RecipientLetterDetail({
 					onClick={handleBackgroundClick}
 				>
 					<article className="pointer-events-none my-auto flex w-full shrink-0 flex-col gap-8 px-4 pt-[max(0rem,calc(var(--spacing-safe-area-bottom)-var(--spacing-safe-area-top)))] pb-[calc(3rem+max(var(--spacing-safe-area-top),var(--spacing-safe-area-bottom)))]">
-						<div ref={syncPaperFrame} className="mx-5 flex min-w-0 flex-col gap-3">
+						<div ref={animatePaper} className="mx-5 flex min-w-0 flex-col gap-3">
 							<div className="flex items-center justify-end gap-1.5 text-xs/4">
 								{createdAt && (
 									<>
@@ -142,7 +181,10 @@ export function RecipientLetterDetail({
 								recipient={recipient}
 								sender={sender}
 								paper={paper}
-								className={cn('pointer-events-auto', letterPaperMotionClassName)}
+								className={cn(
+									'pointer-events-auto bg-cover motion-safe:will-change-transform',
+									paperBackgrounds[paper],
+								)}
 							>
 								<Txt
 									variant="body2"
@@ -153,7 +195,10 @@ export function RecipientLetterDetail({
 							</LetterPaperCard>
 						</div>
 						<Button asChild variant="gradient">
-							<Link className={cn('pointer-events-auto', ctaExitClassName)} href={writeHref}>
+							<Link
+								className="pointer-events-auto group-data-[state=closed]:pointer-events-none motion-safe:transition-opacity motion-safe:duration-60 motion-safe:group-data-[state=closed]:opacity-0"
+								href={writeHref}
+							>
 								{recipient}님에게 롤링페이퍼 쓰기
 							</Link>
 						</Button>

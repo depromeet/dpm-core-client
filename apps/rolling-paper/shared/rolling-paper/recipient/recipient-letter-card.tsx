@@ -14,7 +14,7 @@ const sentDateFormat = new Intl.DateTimeFormat('en-US', {
 	timeZone: 'Asia/Seoul',
 });
 
-const letterPapers = {
+export const letterPapers = {
 	HOLLY: 'holly',
 	BELL: 'bells',
 	TREE: 'tree',
@@ -26,9 +26,46 @@ interface RecipientLetterCardProps {
 	recipient: string;
 }
 
-export function RecipientLetterCard({ letter, recipient }: RecipientLetterCardProps) {
-	const [isOpen, setIsOpen] = useState(false);
+interface RecipientLetterTriggerProps extends RecipientLetterCardProps {
+	sender: string;
+}
+
+function RecipientLetterTrigger({ letter, recipient, sender }: RecipientLetterTriggerProps) {
+	const [detailState, setDetailState] = useState<'closed' | 'open' | 'closing'>('closed');
+
 	const triggerRef = useRef<HTMLButtonElement>(null);
+
+	const isOpen = detailState === 'open';
+	const isPrivate = letter.visibility === 'PRIVATE';
+
+	return (
+		<>
+			<button
+				type="button"
+				aria-haspopup="dialog"
+				aria-expanded={isOpen}
+				ref={triggerRef}
+				onClick={() => setDetailState('open')}
+				aria-label={`${sender}님이 쓴 ${isPrivate ? '비밀 ' : ''}롤링페이퍼 상세 보기`}
+				className="focus-visible:outline-rp-sora absolute inset-0 cursor-pointer rounded-[inherit] focus-visible:outline-2 focus-visible:-outline-offset-2"
+			/>
+			{detailState !== 'closed' ? (
+				<RecipientLetterDetail
+					triggerRef={triggerRef}
+					open={isOpen}
+					onOpenChange={(open) => setDetailState(open ? 'open' : 'closing')}
+					onCloseComplete={() => setDetailState('closed')}
+					letter={letter}
+					paper={letterPapers[letter.stationery]}
+					sender={sender}
+					recipient={recipient}
+				/>
+			) : null}
+		</>
+	);
+}
+
+export function RecipientLetterCard({ letter, recipient }: RecipientLetterCardProps) {
 	const { isSecret, rollingPaperId, stationery, createdAt, content } = letter;
 	const isPrivate = letter.visibility === 'PRIVATE';
 	const paper = letterPapers[stationery];
@@ -72,24 +109,7 @@ export function RecipientLetterCard({ letter, recipient }: RecipientLetterCardPr
 							) : null}
 						</div>
 					</div>
-					<button
-						type="button"
-						aria-haspopup="dialog"
-						aria-expanded={isOpen}
-						ref={triggerRef}
-						onClick={() => setIsOpen(true)}
-						aria-label={`${sender}님이 쓴 ${isPrivate ? '비밀 ' : ''}롤링페이퍼 상세 보기`}
-						className="focus-visible:outline-rp-sora absolute inset-0 cursor-pointer rounded-[inherit] focus-visible:outline-2 focus-visible:-outline-offset-2"
-					/>
-					<RecipientLetterDetail
-						triggerRef={triggerRef}
-						open={isOpen}
-						onOpenChange={setIsOpen}
-						letter={letter}
-						paper={paper}
-						sender={sender}
-						recipient={recipient}
-					/>
+					<RecipientLetterTrigger letter={letter} recipient={recipient} sender={sender} />
 				</>
 			)}
 		</li>

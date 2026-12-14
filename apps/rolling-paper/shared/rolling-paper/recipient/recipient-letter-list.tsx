@@ -6,7 +6,8 @@ import { Txt } from '@depromeet/dpm-system';
 import type { RollingPaperPageItem } from '@/shared/api/rolling-paper';
 import { Check } from '@/shared/components/icons';
 
-import { RecipientLetterCard } from './recipient-letter-card';
+import { preloadLetterPaper } from '../letter-paper-card';
+import { RecipientLetterCard, letterPapers } from './recipient-letter-card';
 
 interface RecipientLetterListProps {
 	name: string;
@@ -17,6 +18,15 @@ interface RecipientLetterListProps {
 export function RecipientLetterList({ name, letters, receivedCount }: RecipientLetterListProps) {
 	const [showOnlyMine, setShowOnlyMine] = useState(false);
 	const visibleLetters = showOnlyMine ? letters.filter(({ writtenByMe }) => writtenByMe) : letters;
+
+	const papers = new Set(
+		visibleLetters
+			.filter((letter) => !letter.isSecret)
+			.map((letter) => letterPapers[letter.stationery]),
+	);
+	for (const paper of papers) {
+		preloadLetterPaper(paper);
+	}
 
 	return (
 		<section>
