@@ -11,7 +11,7 @@ const sentryIssues = 'https://a3ba812c4379.sentry.io/issues/?project=45125938702
 interface AlertAttempt {
 	eventId: string | null;
 	startedAt: number;
-	result: Promise<boolean>;
+	result: Promise<'sent' | 'skipped' | 'failed'>;
 }
 
 let attempts: AlertAttempt[] = [];
@@ -41,12 +41,12 @@ export async function POST(request: NextRequest) {
 		attempt = {
 			eventId,
 			startedAt: now,
-			result: sendAlert(webhook, eventId).catch(() => false),
+			result: sendAlert(webhook, eventId).catch(() => 'failed' as const),
 		};
 		attempts.push(attempt);
 	}
 
-	if (!(await attempt.result)) {
+	if ((await attempt.result) === 'failed') {
 		// 실패도 분당 전송 횟수에 포함하되, 같은 이벤트의 재전송은 허용한다.
 		attempt.eventId = null;
 		return new Response(null, { status: 502 });
@@ -56,9 +56,14 @@ export async function POST(request: NextRequest) {
 
 async function sendAlert(webhook: string, eventId: string) {
 	const details = await getClientError(eventId);
+	if (!details) {
+		// Sentry가 수신 후 필터링한 이벤트는 조회 링크도 유효하지 않다.
+		return 'skipped';
+	}
+
 	const content = [
 		'🚨 **롤링페이퍼 운영 환경에서 오류가 발생했습니다.**',
-		...(details ? [formatClientError(details.error, details.route)] : []),
+		formatClientError(details.error, details.route),
 		`🔗 [Sentry에서 오류 확인하기](<${sentryIssues}&query=${eventId}>)`,
 	].join('\n\n');
 
@@ -73,5 +78,5 @@ async function sendAlert(webhook: string, eventId: string) {
 		signal: AbortSignal.timeout(ms.seconds(3)),
 	});
 
-	return response.ok;
+	return response.ok ? 'sent' : 'failed';
 }

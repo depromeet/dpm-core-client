@@ -8,5 +8,6 @@ export * from './http';
 export * from './image';
 export * from './member';
 export * from './notification';
+export * from './rolling-paper';
 export * from './session';
 export type * from './type';

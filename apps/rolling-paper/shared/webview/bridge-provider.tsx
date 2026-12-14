@@ -30,6 +30,15 @@ const { bridge, BridgeProvider, useBridgeStore, useBridgeStatus } =
 
 export { BridgeProvider, useBridgeStore, useBridgeStatus };
 
+export function tryCloseRollingPaper() {
+	if (!bridge.isNativeMethodAvailable('closeRollingPaper')) {
+		return false;
+	}
+
+	bridge.closeRollingPaper();
+	return true;
+}
+
 export async function requestRollingPaperSession(signal: AbortSignal) {
 	const deadline = Date.now() + bridgeReadyTimeout;
 	// Android에서 초기 렌더 뒤에 브릿지 메서드가 등록될 수 있어 실제 연결 상태를 기다림

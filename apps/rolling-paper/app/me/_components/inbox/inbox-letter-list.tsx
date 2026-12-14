@@ -8,19 +8,21 @@ import { InboxEmptyState } from './inbox-empty-state';
 
 interface InboxLetterListProps {
 	letters: ReceivedRollingPaper[] | SentRollingPaper[];
+	isDeeper: boolean;
 	isReceived: boolean;
 	memberName?: string;
 	onSelectLetter: (letter: InboxLetter, isReceived: boolean) => void;
 }
 
 export const InboxLetterList = memo(function InboxLetterList({
+	isDeeper,
 	letters,
 	isReceived,
 	memberName,
 	onSelectLetter,
 }: InboxLetterListProps) {
 	if (letters.length === 0) {
-		return <InboxEmptyState isReceived={isReceived} memberName={memberName} />;
+		return <InboxEmptyState isDeeper={isDeeper} isReceived={isReceived} memberName={memberName} />;
 	}
 
 	return (
