@@ -141,7 +141,7 @@ const ABSENCE_REASON_GROUPS = [
 const FORM_ID = 'absence-submit-form';
 const ABSENCE_REASON_ID = 'absence-reason';
 
-function AbsenceSubmitForm({
+export function AbsenceSubmitForm({
 	isEditing,
 	isApproved,
 	sessionId,
@@ -194,7 +194,7 @@ function AbsenceSubmitForm({
 		reasons.includes(contents),
 	);
 	const isDisabled = isPending || isApproved;
-	const isInvalid = contents === '' || !isReady || isDisabled;
+	const isInvalid = contents === '' || imageIds.length === 0 || !isReady || isDisabled;
 
 	// DCQ-280
 	// 기존에는 자유 형식의 입력 방식이었으나, 선택형이면 좋을 것 같다는 운영진 측 니즈에 따라 Select 형식으로 변경됨
