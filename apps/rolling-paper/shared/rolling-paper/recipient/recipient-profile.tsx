@@ -33,7 +33,7 @@ export function RecipientProfile({ owner, name }: RecipientProfileProps) {
 					as="span"
 					variant="body2"
 					weight="medium"
-					className="flex flex-wrap items-center gap-1.5 leading-[1.33]"
+					className="text-rp-label-night-assistive flex flex-wrap items-center gap-1.5 leading-[1.33]"
 				>
 					{cohort != null && (
 						<>

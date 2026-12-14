@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
+import { useState } from 'react';
 import { Txt } from '@depromeet/dpm-system';
 import { useQuery } from '@tanstack/react-query';
 
@@ -12,6 +13,7 @@ import { useMyInfo } from '@/shared/hooks';
 import { getInvitationPath, getInvitationRollingPapersPath } from '@/shared/invitation';
 import { KakaoStartButton } from '@/shared/kakao';
 import { AppLayout } from '@/shared/layout';
+import { cn } from '@/shared/utils';
 import { useAppSessionReady } from '@/shared/webview';
 
 import styles from './invitation-page.module.css';
@@ -37,6 +39,15 @@ export function InvitationPage({ slug, invitation }: InvitationPageProps) {
 	const shouldRedirectToMyRollingPaper = Boolean(member) && isMine && !isCheckingInvitation;
 	const shouldShowLogin = isGuest || isPending;
 	const canOpenRollingPaper = !shouldShowLogin && !isCheckingInvitation;
+	// 움직이는 봉투를 불러오지 못하면 <source>를 빼서 멈춘 봉투 이미지로 대신 보여준다.
+	const [hasEnvelopeAnimationError, setHasEnvelopeAnimationError] = useState(false);
+	const handleEnvelopeError = () => setHasEnvelopeAnimationError(true);
+	// 하이드레이션 전에 이미 실패한 경우에는 onError가 오지 않으므로 붙는 시점에 한 번 확인한다.
+	const checkEnvelopeLoaded = (image: HTMLImageElement | null) => {
+		if (image?.complete && image.naturalWidth === 0) {
+			setHasEnvelopeAnimationError(true);
+		}
+	};
 
 	if (shouldRedirectToMyRollingPaper) {
 		return <SelfInvitationRedirect />;
@@ -50,11 +61,16 @@ export function InvitationPage({ slug, invitation }: InvitationPageProps) {
 						as="p"
 						variant="caption1"
 						weight="semibold"
-						className="bg-rp-cream-a14 rounded-full px-2 py-1"
+						className={cn('bg-rp-cream-a14 rounded-full px-2 py-1', styles.delayedText)}
 					>
 						롤링페이퍼 초대장
 					</Txt>
-					<Txt as="h1" variant="headline1" weight="bold" className="max-w-full wrap-break-word">
+					<Txt
+						as="h1"
+						variant="headline1"
+						weight="bold"
+						className={cn('max-w-full wrap-break-word', styles.delayedText)}
+					>
 						{name}님이
 						<br />
 						롤링페이퍼를 기다려요
@@ -63,7 +79,7 @@ export function InvitationPage({ slug, invitation }: InvitationPageProps) {
 						as="p"
 						variant="body2"
 						weight="medium"
-						className="max-w-full tracking-[-0.02em] wrap-break-word"
+						className={cn('max-w-full tracking-[-0.02em] wrap-break-word', styles.delayedText)}
 					>
 						크리스마스를 기념해 {name}님에게
 						<br />
@@ -71,14 +87,27 @@ export function InvitationPage({ slug, invitation }: InvitationPageProps) {
 					</Txt>
 				</div>
 				<picture className={styles.envelope}>
-					<source
-						media="(prefers-reduced-motion: no-preference)"
-						srcSet="/animations/invite-ribbon.webp"
-						type="image/webp"
+					{hasEnvelopeAnimationError ? null : (
+						<source
+							media="(prefers-reduced-motion: no-preference)"
+							srcSet="/animations/invite-ribbon.webp"
+							type="image/webp"
+						/>
+					)}
+					<Image
+						ref={checkEnvelopeLoaded}
+						src={inviteRibbonFallback}
+						alt=""
+						className={styles.envelopeImage}
+						unoptimized
+						onError={handleEnvelopeError}
 					/>
-					<Image src={inviteRibbonFallback} alt="" className={styles.envelopeImage} unoptimized />
 				</picture>
-				<Txt as="p" variant="body2" className="flex min-h-10 items-center justify-center">
+				<Txt
+					as="p"
+					variant="body2"
+					className={cn('flex min-h-10 items-center justify-center', styles.delayedText)}
+				>
 					<span>
 						지금까지 <span className="font-semibold">{receivedCount}</span>개의 롤링페이퍼를
 						받았어요

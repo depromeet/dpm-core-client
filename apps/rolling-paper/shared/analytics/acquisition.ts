@@ -1,6 +1,7 @@
 const acquisitionByChannel = {
 	app: { source: 'depromeet_app', medium: 'app' },
 	copyLink: { source: 'copy_link', medium: 'share' },
+	webShare: { source: 'web_share', medium: 'share' },
 } as const;
 
 const campaignKeys = ['utm_source', 'utm_medium', 'utm_campaign'] as const;

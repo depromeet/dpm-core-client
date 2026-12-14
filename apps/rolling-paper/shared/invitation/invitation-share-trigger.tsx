@@ -78,7 +78,10 @@ export function InvitationShareTrigger({ children }: InvitationShareTriggerProps
 
 			if (canShareNatively || canShare) {
 				try {
-					const text = `${invitationShareMessage}\n${invitationUrl.href}`;
+					const shareUrl = canShareNatively
+						? invitationUrl
+						: withRollingPaperAcquisition(invitationUrl, 'webShare');
+					const text = `${invitationShareMessage}\n${shareUrl.href}`;
 					if (canShareNatively) {
 						await shareText(text);
 					} else {
