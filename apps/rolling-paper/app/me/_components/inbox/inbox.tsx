@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@depromeet/dpm-system';
@@ -18,10 +17,9 @@ import {
 	rollingPaperQueries,
 } from '@/shared/api/rolling-paper';
 import { RouteError } from '@/shared/components';
-import { Button, Skeleton } from '@/shared/components/ui';
+import { Skeleton } from '@/shared/components/ui';
 import { CLARITY_ACTION_ID } from '@/shared/constants/clarity';
 import { useMyInfo } from '@/shared/hooks';
-import { InvitationShareTrigger } from '@/shared/invitation';
 import { AppLayout } from '@/shared/layout';
 import { useClarity } from '@/shared/providers/clarity';
 import { useAppSessionReady } from '@/shared/webview';
@@ -29,6 +27,7 @@ import { notifyScreenReady } from '@/shared/webview/notify-screen-ready';
 
 import { type InboxLetter, toInboxLetter } from '../../_utils/letters';
 import { LetterDetail, type LetterSelection } from '../letter-detail';
+import { InboxAction } from './inbox-action';
 import { InboxHeader } from './inbox-header';
 import { InboxLetterList } from './inbox-letter-list';
 
@@ -215,7 +214,7 @@ const InboxTabs = memo(function InboxTabs({
 				onValueChange={setActiveTab}
 				className="grow supports-[-webkit-touch-callout:none]:flex supports-[-webkit-touch-callout:none]:min-h-0 supports-[-webkit-touch-callout:none]:flex-col"
 			>
-				<InboxHeader memberName={memberName}>
+				<InboxHeader showShare={!isDeeper && memberName !== undefined}>
 					<div className="px-4 py-2">
 						<TabsList aria-label="내 롤링페이퍼" className="bg-rp-night-800 h-12 rounded-xl p-1">
 							{tabs.map(({ id, label, letters, hasUnread }) => (
@@ -249,6 +248,7 @@ const InboxTabs = memo(function InboxTabs({
 					>
 						{letters ? (
 							<InboxLetterList
+								isDeeper={isDeeper}
 								letters={letters}
 								isReceived={id === 'received'}
 								memberName={memberName}
@@ -262,17 +262,7 @@ const InboxTabs = memo(function InboxTabs({
 			</Tabs>
 			{shouldShowFooter ? (
 				<AppLayout.Footer className="bg-(image:--background-image-rp-footer-night) pt-5">
-					{isDeeper ? (
-						<Button asChild variant="gradient">
-							<Link href="/members">다른 디퍼 찾아보기</Link>
-						</Button>
-					) : (
-						<InvitationShareTrigger>
-							<Button type="button" variant="gradient">
-								초대장 보내기
-							</Button>
-						</InvitationShareTrigger>
-					)}
+					<InboxAction isDeeper={isDeeper} isReceived={activeTab === 'received'} />
 				</AppLayout.Footer>
 			) : null}
 		</div>

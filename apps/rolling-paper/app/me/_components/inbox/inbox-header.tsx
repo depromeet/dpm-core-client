@@ -12,10 +12,10 @@ const backClassName = 'text-rp-label-night-assistive flex min-h-11 min-w-11 item
 
 interface InboxHeaderProps {
 	children: ReactNode;
-	memberName?: string;
+	showShare: boolean;
 }
 
-export function InboxHeader({ children, memberName }: InboxHeaderProps) {
+export function InboxHeader({ children, showShare }: InboxHeaderProps) {
 	const { isFromCoreMyPage } = useAppConfig();
 
 	return (
@@ -38,7 +38,7 @@ export function InboxHeader({ children, memberName }: InboxHeaderProps) {
 				</Link>
 			}
 			rightAddon={
-				memberName !== undefined ? (
+				showShare ? (
 					<InvitationShareTrigger>
 						<button
 							type="button"
