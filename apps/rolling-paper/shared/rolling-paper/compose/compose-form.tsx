@@ -1,5 +1,6 @@
 'use client';
 
+import Image, { getImageProps } from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import type {
 	CSSProperties,
@@ -28,6 +29,8 @@ import { useClarity } from '@/shared/providers/clarity';
 import { LetterDialogContent, LetterPaperCard, type LetterPaper } from '@/shared/rolling-paper';
 import { cn } from '@/shared/utils';
 
+import { letterCardImages, letterCardSizes } from '../letter-images';
+import { getProfileImage } from '../profile-image';
 import type { RecipientTarget } from '../recipient-target';
 import { ComposeConfirmation } from './compose-confirmation';
 import { ComposeOptions } from './compose-options';
@@ -46,6 +49,8 @@ const messagePlaceholder = '이곳을 눌러 메세지를 작성해주세요.';
 const messageClassName =
 	'text-rp-label-night min-h-0 flex-1 text-base/6 font-normal wrap-break-word whitespace-pre-wrap';
 const composeAction = CLARITY_ACTION_ID.RP_COMPOSE;
+const sendCompleteGif = '/animations/send-complete.gif';
+const sendCompleteDuration = 1800;
 
 type WriteVisibility = WriteRollingPaperRequest['body']['visibility'];
 
@@ -92,6 +97,41 @@ function handleCloseAutoFocus(event: Event) {
 	}
 }
 
+function wait(duration: number) {
+	return new Promise<void>((resolve) => {
+		window.setTimeout(resolve, duration);
+	});
+}
+
+function prefersSendMotion() {
+	return window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
+}
+
+async function preloadListImages(recipientName: string | null) {
+	const images = Object.values(letterCardImages).map((src) =>
+		getImageProps({ src, alt: '', fill: true, sizes: letterCardSizes }),
+	);
+	if (recipientName !== null) {
+		const src = getProfileImage(recipientName, 'dark');
+		images.push(getImageProps({ src, alt: '', width: 60, height: 60 }));
+	}
+
+	// 목록의 Next Image와 같은 해상도를 선택하고, 일부 이미지가 실패해도 전송은 완료함
+	await Promise.allSettled(
+		images.map(({ props }) => {
+			const image = new window.Image();
+			if (props.sizes) {
+				image.sizes = props.sizes;
+			}
+			if (props.srcSet) {
+				image.srcset = props.srcSet;
+			}
+			image.src = props.src;
+			return image.decode();
+		}),
+	);
+}
+
 function handleEditorSurfaceMouseDown(event: MouseEvent<HTMLElement>) {
 	if (!(event.target instanceof HTMLTextAreaElement)) {
 		event.preventDefault();
@@ -134,6 +174,7 @@ export function ComposeForm({ target, recipientName, senderName }: ComposeFormPr
 	const [isEditorOpen, setIsEditorOpen] = useState(false);
 	const [shouldFadeMessage, setShouldFadeMessage] = useState(false);
 	const [paperScroll, setPaperScroll] = useState({ preview: 0, editor: 0 });
+	const [sendComplete, setSendComplete] = useState<SendCompleteProps | null>(null);
 
 	const previewScrollerRef = useRef<HTMLDivElement>(null);
 	const editorScrollerRef = useRef<HTMLDivElement>(null);
@@ -141,6 +182,8 @@ export function ComposeForm({ target, recipientName, senderName }: ComposeFormPr
 	const lastTrackedPathname = useRef<string | null>(null);
 	const lastTrackedSuccessKey = useRef<string | null>(null);
 	const unconfirmedVisibility = useRef<WriteVisibility | 'mixed' | null>(null);
+	const sendSceneRef = useRef<HTMLDivElement>(null);
+	const sendCompleteGifRef = useRef<HTMLImageElement | null>(null);
 
 	const pathname = usePathname();
 	const router = useRouter();
@@ -216,7 +259,14 @@ export function ComposeForm({ target, recipientName, senderName }: ComposeFormPr
 		router.replace(recipientHref);
 	};
 
+	const isCurrentComposePage = () =>
+		sendSceneRef.current?.isConnected && window.location.pathname === pathname;
+
 	const finishSending = () => {
+		if (!isCurrentComposePage()) {
+			return;
+		}
+
 		toast.success('롤링페이퍼를 보냈어요', {
 			position: 'bottom-center',
 			style: { marginBottom: 'calc(2.5rem + max(1.25rem, var(--spacing-safe-area-bottom)))' },
@@ -232,6 +282,70 @@ export function ComposeForm({ target, recipientName, senderName }: ComposeFormPr
 		router.replace(recipientHref);
 	};
 
+	const handleOpenSendConfirmation = () => {
+		track(composeAction.SEND_CLICK);
+		if (!prefersSendMotion()) {
+			return;
+		}
+
+		// 반복되지 않는 GIF를 매번 처음부터 재생하기 위해 새 주소로 미리 불러옴
+		const preload = new window.Image();
+		preload.src = `${sendCompleteGif}?play=${Date.now()}`;
+		sendCompleteGifRef.current = preload;
+	};
+
+	const playSendMotion = async () => {
+		const scene = sendSceneRef.current;
+		const card = scene?.querySelector<HTMLElement>('[data-send-card] [data-letter-card]');
+		if (!scene || !card || !prefersSendMotion()) {
+			return;
+		}
+
+		// 스크롤 위치와 편지지 좌표를 유지하면서 헤더 뒤까지 이동 영역을 넓힘
+		const scroller = scene.querySelector<HTMLElement>('[data-send-scroller]');
+		if (scroller) {
+			const headerHeight = scroller.offsetTop;
+			scroller.style.marginTop = `${-headerHeight}px`;
+			scroller.style.paddingTop = `${headerHeight}px`;
+		}
+
+		for (const chrome of scene.querySelectorAll<HTMLElement>('[data-send-chrome]')) {
+			chrome.animate([{ opacity: 1 }, { opacity: 0 }], {
+				duration: 200,
+				easing: 'ease-in',
+				fill: 'forwards',
+			});
+		}
+		const pullDistance = 36;
+		const pulled = { transform: `translateY(${pullDistance}px)` };
+		await card.animate([{ transform: 'none' }, pulled], {
+			duration: 250,
+			easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+			fill: 'forwards',
+		}).finished;
+
+		if (!isCurrentComposePage()) {
+			return;
+		}
+
+		const exitY = pullDistance - card.getBoundingClientRect().bottom - 24;
+		await card.animate([pulled, { transform: `translateY(${exitY}px) scale(0.92)` }], {
+			duration: 350,
+			easing: 'cubic-bezier(0.55, 0, 0.75, 0.1)',
+			fill: 'forwards',
+		}).finished;
+
+		if (!isCurrentComposePage()) {
+			return;
+		}
+
+		// 전송 완료 화면에서 GIF가 뒤늦게 나타나지 않도록 진입 시점에만 로딩 여부를 확인함
+		const gif = sendCompleteGifRef.current;
+		const isGifReady = gif?.complete && gif.naturalWidth > 0;
+		setSendComplete({ gifSrc: isGifReady ? gif.src : null });
+		await wait(sendCompleteDuration);
+	};
+
 	const finishWriting = async (submittedRequestKey: string, visibility: WriteVisibility | null) => {
 		if (lastTrackedSuccessKey.current !== submittedRequestKey && (isReply || visibility !== null)) {
 			lastTrackedSuccessKey.current = submittedRequestKey;
@@ -242,8 +356,16 @@ export function ComposeForm({ target, recipientName, senderName }: ComposeFormPr
 			track(isReply ? composeAction.REPLY_SEND_SUCCESS : writeSuccess);
 		}
 
+		if (isCurrentComposePage()) {
+			preloadListImages(isReply ? null : recipientName);
+		}
+
+		// 이미 전송이 끝났으므로 모션 취소나 목록 갱신 오류를 전송 실패로 처리하지 않음
 		if (isReply) {
-			await queryClient.invalidateQueries({ queryKey: rollingPaperQueries.sent.queryKey });
+			await Promise.allSettled([
+				queryClient.invalidateQueries({ queryKey: rollingPaperQueries.sent.queryKey }),
+				playSendMotion(),
+			]);
 			finishSending();
 			return;
 		}
@@ -254,9 +376,10 @@ export function ComposeForm({ target, recipientName, senderName }: ComposeFormPr
 		const relatedQuery = isInvite
 			? rollingPaperQueries.invitationPreview(target.slug)
 			: rollingPaperQueries.recipients;
-		await Promise.all([
+		await Promise.allSettled([
 			queryClient.invalidateQueries({ queryKey: detailQuery.queryKey }),
 			queryClient.invalidateQueries({ queryKey: relatedQuery.queryKey }),
+			playSendMotion(),
 		]);
 		finishSending();
 	};
@@ -286,6 +409,12 @@ export function ComposeForm({ target, recipientName, senderName }: ComposeFormPr
 		}
 
 		track(composeAction.SEND_FAIL);
+		const scene = sendSceneRef.current;
+		if (!scene || !isCurrentComposePage()) {
+			return;
+		}
+
+		scene.inert = false;
 		toast.error(errorMessage, {
 			position: 'bottom-center',
 			className: cn(toastStyles.send, toastStyles.error),
@@ -293,10 +422,13 @@ export function ComposeForm({ target, recipientName, senderName }: ComposeFormPr
 	};
 
 	const handleSend = () => {
-		if (!canSend) {
+		const scene = sendSceneRef.current;
+		if (!scene || scene.inert || !canSend) {
 			return;
 		}
 
+		// 요청 상태가 렌더링되기 전의 연타부터 성공 후 화면 이동까지 작성 화면 전체를 잠금
+		scene.inert = true;
 		track(composeAction.SEND_CONFIRM);
 		requestKey.current ??= crypto.randomUUID();
 		const body: WriteRollingPaperRequest['body'] = {
@@ -329,14 +461,16 @@ export function ComposeForm({ target, recipientName, senderName }: ComposeFormPr
 
 	return (
 		<Dialog open={isEditorOpen} onOpenChange={handleEditorOpenChange}>
-			<div className="relative z-10 flex min-h-0 flex-1 flex-col">
+			<div ref={sendSceneRef} className="relative z-10 flex min-h-0 flex-1 flex-col">
 				<AppLayout.Header
+					data-send-chrome=""
 					className="bg-rp-night-950"
 					leftAddon={
 						<ComposeConfirmation kind="discard" onConfirm={() => router.replace(recipientHref)}>
 							<button
 								type="button"
 								onClick={handleBack}
+								disabled={isPending}
 								aria-label="뒤로가기"
 								className="text-rp-label-night-assistive flex min-h-11 min-w-11 items-center"
 							>
@@ -351,6 +485,7 @@ export function ComposeForm({ target, recipientName, senderName }: ComposeFormPr
 				</AppLayout.Header>
 				<div
 					ref={previewScrollerRef}
+					data-send-scroller=""
 					className="flex min-h-0 flex-1 scroll-pb-(--app-layout-footer-height) flex-col overflow-y-auto [scrollbar-width:none]"
 				>
 					<fieldset disabled={isPending} className="contents">
@@ -360,21 +495,23 @@ export function ComposeForm({ target, recipientName, senderName }: ComposeFormPr
 							paper={paper}
 							message={message}
 						/>
-						<ComposeOptions
-							recipient={recipientName}
-							paper={paper}
-							isSecret={isSecret}
-							onPaperChange={setPaper}
-							onVisibilityChange={setIsSecret}
-						/>
+						<div data-send-chrome="" className="flex shrink-0 flex-col">
+							<ComposeOptions
+								recipient={recipientName}
+								paper={paper}
+								isSecret={isSecret}
+								onPaperChange={setPaper}
+								onVisibilityChange={setIsSecret}
+							/>
+						</div>
 					</fieldset>
-					<AppLayout.Footer className="pt-3">
+					<AppLayout.Footer data-send-chrome="" className="pt-3">
 						<ComposeConfirmation kind="send" onConfirm={handleSend} isPending={isPending}>
 							<Button
 								variant="gradient"
 								type="button"
 								className="focus-visible:outline-rp-sora w-full focus-visible:outline-2 focus-visible:outline-offset-2 in-[body:has([data-rp-compose-confirmation])]:rounded-2xl"
-								onClick={() => track(composeAction.SEND_CLICK)}
+								onClick={handleOpenSendConfirmation}
 								disabled={!canSend}
 							>
 								보내기
@@ -437,6 +574,7 @@ export function ComposeForm({ target, recipientName, senderName }: ComposeFormPr
 					/>
 				</form>
 			</LetterDialogContent>
+			{sendComplete ? <SendComplete gifSrc={sendComplete.gifSrc} /> : null}
 		</Dialog>
 	);
 }
@@ -455,7 +593,7 @@ const ComposePreview = memo(function ComposePreview({
 	message,
 }: ComposePreviewProps) {
 	return (
-		<section className="flex shrink-0 flex-col items-center gap-3 px-9 py-5">
+		<section data-send-card="" className="flex shrink-0 flex-col items-center gap-3 px-9 py-5">
 			<LetterPaperCard
 				recipient={recipientName}
 				sender={senderName}
@@ -475,6 +613,7 @@ const ComposePreview = memo(function ComposePreview({
 			</LetterPaperCard>
 			<Txt
 				variant="caption1"
+				data-send-chrome=""
 				className="text-rp-label-night-assistive flex w-full items-center gap-1 text-xs/4 tracking-[-0.01em]"
 			>
 				<CircleAlert className="size-3.25 shrink-0" />
@@ -579,5 +718,44 @@ function ComposeEditorMessage({
 				{`${Array.from(initialMessage).length}/${maxCharacters}`}
 			</output>
 		</section>
+	);
+}
+
+interface SendCompleteProps {
+	gifSrc: string | null;
+}
+
+function SendComplete({ gifSrc }: SendCompleteProps) {
+	return (
+		<output className="bg-rp-night-950 text-rp-label-night animate-in fade-in-0 fixed inset-0 z-50 block duration-150">
+			<div className="relative mx-auto h-full max-w-lg overflow-hidden">
+				{/* GIF와 문구에 같은 좌표계를 적용해 화면 비율과 관계없이 봉투 아래에 문구를 배치함 */}
+				<div className="absolute top-1/2 left-1/2 aspect-[375/812] w-[max(100%,calc(100dvh*375/812))] -translate-x-1/2 -translate-y-1/2">
+					{gifSrc ? <Image src={gifSrc} alt="" fill unoptimized loading="eager" /> : null}
+					<div
+						className={cn(
+							'absolute inset-x-0 flex flex-col items-center gap-3 px-5 text-center',
+							gifSrc ? 'top-[47.5%]' : 'top-1/2 -translate-y-1/2',
+						)}
+					>
+						<Txt
+							as="p"
+							variant="title1"
+							weight="bold"
+							className="animate-in fade-in-0 slide-in-from-bottom-2 fill-mode-both delay-100 duration-300"
+						>
+							전송 완료!
+						</Txt>
+						<Txt
+							as="p"
+							variant="body2"
+							className="animate-in fade-in-0 slide-in-from-bottom-2 fill-mode-both text-[13px]/[18px] text-[#d7d9ea] delay-100 duration-300"
+						>
+							롤링페이퍼를 성공적으로 전달했어요
+						</Txt>
+					</div>
+				</div>
+			</div>
+		</output>
 	);
 }

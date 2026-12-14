@@ -21,6 +21,8 @@ export function RecipientProfile({ owner, name }: RecipientProfileProps) {
 				alt=""
 				width={60}
 				height={60}
+				loading="eager"
+				decoding="sync"
 				className="size-15 shrink-0"
 			/>
 			<div className="flex min-w-0 flex-col gap-1">

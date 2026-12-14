@@ -1,11 +1,12 @@
 import Image from 'next/image';
-import { useRef, useState } from 'react';
+import { memo, useRef, useState } from 'react';
 import { Txt } from '@depromeet/dpm-system';
 
 import type { RollingPaperPageItem } from '@/shared/api/rolling-paper';
 import { Lock } from '@/shared/components/icons';
-import { type LetterPaper, letterCardImages } from '@/shared/rolling-paper';
+import { cn } from '@/shared/utils';
 
+import { type LetterPaper, letterCardImages, letterCardSizes } from '../letter-images';
 import { RecipientLetterDetail } from './recipient-letter-detail';
 
 const sentDateFormat = new Intl.DateTimeFormat('en-US', {
@@ -20,6 +21,13 @@ export const letterPapers = {
 	TREE: 'tree',
 	SNOWMAN: 'snowman',
 } satisfies Record<RollingPaperPageItem['stationery'], LetterPaper>;
+
+const cardBackgrounds = {
+	holly: 'bg-rp-paper-a',
+	bells: 'bg-rp-paper-b-sm',
+	tree: 'bg-rp-paper-c',
+	snowman: 'bg-rp-paper-d-sm',
+} satisfies Record<LetterPaper, string>;
 
 interface RecipientLetterCardProps {
 	letter: RollingPaperPageItem;
@@ -65,7 +73,10 @@ function RecipientLetterTrigger({ letter, recipient, sender }: RecipientLetterTr
 	);
 }
 
-export function RecipientLetterCard({ letter, recipient }: RecipientLetterCardProps) {
+export const RecipientLetterCard = memo(function RecipientLetterCard({
+	letter,
+	recipient,
+}: RecipientLetterCardProps) {
 	const { isSecret, rollingPaperId, stationery, createdAt, content } = letter;
 	const isPrivate = letter.visibility === 'PRIVATE';
 	const paper = letterPapers[stationery];
@@ -74,14 +85,19 @@ export function RecipientLetterCard({ letter, recipient }: RecipientLetterCardPr
 
 	return (
 		<li
-			className="relative isolate flex aspect-square min-w-0 overflow-hidden rounded-[20px]"
+			className={cn(
+				'relative isolate flex aspect-square min-w-0 overflow-hidden rounded-[20px]',
+				cardBackgrounds[paper],
+			)}
 			style={{ rotate: `${angle}deg` }}
 		>
 			<Image
 				src={letterCardImages[paper]}
 				alt=""
 				fill
-				sizes="(max-width: 512px) calc(50vw - 22px), 234px"
+				sizes={letterCardSizes}
+				loading="eager"
+				decoding="sync"
 				className="-z-10 object-cover"
 			/>
 			{isSecret ? (
@@ -114,4 +130,4 @@ export function RecipientLetterCard({ letter, recipient }: RecipientLetterCardPr
 			)}
 		</li>
 	);
-}
+});
