@@ -30,7 +30,9 @@ export function LetterDialogContent({
 			{...props}
 			backdrop={letterBackdrop}
 			overlayClassName={cn(
-				'rp-editor-glow motion-safe:data-[state=open]:fade-in-100 motion-safe:data-[state=closed]:animate-none!',
+				'rp-editor-glow',
+				!pageBackdrop &&
+					'motion-safe:data-[state=open]:fade-in-100 motion-safe:data-[state=closed]:animate-none!',
 				styles.overlay,
 				pageBackdrop ? styles.pageBackdrop : null,
 				overlayClassName,
