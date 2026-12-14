@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import { memo } from 'react';
 import { Txt } from '@depromeet/dpm-system';
 
 import { Check } from '@/shared/components/icons';
@@ -24,7 +25,7 @@ interface ComposeOptionsProps {
 	onVisibilityChange: (isSecret: boolean) => void;
 }
 
-export function ComposeOptions({
+export const ComposeOptions = memo(function ComposeOptions({
 	recipient,
 	paper,
 	isSecret,
@@ -48,7 +49,7 @@ export function ComposeOptions({
 							<input
 								type="radio"
 								name="letter-paper"
-								className="peer sr-only"
+								className="peer pointer-events-none absolute inset-0 size-full scroll-m-1 opacity-0"
 								checked={paper === value}
 								onChange={() => onPaperChange(value)}
 							/>
@@ -76,11 +77,11 @@ export function ComposeOptions({
 				<legend className="py-3 text-[18px]/[26px] font-semibold">공개 설정</legend>
 				<div className="bg-rp-night-700 grid grid-cols-2 rounded-xl p-1">
 					{visibilityOptions.map((option) => (
-						<label key={option.label} className="cursor-pointer">
+						<label key={option.label} className="relative cursor-pointer">
 							<input
 								type="radio"
 								name="letter-visibility"
-								className="peer sr-only"
+								className="peer pointer-events-none absolute inset-0 size-full scroll-m-1 opacity-0"
 								checked={isSecret === option.isSecret}
 								onChange={() => onVisibilityChange(option.isSecret)}
 							/>
@@ -100,4 +101,4 @@ export function ComposeOptions({
 			</fieldset>
 		</>
 	);
-}
+});

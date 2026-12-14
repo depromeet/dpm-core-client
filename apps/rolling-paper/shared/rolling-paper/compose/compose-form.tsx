@@ -1,7 +1,14 @@
 'use client';
 
 import { usePathname, useRouter } from 'next/navigation';
-import type { ChangeEvent, CompositionEvent, FormEvent, MouseEvent } from 'react';
+import type {
+	CSSProperties,
+	ChangeEvent,
+	CompositionEvent,
+	FormEvent,
+	MouseEvent,
+	Ref,
+} from 'react';
 import { memo, useEffect, useRef, useState } from 'react';
 import { Textarea, Txt, toast } from '@depromeet/dpm-system';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -24,6 +31,7 @@ import { cn } from '@/shared/utils';
 import type { RecipientTarget } from '../recipient-target';
 import { ComposeConfirmation } from './compose-confirmation';
 import { ComposeOptions } from './compose-options';
+import motion from './editor-motion.module.css';
 import toastStyles from './send-toast.module.css';
 import { getWriteError } from './write-error';
 
@@ -36,7 +44,7 @@ const stationeryByPaper = {
 } satisfies Record<LetterPaper, WriteRollingPaperRequest['body']['stationery']>;
 const messagePlaceholder = '이곳을 눌러 메세지를 작성해주세요.';
 const messageClassName =
-	'text-rp-label-night min-h-0 flex-1 overflow-hidden text-base/6 font-normal wrap-break-word whitespace-pre-wrap';
+	'text-rp-label-night min-h-0 flex-1 text-base/6 font-normal wrap-break-word whitespace-pre-wrap';
 const composeAction = CLARITY_ACTION_ID.RP_COMPOSE;
 
 type WriteVisibility = WriteRollingPaperRequest['body']['visibility'];
@@ -124,7 +132,11 @@ export function ComposeForm({ target, recipientName, senderName }: ComposeFormPr
 	const [paper, setPaper] = useState<LetterPaper>('holly');
 	const [isSecret, setIsSecret] = useState(false);
 	const [isEditorOpen, setIsEditorOpen] = useState(false);
+	const [shouldFadeMessage, setShouldFadeMessage] = useState(false);
+	const [paperScroll, setPaperScroll] = useState({ preview: 0, editor: 0 });
 
+	const previewScrollerRef = useRef<HTMLDivElement>(null);
+	const editorScrollerRef = useRef<HTMLDivElement>(null);
 	const requestKey = useRef<string | null>(null);
 	const lastTrackedPathname = useRef<string | null>(null);
 	const lastTrackedSuccessKey = useRef<string | null>(null);
@@ -174,15 +186,25 @@ export function ComposeForm({ target, recipientName, senderName }: ComposeFormPr
 	const content = message.trim();
 	const canSend = content.length > 0 && !isPending;
 
+	const handleEditorOpenChange = (open: boolean, previewMessage = message) => {
+		const input = editorScrollerRef.current?.querySelector('textarea');
+		const hasDifferentContent = input && (input.scrollTop !== 0 || input.value !== previewMessage);
+		setShouldFadeMessage(!open && Boolean(hasDifferentContent));
+		setPaperScroll({
+			preview: previewScrollerRef.current?.scrollTop ?? 0,
+			editor: editorScrollerRef.current?.scrollTop ?? 0,
+		});
+		setIsEditorOpen(open);
+	};
+
 	const handleFinishEditing = (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
 		const value = new FormData(event.currentTarget).get('message');
-		setMessage(
-			Array.from(String(value ?? ''))
-				.slice(0, maxCharacters)
-				.join(''),
-		);
-		setIsEditorOpen(false);
+		const nextMessage = Array.from(String(value ?? ''))
+			.slice(0, maxCharacters)
+			.join('');
+		setMessage(nextMessage);
+		handleEditorOpenChange(false, nextMessage);
 	};
 
 	const handleBack = (event: MouseEvent<HTMLButtonElement>) => {
@@ -306,10 +328,8 @@ export function ComposeForm({ target, recipientName, senderName }: ComposeFormPr
 	}, [isReply, pathname, track]);
 
 	return (
-		<Dialog open={isEditorOpen} onOpenChange={setIsEditorOpen}>
-			<div
-				className={cn('relative z-10 flex min-h-0 flex-1 flex-col', isEditorOpen && 'invisible')}
-			>
+		<Dialog open={isEditorOpen} onOpenChange={handleEditorOpenChange}>
+			<div className="relative z-10 flex min-h-0 flex-1 flex-col">
 				<AppLayout.Header
 					className="bg-rp-night-950"
 					leftAddon={
@@ -329,7 +349,10 @@ export function ComposeForm({ target, recipientName, senderName }: ComposeFormPr
 						{recipientName}님에게 롤페 쓰기
 					</AppLayout.Header.Title>
 				</AppLayout.Header>
-				<div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+				<div
+					ref={previewScrollerRef}
+					className="flex min-h-0 flex-1 scroll-pb-(--app-layout-footer-height) flex-col overflow-y-auto [scrollbar-width:none]"
+				>
 					<fieldset disabled={isPending} className="contents">
 						<ComposePreview
 							recipientName={recipientName}
@@ -362,18 +385,31 @@ export function ComposeForm({ target, recipientName, senderName }: ComposeFormPr
 			</div>
 			<LetterDialogContent
 				pageBackdrop
-				overlayClassName="motion-safe:data-[state=open]:animate-none!"
+				overlayClassName={motion.backdrop}
 				asChild
 				showCloseButton={false}
 				aria-describedby={undefined}
-				className="text-rp-label-night inset-x-0 top-(--letter-dialog-offset,0px) right-(--removed-body-scroll-bar-size,0px) mx-auto h-(--letter-dialog-height,100dvh) max-h-none w-auto max-w-lg translate-none grid-rows-[auto_minmax(0,1fr)] gap-0 overflow-clip rounded-none bg-transparent p-0 shadow-none motion-safe:data-[state=closed]:animate-none! motion-safe:data-[state=open]:animate-none!"
+				className={cn(
+					motion.editor,
+					'text-rp-label-night inset-x-0 top-(--letter-dialog-offset,0px) right-(--removed-body-scroll-bar-size,0px) mx-auto h-(--letter-dialog-height,100dvh) max-h-none w-auto max-w-lg translate-none grid-rows-[auto_minmax(0,1fr)] gap-0 overflow-clip rounded-none bg-transparent p-0 shadow-none motion-safe:data-[state=open]:animate-none!',
+				)}
 				onOpenAutoFocus={handleOpenAutoFocus}
 				onCloseAutoFocus={handleCloseAutoFocus}
 				onInteractOutside={(event) => event.preventDefault()}
 			>
-				<form ref={syncEditorViewport} onSubmit={handleFinishEditing}>
+				<form
+					ref={syncEditorViewport}
+					onSubmit={handleFinishEditing}
+					style={
+						{
+							'--preview-scroll': `${paperScroll.preview}px`,
+							'--editor-scroll': `${paperScroll.editor}px`,
+						} as CSSProperties
+					}
+				>
 					<DialogTitle className="sr-only">{recipientName}님에게 롤페 쓰기</DialogTitle>
 					<AppLayout.Header
+						className={motion.fade}
 						leftAddon={
 							<DialogClose asChild>
 								<button
@@ -392,7 +428,9 @@ export function ComposeForm({ target, recipientName, senderName }: ComposeFormPr
 						}
 					/>
 					<ComposeEditorMessage
+						ref={editorScrollerRef}
 						initialMessage={message}
+						shouldFadeMessage={shouldFadeMessage}
 						recipient={recipientName}
 						senderName={senderName}
 						paper={paper}
@@ -418,8 +456,13 @@ const ComposePreview = memo(function ComposePreview({
 }: ComposePreviewProps) {
 	return (
 		<section className="flex shrink-0 flex-col items-center gap-3 px-9 py-5">
-			<LetterPaperCard recipient={recipientName} sender={senderName} paper={paper}>
-				<p className={messageClassName}>
+			<LetterPaperCard
+				recipient={recipientName}
+				sender={senderName}
+				paper={paper}
+				className={motion.preview}
+			>
+				<p className={cn(messageClassName, 'overflow-hidden')}>
 					{message ? message : <span className="text-rp-label-night/50">{messagePlaceholder}</span>}
 				</p>
 				<DialogTrigger asChild>
@@ -442,14 +485,18 @@ const ComposePreview = memo(function ComposePreview({
 });
 
 interface ComposeEditorMessageProps {
+	ref: Ref<HTMLDivElement>;
 	initialMessage: string;
+	shouldFadeMessage: boolean;
 	recipient: string;
 	senderName: string;
 	paper: LetterPaper;
 }
 
 function ComposeEditorMessage({
+	ref,
 	initialMessage,
+	shouldFadeMessage,
 	recipient,
 	senderName,
 	paper,
@@ -480,27 +527,54 @@ function ComposeEditorMessage({
 	return (
 		<section
 			onMouseDown={handleEditorSurfaceMouseDown}
-			className="scrollbar-none flex min-h-0 flex-col items-center gap-2 overflow-x-hidden overflow-y-auto overscroll-y-none px-9 py-2"
+			className="flex min-h-0 flex-col items-center gap-2 overflow-clip pb-2"
 		>
-			<LetterPaperCard recipient={recipient} sender={senderName} paper={paper} className="shrink-0">
-				<Textarea
-					name="message"
-					rows={4}
-					className={cn(
-						messageClassName,
-						'placeholder:text-rp-label-night/50 touch-pan-y resize-none rounded-none border-0 bg-transparent p-0',
-					)}
-					aria-label="롤링페이퍼 메시지"
-					placeholder={messagePlaceholder}
-					defaultValue={initialMessage}
-					onChange={handleMessageChange}
-					onCompositionEnd={handleCompositionEnd}
-				/>
-			</LetterPaperCard>
+			<div
+				ref={ref}
+				className={cn(
+					'scrollbar-none min-h-0 w-full touch-pan-y overflow-y-auto overscroll-y-none px-9 pt-2',
+					motion.paper,
+				)}
+			>
+				<LetterPaperCard recipient={recipient} sender={senderName} paper={paper}>
+					<div
+						className={cn(
+							'relative flex min-h-0 flex-1 flex-col',
+							shouldFadeMessage && motion.message,
+						)}
+					>
+						<Textarea
+							name="message"
+							rows={4}
+							className={cn(
+								messageClassName,
+								'placeholder:text-rp-label-night/50 scrollbar-none touch-pan-y resize-none overflow-y-auto rounded-none border-0 bg-transparent p-0',
+							)}
+							aria-label="롤링페이퍼 메시지"
+							placeholder={messagePlaceholder}
+							defaultValue={initialMessage}
+							onChange={handleMessageChange}
+							onCompositionEnd={handleCompositionEnd}
+						/>
+						{shouldFadeMessage ? (
+							<p
+								inert
+								className={cn(
+									messageClassName,
+									'absolute inset-0 overflow-hidden motion-reduce:hidden',
+									!initialMessage && 'text-rp-label-night/50',
+								)}
+							>
+								{initialMessage || messagePlaceholder}
+							</p>
+						) : null}
+					</div>
+				</LetterPaperCard>
+			</div>
 			<output
 				ref={countRef}
 				aria-label="메시지 글자 수"
-				className="shrink-0 text-sm/5 tabular-nums"
+				className={cn('shrink-0 text-sm/5 tabular-nums', motion.fade)}
 			>
 				{`${Array.from(initialMessage).length}/${maxCharacters}`}
 			</output>

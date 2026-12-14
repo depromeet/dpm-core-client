@@ -1,0 +1,84 @@
+@media (prefers-reduced-motion: no-preference) {
+	/* 미리보기 옵션은 배경을 통해 드러내고 스크롤 위치가 다른 편지지의 겹침만 막음 */
+	:global(body):has(.editor) .preview {
+		opacity: 0;
+	}
+
+	/* 열리는 중 닫아도 현재 위치와 투명도에서 되돌아가도록 전환을 사용함 */
+	.backdrop[data-state='open'],
+	.editor[data-state='open'] .fade {
+		animation: none;
+		opacity: 1;
+		transition: opacity 300ms ease-out;
+	}
+
+	.editor .fade {
+		will-change: opacity;
+	}
+
+	/* Android에서 편지지가 한 프레임 사라지지 않도록 합성 레이어를 유지함 */
+	.paper {
+		--paper-offset: calc(0.75rem - var(--preview-scroll) + var(--editor-scroll));
+		will-change: transform;
+		translate: 0 0;
+		transition: translate 300ms ease-out;
+	}
+
+	@starting-style {
+		.backdrop[data-state='open'],
+		.editor[data-state='open'] .fade {
+			opacity: 0;
+		}
+
+		.paper {
+			translate: 0 var(--paper-offset);
+		}
+	}
+
+	.backdrop[data-state='closed'],
+	.editor[data-state='closed'] .fade {
+		opacity: 0;
+		transition: opacity 200ms ease-out;
+	}
+
+	/* 키보드가 내려가며 스크롤이 풀려도 닫기 시작 시점의 위치를 유지함 */
+	.editor[data-state='closed'] .paper {
+		position: relative;
+		top: calc(-1 * var(--editor-scroll));
+		overflow: visible;
+		translate: 0 var(--paper-offset);
+		transition-duration: 200ms;
+	}
+
+	/* 스크롤한 본문이나 취소한 초안이 포털 제거 시 첫 줄로 튀지 않도록 미리보기로 교체함 */
+	.message textarea {
+		animation: revealMessage 160ms reverse both;
+	}
+
+	.message p {
+		animation: revealMessage 160ms both;
+	}
+
+	/* Radix는 animationend를 기준으로 포털을 제거하므로 전환이 끝날 때까지 유지함 */
+	.backdrop[data-state='closed'],
+	.editor[data-state='closed'] {
+		animation: keepMounted 200ms;
+	}
+}
+
+@keyframes keepMounted {
+	from {
+		visibility: visible;
+	}
+}
+
+@keyframes revealMessage {
+	from,
+	40% {
+		opacity: 0;
+	}
+
+	to {
+		opacity: 1;
+	}
+}
