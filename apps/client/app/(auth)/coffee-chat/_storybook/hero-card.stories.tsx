@@ -6,8 +6,10 @@ import type { CoffeeChatHeroCard } from '../_lib/coffee-chat-home';
 import {
 	MOCK_COFFEE_CHAT_EVENT_BANNERS,
 	MOCK_COFFEE_CHAT_HOME_SUMMARY,
+	mockFetchOpenDippers,
 	MOCK_UPCOMING_COFFEE_CHATS,
 } from '../_lib/mock-coffee-chat-home';
+import { QueryClientCase } from './with-query-client';
 
 const [nearestCoffeeChat] = MOCK_UPCOMING_COFFEE_CHATS;
 
@@ -21,9 +23,14 @@ const meta = preview.meta({
 	args: {
 		summary: MOCK_COFFEE_CHAT_HOME_SUMMARY,
 		banners: MOCK_COFFEE_CHAT_EVENT_BANNERS,
+		fetchOpenDippers: mockFetchOpenDippers,
 	},
 	parameters: { nextjs: { navigation: { pathname: '/coffee-chat' } } },
-	render: (args, { id }) => <CoffeeChatScreen key={id} {...args} />,
+	render: (args, { id }) => (
+		<QueryClientCase key={id}>
+			<CoffeeChatScreen {...args} />
+		</QueryClientCase>
+	),
 });
 
 export const Upcoming = meta.story({
