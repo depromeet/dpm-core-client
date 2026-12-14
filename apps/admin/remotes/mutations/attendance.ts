@@ -1,6 +1,8 @@
 import { type MutationOptions, mutationOptions } from '@tanstack/react-query';
 import { type AttendanceStatus, attendance, type ReviewAbsenceReasonRequest } from '@dpm-core/api';
 
+import { handleAttendanceStatusError } from '@/lib/attendance-status-error';
+
 const MUTATE_KEY = 'ATTENDANCE';
 
 interface ModifyAttendanceStatusParams {
@@ -24,6 +26,7 @@ export const modifyAttendanceStatusOptions = (
 		mutationKey: [MUTATE_KEY, sessionId],
 		mutationFn: (params: ModifyAttendanceStatusParams) =>
 			attendance.modifyAttendanceStatus({ sessionId, memberId, ...params }),
+		onError: handleAttendanceStatusError,
 		...options,
 	});
 
