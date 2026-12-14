@@ -70,7 +70,7 @@ function RecipientPageContent({
 			<Snowfall />
 			<RecipientHeader name={name} backHref={backHref} />
 			<div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-				<div className="flex shrink-0 flex-col gap-6 px-4 pt-3">
+				<div className="flex shrink-0 grow flex-col gap-6 px-4 pt-3">
 					<RecipientProfile owner={owner} name={name} />
 					<RecipientLetterList name={name} letters={rollingPapers} receivedCount={receivedCount} />
 				</div>

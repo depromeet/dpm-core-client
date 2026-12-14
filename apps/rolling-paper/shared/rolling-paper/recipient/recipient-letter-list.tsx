@@ -6,6 +6,7 @@ import { Txt } from '@depromeet/dpm-system';
 import type { RollingPaperPageItem } from '@/shared/api/rolling-paper';
 import { Check } from '@/shared/components/icons';
 
+import { LetterEmptyState } from '../letter-empty-state';
 import { preloadLetterPaper } from '../letter-paper-card';
 import { RecipientLetterCard, letterPapers } from './recipient-letter-card';
 
@@ -29,7 +30,7 @@ export function RecipientLetterList({ name, letters, receivedCount }: RecipientL
 	}
 
 	return (
-		<section>
+		<section className="flex grow flex-col">
 			<div className="flex min-h-6 items-center justify-between gap-2">
 				<Txt as="h2" variant="body2" weight="medium">
 					{name}님이 받은 롤페 <span className="text-rp-label-night-accent">{receivedCount}</span>
@@ -50,11 +51,17 @@ export function RecipientLetterList({ name, letters, receivedCount }: RecipientL
 				</label>
 			</div>
 			{visibleLetters.length === 0 ? (
-				<Txt variant="body2" className="text-rp-label-night-assistive py-12 text-center">
-					{letters.length === 0
-						? '아직 받은 롤링페이퍼가 없어요'
-						: '아직 내가 쓴 롤링페이퍼가 없어요'}
-				</Txt>
+				<LetterEmptyState>
+					{letters.length === 0 ? (
+						<>
+							아직 편지가 없어요.
+							<br />
+							첫 편지의 주인공이 되어볼까요?
+						</>
+					) : (
+						'아직 내가 쓴 롤링페이퍼가 없어요'
+					)}
+				</LetterEmptyState>
 			) : (
 				<ul className="mt-5 grid grid-cols-2 gap-3">
 					{visibleLetters.map((letter) => (
