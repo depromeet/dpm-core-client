@@ -38,7 +38,7 @@ export function HomePage({ eventStatus, eventPeriod, initialMember, isWarmup }: 
 	const isAppSessionReady = useAppSessionReady();
 	const isAppWebViewActive = useAppWebViewActive();
 	const isBeforeEvent = eventStatus === 'BEFORE';
-	const { data, isGuest } = useMyInfo(isAppSessionReady);
+	const { data, isGuest } = useMyInfo({ enabled: isAppSessionReady });
 	const myInfo = isGuest ? null : data;
 	const member = isAppSessionReady ? myInfo : initialMember;
 	const isDeeper = member?.isDeeper === true;

@@ -53,7 +53,7 @@ function InboxContent({ receivedLetterId }: InboxProps) {
 	const markedNotificationLetterId = useRef<number>(undefined);
 	const isAppSessionReady = useAppSessionReady();
 
-	const { data: member, isPending: isMemberPending } = useMyInfo(isAppSessionReady);
+	const { data: member, isPending: isMemberPending } = useMyInfo({ enabled: isAppSessionReady });
 	const {
 		data: received,
 		isSuccess: hasReceivedList,
