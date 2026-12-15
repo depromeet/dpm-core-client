@@ -33,7 +33,7 @@ export function MyPage() {
 		isMemberError,
 		isFetching,
 		refetch,
-	} = useMyInfo(isAppSessionReady, { throwOnError: false });
+	} = useMyInfo({ enabled: isAppSessionReady });
 
 	const {
 		mutate: logout,
