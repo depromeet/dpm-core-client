@@ -6,7 +6,7 @@ import type { ReactNode } from 'react';
 import { AppLayout } from '@/shared/layout';
 
 interface MemberSearchHeaderProps {
-	children: ReactNode;
+	children?: ReactNode;
 }
 
 export function MemberSearchHeader({ children }: MemberSearchHeaderProps) {

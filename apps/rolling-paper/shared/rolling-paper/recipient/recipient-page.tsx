@@ -6,6 +6,7 @@ import { ErrorBoundary, Suspense, useErrorBoundaryFallbackProps } from '@suspens
 import { QueryErrorResetBoundary, useSuspenseQuery } from '@tanstack/react-query';
 
 import { getApiErrorStatus } from '@/shared/api';
+import { isTransientQueryError } from '@/shared/api/query-error';
 import { rollingPaperQueries } from '@/shared/api/rolling-paper';
 import { RouteError, Snowfall } from '@/shared/components';
 import { Skeleton } from '@/shared/components/ui';
@@ -58,7 +59,7 @@ function RecipientPageContent({
 	const { data, error, isFetching } = useSuspenseQuery(recipientQuery);
 	const { owner, receivedCount, rollingPapers } = data;
 	const name = owner.name ?? '알 수 없는 사용자';
-	const hasSettledError = error && !isFetching;
+	const hasSettledError = error && !isFetching && !isTransientQueryError(error);
 
 	if (hasSettledError) {
 		throw error;
