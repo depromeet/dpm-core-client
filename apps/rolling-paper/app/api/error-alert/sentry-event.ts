@@ -25,6 +25,30 @@ const eventSchema = z.object({
 	entries: z.array(z.object({ type: z.string(), data: z.unknown() })),
 });
 
+// 외부 이벤트의 태그는 허용한 값만 Discord 메시지에 표시한다.
+const diagnosticsSchema = z.object({
+	query_api: z.enum([
+		'event',
+		'myInfo',
+		'received',
+		'sent',
+		'recipients',
+		'memberRollingPapers',
+		'inviteRollingPapers',
+		'invitationPreview',
+	]),
+	query_method: z.literal('GET'),
+	query_failure: z.enum(['network', 'timeout', 'http', 'unexpected']),
+	query_browser: z.enum(['dpm-app', 'kakaotalk', 'chrome', 'safari', 'other']),
+	query_os: z.enum(['ios', 'android', 'other']),
+	query_online: z.enum(['true', 'false']),
+	query_visibility: z.enum(['visible', 'hidden']),
+	query_cached: z.enum(['true', 'false']),
+	query_retries: z.string().regex(/^\d{1,2}$/),
+	query_duration_ms: z.string().regex(/^\d{1,9}$/),
+});
+export type QueryDiagnostics = z.infer<typeof diagnosticsSchema>;
+
 const exceptionData = z.object({ values: z.array(exception) });
 export type ClientException = z.infer<typeof exception>;
 
@@ -80,7 +104,8 @@ export async function getClientError(eventId: string) {
 			if (!error.stacktrace?.frames.length) {
 				warn('missing_frames');
 			}
-			return { error, route: tags.route };
+			const { data: diagnostics } = diagnosticsSchema.safeParse(tags);
+			return { error, route: tags.route, diagnostics };
 		}
 		return warn('not_found', 404);
 	} catch (error) {

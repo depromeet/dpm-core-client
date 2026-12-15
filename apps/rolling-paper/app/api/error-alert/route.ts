@@ -63,7 +63,7 @@ async function sendAlert(webhook: string, eventId: string) {
 
 	const content = [
 		'🚨 **롤링페이퍼 운영 환경에서 오류가 발생했습니다.**',
-		formatClientError(details.error, details.route),
+		formatClientError(details.error, details.route, details.diagnostics),
 		`🔗 [Sentry에서 오류 확인하기](<${sentryIssues}&query=${eventId}>)`,
 	].join('\n\n');
 
