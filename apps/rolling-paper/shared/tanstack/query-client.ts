@@ -1,5 +1,8 @@
 import { QueryClient } from '@tanstack/react-query';
 
+import { retryQuery } from '@/shared/api/query-error';
+import { ms } from '@/shared/utils/ms';
+
 let queryClient: QueryClient | undefined;
 
 function createQueryClient() {
@@ -7,6 +10,10 @@ function createQueryClient() {
 		defaultOptions: {
 			queries: {
 				throwOnError: true,
+				retry: typeof window === 'undefined' ? false : retryQuery,
+				retryDelay: ms.seconds(1),
+				networkMode: 'always',
+				refetchOnReconnect: true,
 			},
 		},
 	});

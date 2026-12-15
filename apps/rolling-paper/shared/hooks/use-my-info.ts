@@ -1,18 +1,27 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, type UseQueryOptions } from '@tanstack/react-query';
 
 import { getApiErrorStatus } from '../api';
-import { rollingPaperQueries } from '../api/rolling-paper';
+import { isTransientQueryError } from '../api/query-error';
+import { rollingPaperQueries, type MyInfoResponse } from '../api/rolling-paper';
 
-export function useMyInfo(enabled = true) {
-	const myInfoQuery = useQuery({
+type MyInfoQueryOptions = Omit<
+	UseQueryOptions<MyInfoResponse | null>,
+	'queryKey' | 'queryFn' | 'select'
+>;
+
+export function useMyInfo(queryOptions?: MyInfoQueryOptions) {
+	const query = useQuery({
 		...rollingPaperQueries.myInfo,
-		enabled,
 		throwOnError: (error) => getApiErrorStatus(error) !== 401,
+		...queryOptions,
 	});
 
-	const isGuest = myInfoQuery.data === null || getApiErrorStatus(myInfoQuery.error) === 401;
+	const isGuest =
+		(query.isSuccess && query.data === null) || getApiErrorStatus(query.error) === 401;
+	const isMemberError =
+		query.isError && !isGuest && (!query.data || !isTransientQueryError(query.error));
 
-	return { ...myInfoQuery, isGuest };
+	return { ...query, isGuest, isMemberError };
 }

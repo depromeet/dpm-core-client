@@ -18,7 +18,6 @@ export const rollingPaperQueries = {
 		queryKey: [...allKey, 'my-info'],
 		queryFn: rollingPaperService.myInfo,
 		staleTime: ms.minutes(3),
-		retry: false,
 	}),
 	received: queryOptions({
 		queryKey: [...allKey, 'me', 'received'],
@@ -53,5 +52,6 @@ export const rollingPaperQueries = {
 	createInvite: queryOptions({
 		queryKey: [...allKey, 'create-invite'],
 		queryFn: rollingPaperService.createInvite,
+		retry: false,
 	}),
 };
