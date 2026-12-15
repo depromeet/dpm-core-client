@@ -22,6 +22,7 @@ export const letterDialogDimmedEdges = {
 
 export function LetterDialogContent({
 	pageBackdrop,
+	className,
 	overlayClassName,
 	...props
 }: LetterDialogContentProps) {
@@ -29,12 +30,11 @@ export function LetterDialogContent({
 		<DialogContent
 			{...props}
 			backdrop={letterBackdrop}
+			className={cn(!pageBackdrop && styles.dialog, className)}
 			overlayClassName={cn(
 				'rp-editor-glow',
-				!pageBackdrop &&
-					'motion-safe:data-[state=open]:fade-in-100 motion-safe:data-[state=closed]:animate-none!',
 				styles.overlay,
-				pageBackdrop ? styles.pageBackdrop : null,
+				pageBackdrop ? styles.pageBackdrop : styles.dialog,
 				overlayClassName,
 			)}
 		/>

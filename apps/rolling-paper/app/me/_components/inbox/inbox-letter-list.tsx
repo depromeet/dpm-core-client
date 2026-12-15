@@ -11,7 +11,7 @@ interface InboxLetterListProps {
 	isDeeper: boolean;
 	isReceived: boolean;
 	memberName?: string;
-	onSelectLetter: (letter: InboxLetter, isReceived: boolean) => void;
+	onSelectLetter: (letter: InboxLetter, isReceived: boolean, trigger: HTMLButtonElement) => void;
 }
 
 export const InboxLetterList = memo(function InboxLetterList({
@@ -35,7 +35,7 @@ export const InboxLetterList = memo(function InboxLetterList({
 							letter={letter}
 							isReceived={isReceived}
 							prioritizeImage={index < 4}
-							onClick={() => onSelectLetter(letter, isReceived)}
+							onClick={(event) => onSelectLetter(letter, isReceived, event.currentTarget)}
 						/>
 					</li>
 				);
