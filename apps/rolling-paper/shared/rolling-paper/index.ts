@@ -1,4 +1,5 @@
 export { formatElapsedTime } from './format-elapsed-time';
+export { LetterDetail } from './letter-detail';
 export { LetterDialogContent, letterDialogDimmedEdges } from './letter-dialog-content';
 export { letterCardImages, letterThumbnailImages } from './letter-images';
 export type { LetterPaper } from './letter-images';

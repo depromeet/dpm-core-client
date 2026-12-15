@@ -1,13 +1,16 @@
 import Image from 'next/image';
-import { memo, useRef, useState } from 'react';
+import Link from 'next/link';
+import { memo, useState } from 'react';
 import { Txt } from '@depromeet/dpm-system';
 
 import type { RollingPaperPageItem } from '@/shared/api/rolling-paper';
 import { Lock } from '@/shared/components/icons';
+import { Button } from '@/shared/components/ui';
 import { cn } from '@/shared/utils';
 
+import { LetterDetail } from '../letter-detail';
 import { type LetterPaper, letterCardImages, letterCardSizes } from '../letter-images';
-import { RecipientLetterDetail } from './recipient-letter-detail';
+import { useRecipientWriteHref } from './recipient-write-href';
 
 const sentDateFormat = new Intl.DateTimeFormat('en-US', {
 	month: '2-digit',
@@ -39,11 +42,8 @@ interface RecipientLetterTriggerProps extends RecipientLetterCardProps {
 }
 
 function RecipientLetterTrigger({ letter, recipient, sender }: RecipientLetterTriggerProps) {
-	const [detailState, setDetailState] = useState<'closed' | 'open' | 'closing'>('closed');
-
-	const triggerRef = useRef<HTMLButtonElement>(null);
-
-	const isOpen = detailState === 'open';
+	const [detail, setDetail] = useState<{ trigger: HTMLButtonElement; open: boolean } | null>(null);
+	const writeHref = useRecipientWriteHref();
 	const isPrivate = letter.visibility === 'PRIVATE';
 
 	return (
@@ -51,23 +51,35 @@ function RecipientLetterTrigger({ letter, recipient, sender }: RecipientLetterTr
 			<button
 				type="button"
 				aria-haspopup="dialog"
-				aria-expanded={isOpen}
-				ref={triggerRef}
-				onClick={() => setDetailState('open')}
+				aria-expanded={detail?.open ?? false}
+				onClick={(event) => setDetail({ trigger: event.currentTarget, open: true })}
 				aria-label={`${sender}님이 쓴 ${isPrivate ? '비밀 ' : ''}롤링페이퍼 상세 보기`}
 				className="focus-visible:outline-rp-sora absolute inset-0 cursor-pointer rounded-[inherit] focus-visible:outline-2 focus-visible:-outline-offset-2"
 			/>
-			{detailState !== 'closed' ? (
-				<RecipientLetterDetail
-					triggerRef={triggerRef}
-					open={isOpen}
-					onOpenChange={(open) => setDetailState(open ? 'open' : 'closing')}
-					onCloseComplete={() => setDetailState('closed')}
-					letter={letter}
+			{detail ? (
+				<LetterDetail
+					title={`${recipient}님의 롤링페이퍼`}
+					dialogTitle={`${sender}님이 쓴 롤링페이퍼`}
+					trigger={detail.trigger}
+					open={detail.open}
+					onOpenChange={(open) => setDetail({ ...detail, open })}
+					onCloseComplete={() => setDetail(null)}
+					content={letter.content}
+					createdAt={letter.createdAt}
+					isPrivate={isPrivate}
 					paper={letterPapers[letter.stationery]}
 					sender={sender}
 					recipient={recipient}
-				/>
+				>
+					<Button asChild variant="gradient">
+						<Link
+							className="pointer-events-auto group-data-[state=closed]:pointer-events-none motion-safe:transition-opacity motion-safe:duration-60 motion-safe:group-data-[state=closed]:opacity-0"
+							href={writeHref}
+						>
+							{recipient}님에게 롤링페이퍼 쓰기
+						</Link>
+					</Button>
+				</LetterDetail>
 			) : null}
 		</>
 	);

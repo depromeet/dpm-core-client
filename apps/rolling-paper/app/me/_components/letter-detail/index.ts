@@ -1,1 +1,1 @@
-export { LetterDetail, type LetterSelection } from './letter-detail';
+export { InboxLetterDetail, type LetterSelection } from './letter-detail';

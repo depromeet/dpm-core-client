@@ -29,7 +29,7 @@ import { useAppSessionReady } from '@/shared/webview';
 import { notifyScreenReady } from '@/shared/webview/notify-screen-ready';
 
 import { type InboxLetter, toInboxLetter } from '../../_utils/letters';
-import { LetterDetail, type LetterSelection } from '../letter-detail';
+import { InboxLetterDetail, type LetterSelection } from '../letter-detail';
 import { InboxAction } from './inbox-action';
 import { InboxHeader } from './inbox-header';
 import { InboxLetterList } from './inbox-letter-list';
@@ -102,8 +102,8 @@ function InboxContent({ receivedLetterId }: InboxProps) {
 	});
 
 	const handleSelectLetter = useCallback(
-		(letter: InboxLetter, isReceived: boolean) => {
-			setSelection({ letter, isReceived });
+		(letter: InboxLetter, isReceived: boolean, trigger: HTMLButtonElement) => {
+			setSelection({ letter, isReceived, trigger });
 			const shouldMarkAsRead = isReceived && letter.isNew;
 			if (shouldMarkAsRead) {
 				markAsRead(letter.id);
@@ -172,12 +172,15 @@ function InboxContent({ receivedLetterId }: InboxProps) {
 				retrySent={sent.isLoadingError ? sent.refetch : undefined}
 				onSelectLetter={handleSelectLetter}
 			/>
-			<LetterDetail
-				selection={selection}
-				memberName={member?.name}
-				canViewMemberProfiles={member?.isDeeper === true}
-				onClose={() => setSelection(null)}
-			/>
+			{selection ? (
+				<InboxLetterDetail
+					key={selection.letter.id}
+					selection={selection}
+					memberName={member?.name}
+					canViewMemberProfiles={member?.isDeeper === true}
+					onCloseComplete={() => setSelection(null)}
+				/>
+			) : null}
 		</>
 	);
 }
@@ -191,7 +194,7 @@ interface InboxTabsProps {
 	retryMember?: () => void;
 	retryReceived?: () => void;
 	retrySent?: () => void;
-	onSelectLetter: (letter: InboxLetter, isReceived: boolean) => void;
+	onSelectLetter: (letter: InboxLetter, isReceived: boolean, trigger: HTMLButtonElement) => void;
 }
 
 const InboxTabs = memo(function InboxTabs({
