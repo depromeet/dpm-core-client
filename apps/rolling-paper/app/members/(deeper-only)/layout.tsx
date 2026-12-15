@@ -16,10 +16,9 @@ interface OnlyDeeperLayout {
 
 export default function OnlyDeeperLayout({ children }: OnlyDeeperLayout) {
 	const isAppSessionReady = useAppSessionReady();
-	const { data, isPending, isGuest, isMemberError, isFetching, refetch } = useMyInfo(
-		isAppSessionReady,
-		{ throwOnError: false },
-	);
+	const { data, isPending, isGuest, isMemberError, isFetching, refetch } = useMyInfo({
+		enabled: isAppSessionReady,
+	});
 
 	if (!isAppSessionReady || isPending || isMemberError) {
 		return (

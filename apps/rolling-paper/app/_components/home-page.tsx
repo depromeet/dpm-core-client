@@ -38,8 +38,8 @@ export function HomePage({ eventStatus, eventPeriod, initialMember, isWarmup }: 
 	const isAppSessionReady = useAppSessionReady();
 	const isAppWebViewActive = useAppWebViewActive();
 	const isBeforeEvent = eventStatus === 'BEFORE';
-	const { data, isGuest, isMemberError, refetch, isFetching } = useMyInfo(isAppSessionReady, {
-		throwOnError: false,
+	const { data, isGuest, isMemberError, refetch, isFetching } = useMyInfo({
+		enabled: isAppSessionReady,
 	});
 	const confirmedMember = isMemberError ? undefined : data;
 	const myInfo = isGuest ? null : confirmedMember;

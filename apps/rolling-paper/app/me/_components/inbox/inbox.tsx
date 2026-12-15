@@ -58,7 +58,7 @@ function InboxContent({ receivedLetterId }: InboxProps) {
 	const markedNotificationLetterId = useRef<number>(undefined);
 	const isAppSessionReady = useAppSessionReady();
 
-	const myInfo = useMyInfo(isAppSessionReady, { throwOnError: false });
+	const myInfo = useMyInfo({ enabled: isAppSessionReady });
 	const received = useQuery({
 		...rollingPaperQueries.received,
 		enabled: isAppSessionReady,
