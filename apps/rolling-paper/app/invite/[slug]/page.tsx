@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { cookies, headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 
-import { accessCookieName } from '@/shared/api/session-cookie';
+import { accessCookieName, refreshCookieName } from '@/shared/api/session-cookie';
 import { Snowfall } from '@/shared/components';
 import {
 	getInvitationImagePath,
@@ -55,6 +55,7 @@ export default async function Page({ params }: PageProps) {
 	const [{ slug }, cookieStore, requestHeaders] = await Promise.all([params, cookies(), headers()]);
 	const { isApp } = parseDPMAppUserAgent(requestHeaders.get('user-agent') ?? '');
 	const accessToken = isApp ? undefined : cookieStore.get(accessCookieName)?.value;
+	const initialGuest = !isApp && !accessToken && !cookieStore.has(refreshCookieName);
 	const invitation = await (accessToken
 		? getInvitationPreview(slug, accessToken)
 		: getInvitationPreview(slug));
@@ -71,7 +72,7 @@ export default async function Page({ params }: PageProps) {
 				) : (
 					<>
 						<Snowfall />
-						<InvitationPage slug={slug} invitation={invitation} />
+						<InvitationPage slug={slug} invitation={invitation} initialGuest={initialGuest} />
 					</>
 				)}
 			</AppLayoutContent>

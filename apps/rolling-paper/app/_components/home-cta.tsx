@@ -16,13 +16,20 @@ import { cn } from '@/shared/utils';
 import styles from './home-page.module.css';
 
 interface HomeCtaProps {
-	member: MyInfoResponse | null;
+	member: MyInfoResponse | null | undefined;
+	onRetry?: () => void;
 	isBeforeEvent: boolean;
 	showGuideShortcut: boolean;
 	onGuideScroll: () => void;
 }
 
-export function HomeCta({ member, isBeforeEvent, showGuideShortcut, onGuideScroll }: HomeCtaProps) {
+export function HomeCta({
+	member,
+	onRetry,
+	isBeforeEvent,
+	showGuideShortcut,
+	onGuideScroll,
+}: HomeCtaProps) {
 	const { track } = useClarity();
 
 	const guideShortcut = (
@@ -44,13 +51,23 @@ export function HomeCta({ member, isBeforeEvent, showGuideShortcut, onGuideScrol
 		</button>
 	);
 
-	// 유저 확인하는동안 버튼 스켈레톤으로 보여주기
 	if (isBeforeEvent) {
 		return (
 			<AppLayout.Footer className="bg-rp-blush-50">
 				{guideShortcut}
 				<Button type="button" variant="gradient" disabled>
 					이벤트 기간이 아니에요
+				</Button>
+			</AppLayout.Footer>
+		);
+	}
+
+	if (member === undefined) {
+		return (
+			<AppLayout.Footer className="bg-rp-blush-50">
+				{guideShortcut}
+				<Button type="button" variant="gradient" disabled={!onRetry} onClick={onRetry}>
+					{onRetry ? '내 정보 다시 불러오기' : '내 정보를 확인하고 있어요'}
 				</Button>
 			</AppLayout.Footer>
 		);

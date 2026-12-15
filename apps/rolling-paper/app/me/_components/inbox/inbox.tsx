@@ -11,13 +11,16 @@ import {
 	useQueryClient,
 } from '@tanstack/react-query';
 
+import { getApiErrorStatus } from '@/shared/api';
 import {
 	type ReceivedRollingPaper,
+	type SentRollingPaper,
 	rollingPaperMutations,
 	rollingPaperQueries,
 } from '@/shared/api/rolling-paper';
 import { RouteError } from '@/shared/components';
-import { Skeleton } from '@/shared/components/ui';
+import { ErrorNotice } from '@/shared/components/error-notice';
+import { Button, Skeleton } from '@/shared/components/ui';
 import { CLARITY_ACTION_ID } from '@/shared/constants/clarity';
 import { useMyInfo } from '@/shared/hooks';
 import { AppLayout } from '@/shared/layout';
@@ -48,20 +51,31 @@ export function Inbox({ receivedLetterId }: InboxProps) {
 }
 
 function InboxContent({ receivedLetterId }: InboxProps) {
+	const searchParams = useSearchParams();
+	const shouldOpenSent = searchParams.get('tab') === 'sent' && !searchParams.has('rollingPaperId');
 	const [selection, setSelection] = useState<LetterSelection | null>(null);
 	const [resolvedLetterId, setResolvedLetterId] = useState<number>();
 	const markedNotificationLetterId = useRef<number>(undefined);
 	const isAppSessionReady = useAppSessionReady();
 
-	const { data: member, isPending: isMemberPending } = useMyInfo(isAppSessionReady);
-	const {
-		data: received,
-		isSuccess: hasReceivedList,
-		fetchStatus: receivedFetchStatus,
-	} = useQuery({
+	const myInfo = useMyInfo({ enabled: isAppSessionReady });
+	const received = useQuery({
 		...rollingPaperQueries.received,
 		enabled: isAppSessionReady,
+		throwOnError: false,
 	});
+	const sent = useQuery({
+		...rollingPaperQueries.sent,
+		enabled: isAppSessionReady,
+		throwOnError: false,
+	});
+	const accessDenied =
+		myInfo.isGuest ||
+		[myInfo.error, received.error, sent.error].some((error) => {
+			const status = getApiErrorStatus(error);
+			return status === 401 || status === 403;
+		});
+	const member = myInfo.isMemberError ? undefined : myInfo.data;
 	const queryClient = useQueryClient();
 	const { mutate: markAsRead } = useMutation({
 		...rollingPaperMutations.markAsRead,
@@ -102,12 +116,13 @@ function InboxContent({ receivedLetterId }: InboxProps) {
 		receivedLetterId !== undefined &&
 		receivedLetterId !== resolvedLetterId &&
 		isAppSessionReady &&
-		hasReceivedList;
+		!accessDenied &&
+		received.data !== undefined;
 	if (canResolveNotification) {
-		const letter = received.rollingPapers.find(
+		const letter = received.data.rollingPapers.find(
 			({ rollingPaperId }) => rollingPaperId === receivedLetterId,
 		);
-		if (letter || receivedFetchStatus === 'idle') {
+		if (letter || received.fetchStatus === 'idle') {
 			setSelection(letter ? { letter: toInboxLetter(letter), isReceived: true } : null);
 			setResolvedLetterId(receivedLetterId);
 		}
@@ -116,6 +131,7 @@ function InboxContent({ receivedLetterId }: InboxProps) {
 	useEffect(() => {
 		const isNotificationLetter = selection?.isReceived && selection.letter.id === resolvedLetterId;
 		if (
+			accessDenied ||
 			!isNotificationLetter ||
 			!selection.letter.isNew ||
 			markedNotificationLetterId.current === resolvedLetterId
@@ -124,12 +140,14 @@ function InboxContent({ receivedLetterId }: InboxProps) {
 		}
 		markedNotificationLetterId.current = resolvedLetterId;
 		markAsRead(selection.letter.id);
-	}, [markAsRead, resolvedLetterId, selection]);
+	}, [accessDenied, markAsRead, resolvedLetterId, selection]);
 
 	const hasResolvedNotification =
-		receivedLetterId === undefined || resolvedLetterId === receivedLetterId;
+		receivedLetterId === undefined || resolvedLetterId === receivedLetterId || received.isError;
+	const initialList = shouldOpenSent ? sent : received;
 	const isScreenReady =
-		isAppSessionReady && !isMemberPending && received !== undefined && hasResolvedNotification;
+		isAppSessionReady &&
+		(accessDenied || (!myInfo.isPending && !initialList.isPending && hasResolvedNotification));
 
 	useEffect(() => {
 		if (isScreenReady) {
@@ -137,12 +155,21 @@ function InboxContent({ receivedLetterId }: InboxProps) {
 		}
 	}, [isScreenReady]);
 
+	if (accessDenied) {
+		return <RouteError />;
+	}
+
 	return (
 		<>
 			<InboxTabs
+				initialTab={shouldOpenSent ? 'sent' : 'received'}
 				memberName={member?.name}
 				isDeeper={member?.isDeeper === true}
-				receivedLetters={received?.rollingPapers}
+				receivedLetters={received.data?.rollingPapers}
+				sentLetters={sent.data?.rollingPapers}
+				retryMember={myInfo.isMemberError ? myInfo.refetch : undefined}
+				retryReceived={received.isLoadingError ? received.refetch : undefined}
+				retrySent={sent.isLoadingError ? sent.refetch : undefined}
 				onSelectLetter={handleSelectLetter}
 			/>
 			<LetterDetail
@@ -156,40 +183,44 @@ function InboxContent({ receivedLetterId }: InboxProps) {
 }
 
 interface InboxTabsProps {
+	initialTab: 'received' | 'sent';
 	isDeeper: boolean;
 	memberName?: string;
 	receivedLetters?: ReceivedRollingPaper[];
+	sentLetters?: SentRollingPaper[];
+	retryMember?: () => void;
+	retryReceived?: () => void;
+	retrySent?: () => void;
 	onSelectLetter: (letter: InboxLetter, isReceived: boolean) => void;
 }
 
 const InboxTabs = memo(function InboxTabs({
+	initialTab,
 	isDeeper,
 	memberName,
 	receivedLetters,
+	sentLetters,
+	retryMember,
+	retryReceived,
+	retrySent,
 	onSelectLetter,
 }: InboxTabsProps) {
-	const searchParams = useSearchParams();
-	const shouldOpenSent = searchParams.get('tab') === 'sent' && !searchParams.has('rollingPaperId');
-	const [activeTab, setActiveTab] = useState(shouldOpenSent ? 'sent' : 'received');
+	const [activeTab, setActiveTab] = useState<string>(initialTab);
 	const lastVisibleTab = useRef<string | null>(null);
 	const isAppSessionReady = useAppSessionReady();
 	const { track } = useClarity();
-
-	const { data: sent } = useQuery({
-		...rollingPaperQueries.sent,
-		enabled: isAppSessionReady,
-	});
 
 	const tabs = [
 		{
 			id: 'received',
 			label: '받은 롤페',
 			letters: receivedLetters,
+			retry: retryReceived,
 			hasUnread: receivedLetters?.some((letter) => letter.isNew) === true,
 		},
-		{ id: 'sent', label: '보낸 롤페', letters: sent?.rollingPapers },
+		{ id: 'sent', label: '보낸 롤페', letters: sentLetters, retry: retrySent },
 	];
-	const activeLetters = activeTab === 'received' ? receivedLetters : sent?.rollingPapers;
+	const activeLetters = activeTab === 'received' ? receivedLetters : sentLetters;
 	const shouldShowFooter = Boolean(activeLetters?.length) && memberName !== undefined;
 	const visibleTab = isAppSessionReady && activeLetters !== undefined ? activeTab : null;
 
@@ -239,7 +270,15 @@ const InboxTabs = memo(function InboxTabs({
 						</TabsList>
 					</div>
 				</InboxHeader>
-				{tabs.map(({ id, letters }) => (
+				{retryMember ? (
+					<div className="flex items-center justify-center gap-3 px-4 py-2 text-sm">
+						내 정보를 불러오지 못했어요
+						<button type="button" className="underline" onClick={() => retryMember()}>
+							다시 시도
+						</button>
+					</div>
+				) : null}
+				{tabs.map(({ id, label, letters, retry }) => (
 					<TabsContent
 						key={id}
 						value={id}
@@ -255,7 +294,7 @@ const InboxTabs = memo(function InboxTabs({
 								onSelectLetter={onSelectLetter}
 							/>
 						) : (
-							<InboxLetterListSkeleton />
+							<InboxLetterListFallback label={label} onRetry={retry} />
 						)}
 					</TabsContent>
 				))}
@@ -269,7 +308,25 @@ const InboxTabs = memo(function InboxTabs({
 	);
 });
 
-function InboxLetterListSkeleton() {
+interface InboxLetterListFallbackProps {
+	label: string;
+	onRetry?: () => void;
+}
+
+function InboxLetterListFallback({ label, onRetry }: InboxLetterListFallbackProps) {
+	if (onRetry) {
+		return (
+			<>
+				<ErrorNotice heading="h2" title={`${label}를 불러오지 못했어요`} className="my-auto pt-5" />
+				<AppLayout.Footer className="bg-(image:--background-image-rp-footer-night) pt-5">
+					<Button type="button" variant="gradient" onClick={() => onRetry()}>
+						다시 시도
+					</Button>
+				</AppLayout.Footer>
+			</>
+		);
+	}
+
 	return (
 		<div className="grid grid-cols-2 gap-3 py-5 pr-4.75 pl-4" aria-busy="true">
 			{[1, 2, 3, 4].map((card) => (

@@ -2,11 +2,13 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
+import { notFound } from 'next/navigation';
 import { useState } from 'react';
 import { Txt } from '@depromeet/dpm-system';
 import { useQuery } from '@tanstack/react-query';
 
 import inviteRibbonFallback from '@/public/animations/invite-ribbon-fallback.png';
+import { getApiErrorStatus } from '@/shared/api';
 import { type InvitationPreviewResponse, rollingPaperQueries } from '@/shared/api/rolling-paper';
 import { Button } from '@/shared/components/ui';
 import { useMyInfo } from '@/shared/hooks';
@@ -24,21 +26,34 @@ const invitationButtonClassName = 'min-h-12 px-3 text-center wrap-break-word whi
 interface InvitationPageProps {
 	slug: string;
 	invitation: InvitationPreviewResponse;
+	initialGuest: boolean;
 }
 
-export function InvitationPage({ slug, invitation }: InvitationPageProps) {
+export function InvitationPage({ slug, invitation, initialGuest }: InvitationPageProps) {
 	const isAppSessionReady = useAppSessionReady();
-	const { data: member, isGuest, isPending } = useMyInfo(isAppSessionReady);
-	const { data, isFetching } = useQuery({
+	const member = useMyInfo({
+		enabled: isAppSessionReady,
+		initialData: initialGuest ? null : undefined,
+	});
+	const canCheckInvitation = isAppSessionReady && member.isSuccess && Boolean(member.data);
+	const preview = useQuery({
 		...rollingPaperQueries.invitationPreview(slug),
 		initialData: invitation,
-		enabled: Boolean(member),
+		enabled: canCheckInvitation,
+		throwOnError: false,
 	});
-	const { ownerName: name, receivedCount, isMine } = data;
-	const isCheckingInvitation = isPending || isFetching;
-	const shouldRedirectToMyRollingPaper = Boolean(member) && isMine && !isCheckingInvitation;
-	const shouldShowLogin = isGuest || isPending;
-	const canOpenRollingPaper = !shouldShowLogin && !isCheckingInvitation;
+	const { ownerName: name, receivedCount, isMine } = preview.data;
+
+	const previewStatus = canCheckInvitation ? getApiErrorStatus(preview.error) : null;
+	const isInvalidInvitation = previewStatus === 400 || previewStatus === 404;
+	const hasPreviewError = canCheckInvitation && preview.isError && previewStatus !== 401;
+	const isCheckingMember = !isAppSessionReady || member.isPending || member.isFetching;
+	const isChecking = isCheckingMember || preview.isFetching;
+	const shouldShowRetry = !isChecking && hasPreviewError;
+	const shouldShowLogin =
+		!isChecking && (member.isGuest || member.isError || previewStatus === 401);
+	const canOpenRollingPaper = !isChecking && canCheckInvitation && preview.isSuccess;
+
 	// 움직이는 봉투를 불러오지 못하면 <source>를 빼서 멈춘 봉투 이미지로 대신 보여준다.
 	const [hasEnvelopeAnimationError, setHasEnvelopeAnimationError] = useState(false);
 	const handleEnvelopeError = () => setHasEnvelopeAnimationError(true);
@@ -49,7 +64,11 @@ export function InvitationPage({ slug, invitation }: InvitationPageProps) {
 		}
 	};
 
-	if (shouldRedirectToMyRollingPaper) {
+	if (isInvalidInvitation) {
+		notFound();
+	}
+
+	if (canOpenRollingPaper && isMine) {
 		return <SelfInvitationRedirect />;
 	}
 
@@ -115,9 +134,22 @@ export function InvitationPage({ slug, invitation }: InvitationPageProps) {
 				</Txt>
 			</div>
 			<AppLayout.Footer className="gap-0 bg-[linear-gradient(to_bottom_in_oklab,transparent,color-mix(in_oklab,var(--color-rp-blush-100)_90%,transparent)_40%)] pt-5">
-				{shouldShowLogin ? (
-					<KakaoStartButton invitationPath={getInvitationPath(slug)} disabled={isPending} />
+				{isChecking ? (
+					<Button type="button" variant="navy" disabled>
+						{isCheckingMember ? '로그인을 확인하고 있어요' : '초대장을 확인하고 있어요'}
+					</Button>
 				) : null}
+				{shouldShowRetry ? (
+					<>
+						<Txt as="p" variant="body2" className="text-rp-navy mb-2 text-center">
+							초대장을 확인하지 못했어요
+						</Txt>
+						<Button type="button" variant="navy" onClick={() => preview.refetch()}>
+							다시 시도
+						</Button>
+					</>
+				) : null}
+				{shouldShowLogin ? <KakaoStartButton invitationPath={getInvitationPath(slug)} /> : null}
 				{canOpenRollingPaper ? (
 					<Button asChild variant="navy" className={invitationButtonClassName}>
 						<Link href={getInvitationRollingPapersPath(slug)}>{name}님 롤링페이퍼 보러가기</Link>
