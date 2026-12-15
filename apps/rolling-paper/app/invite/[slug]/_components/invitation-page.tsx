@@ -43,13 +43,12 @@ export function InvitationPage({ slug, invitation, initialGuest }: InvitationPag
 
 	const previewStatus = canCheckInvitation ? getApiErrorStatus(preview.error) : null;
 	const isInvalidInvitation = previewStatus === 400 || previewStatus === 404;
-	const hasMemberError = member.isError && !member.isGuest;
 	const hasPreviewError = canCheckInvitation && preview.isError && previewStatus !== 401;
 	const isCheckingMember = !isAppSessionReady || member.isPending || member.isFetching;
 	const isChecking = isCheckingMember || preview.isFetching;
-	const shouldShowRetry = !isChecking && (hasMemberError || hasPreviewError);
+	const shouldShowRetry = !isChecking && hasPreviewError;
 	const shouldShowLogin =
-		!isChecking && !shouldShowRetry && (member.isGuest || previewStatus === 401);
+		!isChecking && (member.isGuest || member.isError || previewStatus === 401);
 	const canOpenRollingPaper = !isChecking && canCheckInvitation && preview.isSuccess;
 
 	// 움직이는 봉투를 불러오지 못하면 <source>를 빼서 멈춘 봉투 이미지로 대신 보여준다.
@@ -140,13 +139,9 @@ export function InvitationPage({ slug, invitation, initialGuest }: InvitationPag
 				{shouldShowRetry ? (
 					<>
 						<Txt as="p" variant="body2" className="text-rp-navy mb-2 text-center">
-							{hasMemberError ? '로그인 상태를 확인하지 못했어요' : '초대장을 확인하지 못했어요'}
+							초대장을 확인하지 못했어요
 						</Txt>
-						<Button
-							type="button"
-							variant="navy"
-							onClick={() => (hasMemberError ? member.refetch() : preview.refetch())}
-						>
+						<Button type="button" variant="navy" onClick={() => preview.refetch()}>
 							다시 시도
 						</Button>
 					</>
