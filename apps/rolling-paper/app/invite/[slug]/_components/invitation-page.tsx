@@ -34,7 +34,6 @@ export function InvitationPage({ slug, invitation, initialGuest }: InvitationPag
 	const member = useMyInfo({
 		enabled: isAppSessionReady,
 		initialData: initialGuest ? null : undefined,
-		throwOnError: false,
 	});
 	const canCheckInvitation = isAppSessionReady && member.isSuccess && Boolean(member.data);
 	const preview = useQuery({

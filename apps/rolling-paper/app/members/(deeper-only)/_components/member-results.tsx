@@ -1,9 +1,9 @@
 import Image from 'next/image';
 import { memo } from 'react';
-import { Button, Separator, Txt } from '@depromeet/dpm-system';
+import { Separator, Txt } from '@depromeet/dpm-system';
 
 import type { RecipientsResponse } from '@/shared/api/rolling-paper';
-import { Asterisk, CircleAlert } from '@/shared/components/icons';
+import { Asterisk } from '@/shared/components/icons';
 import { Skeleton } from '@/shared/components/ui';
 import { getProfileImage } from '@/shared/rolling-paper';
 import { cn, formatTeam } from '@/shared/utils';
@@ -110,25 +110,5 @@ export function MemberResultsSkeleton() {
 				))}
 			</ul>
 		</output>
-	);
-}
-
-interface MemberResultsErrorProps {
-	onRetry: () => void;
-}
-
-export function MemberResultsError({ onRetry }: MemberResultsErrorProps) {
-	return (
-		<div className="flex flex-1 flex-col items-center justify-center gap-4 p-4 text-center">
-			<output className="flex flex-col items-center gap-2">
-				<CircleAlert aria-hidden="true" className="text-icon-assistive size-6" />
-				<Txt variant="body1" weight="medium" className="text-label-assistive">
-					디퍼 목록을 불러오지 못했어요
-				</Txt>
-			</output>
-			<Button type="button" variant="secondary" onClick={onRetry}>
-				다시 시도
-			</Button>
-		</div>
 	);
 }

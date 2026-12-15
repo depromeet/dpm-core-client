@@ -5,6 +5,7 @@ import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import { isHTTPError } from 'ky';
 
 import { api, type BaseResponse } from '@/shared/api/instance';
+import { isTransientQueryError } from '@/shared/api/query-error';
 import { type MyInfoResponse, rollingPaperQueries } from '@/shared/api/rolling-paper';
 import { accessCookieName, refreshCookieName } from '@/shared/api/session-cookie';
 import { AppLayout } from '@/shared/layout';
@@ -81,6 +82,7 @@ export default async function Page({ searchParams }: PageProps) {
 		try {
 			await queryClient.query({
 				...rollingPaperQueries.myInfo,
+				retry: false,
 				queryFn: async () => {
 					const { data } = await api
 						.get<BaseResponse<MyInfoResponse>>('v1/rolling-papers/me', {
@@ -93,10 +95,10 @@ export default async function Page({ searchParams }: PageProps) {
 				},
 			});
 		} catch (error) {
-			if (!isHTTPError(error) || error.response.status !== 401) {
+			// 서버에서 조회하지 못한 로그인 정보는 브라우저에서 세션 갱신을 포함해 다시 확인한다.
+			if (!isHTTPError(error) && !isTransientQueryError(error)) {
 				throw error;
 			}
-			// SSR의 401은 초기 데이터로 전달하지 않고, 브라우저의 내 정보 요청에서 재발급 기회를 남김
 		}
 	}
 	// 두 토큰이 모두 없는 일반 웹 진입만 비로그인으로 초기화함

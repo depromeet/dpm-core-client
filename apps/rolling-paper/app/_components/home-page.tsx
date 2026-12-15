@@ -38,15 +38,19 @@ export function HomePage({ eventStatus, eventPeriod, initialMember, isWarmup }: 
 	const isAppSessionReady = useAppSessionReady();
 	const isAppWebViewActive = useAppWebViewActive();
 	const isBeforeEvent = eventStatus === 'BEFORE';
-	const { data, isGuest } = useMyInfo({ enabled: isAppSessionReady });
-	const myInfo = isGuest ? null : data;
+	const { data, isGuest, isMemberError, refetch, isFetching } = useMyInfo({
+		enabled: isAppSessionReady,
+	});
+	const confirmedMember = isMemberError ? undefined : data;
+	const myInfo = isGuest ? null : confirmedMember;
 	const member = isAppSessionReady ? myInfo : initialMember;
 	const isDeeper = member?.isDeeper === true;
 	const firstGuideImageRef = isDeeper ? deeperGuideImageRef : guestGuideImageRef;
-	const showCta = isBeforeEvent || member !== undefined;
+	const showCta = isBeforeEvent || isAppSessionReady || member !== undefined;
 	const canRenderActiveContent = !isWarmup || isAppWebViewActive;
 	const canShowScreen =
-		canRenderActiveContent && (isBeforeEvent || (isAppSessionReady && member !== undefined));
+		canRenderActiveContent &&
+		(isBeforeEvent || (isAppSessionReady && (member !== undefined || isMemberError)));
 
 	useLayoutEffect(() => {
 		const updateScrollState = () => {
@@ -206,7 +210,8 @@ export function HomePage({ eventStatus, eventPeriod, initialMember, isWarmup }: 
 					</div>
 					{showCta && (
 						<HomeCta
-							member={member ?? null}
+							member={member}
+							onRetry={isMemberError && !isFetching ? () => refetch() : undefined}
 							isBeforeEvent={isBeforeEvent}
 							showGuideShortcut={showGuideShortcut}
 							onGuideScroll={handleGuideScroll}

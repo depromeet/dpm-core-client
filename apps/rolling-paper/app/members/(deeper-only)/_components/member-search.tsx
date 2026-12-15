@@ -4,8 +4,10 @@ import { memo, useLayoutEffect, useMemo, useRef } from 'react';
 import { IconButton, Input, Txt } from '@depromeet/dpm-system';
 import { useQuery } from '@tanstack/react-query';
 
+import { isSessionError } from '@/shared/api';
 import { rollingPaperQueries } from '@/shared/api/rolling-paper';
 import { Close, Search } from '@/shared/components/icons';
+import { QueryRetry } from '@/shared/components/query-retry';
 import { Skeleton } from '@/shared/components/ui';
 import { AppLayoutContent } from '@/shared/layout';
 import { formatPart, partOptions } from '@/shared/utils';
@@ -13,7 +15,7 @@ import { formatPart, partOptions } from '@/shared/utils';
 import { type AppliedMemberFilters, useMemberSearch } from '../../_providers/member-search';
 import type { MemberFilterOption, MemberFilterValue } from './member-filter';
 import { MemberFilter } from './member-filter';
-import { MemberResults, MemberResultsError, MemberResultsSkeleton } from './member-results';
+import { MemberResults, MemberResultsSkeleton } from './member-results';
 import { MemberSearchHeader } from './member-search-header';
 
 const partFilterOptions = partOptions.map((label) => ({ value: label, label }));
@@ -22,10 +24,19 @@ export function MemberSearch() {
 	const inputRef = useRef<HTMLInputElement>(null);
 	const { query, setQuery, filters: appliedFilters, setFilters, scrollY } = useMemberSearch();
 
-	const { data, isLoading, isLoadingError, refetch } = useQuery({
+	const {
+		data: results,
+		error,
+		isLoading,
+		isLoadingError,
+		isFetching,
+		refetch,
+	} = useQuery({
 		...rollingPaperQueries.recipients,
 		throwOnError: false,
 	});
+	const hasAccessError = isSessionError(error);
+	const data = hasAccessError ? undefined : results;
 	const members = data?.recipients ?? [];
 	const myTeamNumber = data?.myTeamNumber;
 
@@ -142,8 +153,14 @@ export function MemberSearch() {
 						if (isLoading) {
 							return <MemberResultsSkeleton />;
 						}
-						if (isLoadingError) {
-							return <MemberResultsError onRetry={() => refetch()} />;
+						if (isLoadingError || hasAccessError) {
+							return (
+								<QueryRetry
+									message="디퍼 목록을 불러오지 못했어요"
+									isFetching={isFetching}
+									onRetry={() => refetch()}
+								/>
+							);
 						}
 						return <MemberResults members={filteredMembers} teams={teams} />;
 					})()}

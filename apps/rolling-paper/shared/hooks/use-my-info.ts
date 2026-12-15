@@ -14,7 +14,7 @@ type MyInfoQueryOptions = Omit<
 export function useMyInfo(queryOptions?: MyInfoQueryOptions) {
 	const query = useQuery({
 		...rollingPaperQueries.myInfo,
-		throwOnError: (error) => getApiErrorStatus(error) !== 401,
+		throwOnError: false,
 		...queryOptions,
 	});
 
