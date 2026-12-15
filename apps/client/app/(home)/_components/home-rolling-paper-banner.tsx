@@ -132,22 +132,19 @@ export const HomeRollingPaperBanner = () => {
 					<span className="text-body1 font-semibold">크리스마스 롤링페이퍼</span>
 				</span>
 				<HomeRollingPaperBannerSnowfall />
-				<span className="pointer-events-none absolute end-6.5 top-1/2 h-10 w-20.5 -translate-y-1/2">
+				<span
+					aria-hidden="true"
+					className="pointer-events-none absolute end-[25.85px] top-1/2 h-[42.3px] w-[82.5px] -translate-y-[20.06px]"
+				>
+					<span className="absolute bottom-[2.97px] left-[2.05px] h-[33.276px] w-[46px] -scale-x-100 rotate-[-7.81deg] rounded-[5px] bg-[url('/letter-pink-flap.svg'),linear-gradient(180deg,#b0c9ff_17.632%,#ea8197_92.281%)] bg-top bg-no-repeat" />
+					<span className="absolute top-[2.98px] right-[2.06px] h-[33.276px] w-[46px] -scale-x-100 rotate-[7.84deg] rounded-[5px] bg-[url('/letter-blue-flap.svg'),linear-gradient(180deg,#c15086_17.632%,#b0c9ff_73.517%)] bg-top bg-no-repeat" />
 					<Image
-						src="/letter-pink.png"
+						src="/letter-holly.png"
 						alt=""
-						width={429}
-						height={367}
+						width={1592}
+						height={827}
 						unoptimized
-						className="absolute start-[24.75px] top-[calc(50%+2.75px)] h-auto w-22 max-w-none -translate-1/2 rotate-[-7.81deg]"
-					/>
-					<Image
-						src="/letter-blue-with-riss.png"
-						alt=""
-						width={402}
-						height={347}
-						unoptimized
-						className="absolute start-[57.25px] top-[calc(50%-0.25px)] h-auto w-23.5 max-w-none -translate-1/2 rotate-[7.84deg]"
+						className="absolute top-[13.09px] left-[39.81px] h-auto w-[36.12px] -scale-x-100 rotate-[8.55deg]"
 					/>
 				</span>
 			</button>
