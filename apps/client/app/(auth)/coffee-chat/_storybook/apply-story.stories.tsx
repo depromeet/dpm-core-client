@@ -4,19 +4,15 @@ import { expect, within } from 'storybook/test';
 import preview from '../../../../.storybook/preview';
 import { ApplyFlowProvider } from '../_components/apply-flow-provider';
 import { ApplyStoryScreen } from '../_components/apply-story-screen';
-import { APPLY_STORY_MAX_LENGTH, type CoffeeChatApplyDraft } from '../_lib/apply';
-import { MOCK_DIPPER_CARD } from '../_lib/mock-dipper-card';
+import { APPLY_STORY_MAX_LENGTH, EMPTY_APPLY_DRAFT } from '../_lib/apply';
+import { MOCK_APPLY_PARTNER } from '../_lib/mock-apply';
 
-const partner = {
-	memberId: MOCK_DIPPER_CARD.memberId,
-	name: MOCK_DIPPER_CARD.name,
-	availableTimes: MOCK_DIPPER_CARD.availableTimes,
-};
+const partner = MOCK_APPLY_PARTNER;
 
 const meta = preview.meta({
-	title: 'Cases/커피챗/신청 이야기 입력',
+	title: 'Cases/커피챗/신청 1 이야기',
 	component: ApplyStoryScreen,
-	args: { initialDraft: { story: '' } as CoffeeChatApplyDraft },
+	args: { initialDraft: EMPTY_APPLY_DRAFT },
 	parameters: {
 		nextjs: { navigation: { pathname: `/coffee-chat/dippers/${partner.memberId}/apply` } },
 	},
@@ -40,9 +36,14 @@ export const Empty = meta.story({
 
 export const Filled = meta.story({
 	name: '입력 후',
-	args: { initialDraft: { story: '포트폴리오에서 프로세스를 어떻게 보여주는지 궁금해요.' } },
+	args: {
+		initialDraft: {
+			...EMPTY_APPLY_DRAFT,
+			story: '포트폴리오에서 프로세스를 어떻게 보여주는지 궁금해요.',
+		},
+	},
 	parameters: {
-		caseConditions: ['2/2에서 뒤로 와도 적은 이야기가 남아 있어요.'],
+		caseConditions: ['2/3에서 뒤로 와도 적은 이야기가 남아 있어요.'],
 	},
 });
 
