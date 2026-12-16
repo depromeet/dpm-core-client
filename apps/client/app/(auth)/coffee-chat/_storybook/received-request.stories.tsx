@@ -13,7 +13,9 @@ const meta = preview.meta({
 		onAccept: fn(async () => {
 			await new Promise((resolve) => setTimeout(resolve, 300));
 		}),
-		onReject: fn(),
+		onReject: fn(async () => {
+			await new Promise((resolve) => setTimeout(resolve, 300));
+		}),
 	},
 	parameters: { nextjs: { navigation: { pathname: '/coffee-chat/requests/21' } } },
 	render: (args, { id }) => <ReceivedRequestScreen key={id} {...args} />,
@@ -26,6 +28,7 @@ export const Pending = meta.story({
 			'신청자 명함을 누르면 신청자 명함으로 가요.',
 			'만날 시간을 하나 골라야 [수락하기]가 켜지고, 수락하면 커피챗 홈에서 ‘커피챗을 수락했어요.’를 보여줘요.',
 			'답장 기한까지 남은 시간을 1초마다 줄여 보여주고, 0이 되면 만료 상태로 바뀌어요.',
+			'[거절하기]를 누르면 거절 시트가 열려요. 이유를 고르지 않아도 거절할 수 있어요.',
 		],
 	},
 });
@@ -106,3 +109,46 @@ Canceled.test('취소된 신청은 응답할 수 없어요', async ({ canvasElem
 	await expect(canvas.getByText('취소된 신청이에요')).toBeVisible();
 	await expect(canvas.getByRole('button', { name: '수락하기' })).toBeDisabled();
 });
+
+Pending.test('이유를 골라 거절하면 홈으로 가요', async ({ args, canvasElement, userEvent }) => {
+	const canvas = within(canvasElement);
+	const screen = within(canvasElement.ownerDocument.body);
+	await userEvent.click(canvas.getByRole('button', { name: '거절하기' }));
+	await expect(await screen.findByText('이서버님의 신청을 거절할까요?')).toBeVisible();
+
+	await userEvent.click(screen.getByRole('radio', { name: '지금은 여유가 없어요' }));
+	const dialog = within(screen.getByRole('dialog'));
+	await userEvent.click(dialog.getByRole('button', { name: '거절하기' }));
+	await waitFor(() =>
+		expect(getRouter().replace).toHaveBeenCalledWith('/coffee-chat?toast=rejected'),
+	);
+	await expect(args.onReject).toHaveBeenCalledWith({
+		coffeeChatId: 21,
+		reason: 'NO_TIME',
+		customReason: null,
+	});
+});
+
+Pending.test(
+	'직접 입력을 고르면 이유를 적어야 거절할 수 있어요',
+	async ({ args, canvasElement, userEvent }) => {
+		const canvas = within(canvasElement);
+		const screen = within(canvasElement.ownerDocument.body);
+		await userEvent.click(canvas.getByRole('button', { name: '거절하기' }));
+		await userEvent.click(await screen.findByRole('radio', { name: '직접 입력' }));
+		const dialog = within(screen.getByRole('dialog'));
+		const confirmButton = dialog.getByRole('button', { name: '거절하기' });
+		await expect(confirmButton).toBeDisabled();
+
+		await userEvent.type(dialog.getByLabelText('거절 이유 직접 입력'), '  이번 달은 바빠요  ');
+		await expect(confirmButton).toBeEnabled();
+		await userEvent.click(confirmButton);
+		await waitFor(() =>
+			expect(args.onReject).toHaveBeenCalledWith({
+				coffeeChatId: 21,
+				reason: 'CUSTOM',
+				customReason: '이번 달은 바빠요',
+			}),
+		);
+	},
+);
