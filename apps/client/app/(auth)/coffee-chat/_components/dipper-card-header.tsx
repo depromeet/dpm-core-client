@@ -1,0 +1,95 @@
+'use client';
+
+import { useRouter } from 'next/navigation';
+import { ChevronLeft } from '@dpm-core/shared';
+
+import { PartSymbol } from '@/components/coffee-chat/part-symbol';
+
+import { COFFEE_CHAT_ROUTES } from '../_lib/coffee-chat-home';
+import { type CoffeeChatDipperCard, parseDipperLink } from '../_lib/dipper-card';
+import { formatPartLabel } from '../_lib/format';
+import { DipperLinkBadge } from './dipper-link-badge';
+
+type DipperCardHeaderProps = Pick<
+	CoffeeChatDipperCard,
+	'name' | 'part' | 'cohort' | 'teamNumber' | 'company' | 'links'
+>;
+
+/** 네이비 배경의 명함 머리 · 파트 심볼 · 이름 · 파트 배지 · 회사와 기수 팀 · 링크 배지 */
+export const DipperCardHeader = ({
+	name,
+	part,
+	cohort,
+	teamNumber,
+	company,
+	links,
+}: DipperCardHeaderProps) => {
+	const dipperLinks = links.flatMap((url) => parseDipperLink(url) ?? []);
+	// 회사 인증이 없으면 기수 · 팀만 보여줘요.
+	const meta = [company, `${cohort}기 ${teamNumber}팀`].filter(Boolean).join(' · ');
+
+	return (
+		<header className="bg-coffeechat-hero pt-safe-area relative overflow-hidden pb-11">
+			<span
+				aria-hidden="true"
+				className="bg-coffeechat-glow-violet absolute -top-[92px] left-[220px] size-[300px] opacity-60"
+			/>
+			<span
+				aria-hidden="true"
+				className="bg-coffeechat-glow-blue absolute top-40 -left-[60px] size-[240px]"
+			/>
+			<div className="relative">
+				<div className="flex h-12 items-center px-4">
+					<BackButton />
+				</div>
+				<div className="mt-[5px] flex flex-col gap-4 px-5">
+					<div className="flex items-center gap-3">
+						<PartSymbol part={part} size={56} className="shadow-[0_7px_17.5px_rgb(0_0_0/0.25)]" />
+						<div className="flex min-w-0 flex-col gap-2">
+							<div className="flex items-center gap-2">
+								<h1 className="truncate text-headline1 font-bold text-white">{name}</h1>
+								<span className="inline-flex h-6 shrink-0 items-center rounded-full bg-[#EFF3FF] px-2 text-caption1 font-semibold text-[#1821DD]">
+									{formatPartLabel(part)}
+								</span>
+							</div>
+							<p className="text-coffeechat-subtle truncate text-body1 font-medium">{meta}</p>
+						</div>
+					</div>
+					{dipperLinks.length > 0 ? (
+						<ul aria-label="링크" className="flex flex-wrap gap-2 py-[5px]">
+							{dipperLinks.map((link) => (
+								<li key={link.url} className="flex">
+									<DipperLinkBadge link={link} />
+								</li>
+							))}
+						</ul>
+					) : null}
+				</div>
+			</div>
+		</header>
+	);
+};
+
+/** 들어온 화면으로 돌아가요. 바로 열었으면 커피챗 홈으로 가요. */
+const BackButton = () => {
+	const router = useRouter();
+
+	const handleBackClick = () => {
+		if (window.history.length > 1) {
+			router.back();
+			return;
+		}
+		router.replace(COFFEE_CHAT_ROUTES.home);
+	};
+
+	return (
+		<button
+			type="button"
+			aria-label="뒤로 가기"
+			onClick={handleBackClick}
+			className="-ml-1 flex size-8 cursor-pointer items-center justify-center text-white"
+		>
+			<ChevronLeft />
+		</button>
+	);
+};
