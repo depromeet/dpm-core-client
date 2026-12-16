@@ -23,6 +23,7 @@ export const COFFEE_CHAT_ROUTES = {
 	request: (coffeeChatId: number) => `/coffee-chat/requests/${coffeeChatId}`,
 	talkMenu: (coffeeChatId: number) => `/coffee-chat/${coffeeChatId}/talk-menu`,
 	dipperCard: (memberId: number) => `/coffee-chat/dippers/${memberId}?source=coffee-chat`,
+	apply: (memberId: number) => `/coffee-chat/dippers/${memberId}/apply`,
 } as const;
 
 /** 한 번에 보여주는 이벤트 배너 최대 개수 */

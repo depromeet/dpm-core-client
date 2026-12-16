@@ -12,7 +12,7 @@ import {
 const meta = preview.meta({
 	title: 'Cases/커피챗/디퍼 명함',
 	component: DipperCardScreen,
-	args: { card: MOCK_DIPPER_CARD },
+	args: { card: MOCK_DIPPER_CARD, source: 'coffee-chat' as const },
 	parameters: {
 		nextjs: { navigation: { pathname: `/coffee-chat/dippers/${MOCK_DIPPER_CARD.memberId}` } },
 	},
