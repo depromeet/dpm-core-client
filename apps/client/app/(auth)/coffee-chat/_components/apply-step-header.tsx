@@ -5,8 +5,17 @@ import { ChevronLeft, cn } from '@dpm-core/shared';
 
 import { APPLY_STEP_COUNT } from '../_lib/apply';
 
-/** 신청 화면 앱바 · 뒤로 가기만 있어요. 바로 열었으면 fallbackHref로 가요. */
-export const ApplyAppBar = ({ fallbackHref }: { fallbackHref: string }) => {
+/**
+ * 신청 화면 앱바 · 뒤로 가기만 있어요. 바로 열었으면 fallbackHref로 가요.
+ * 다른 시간 제안처럼 흐름 밖에서 연 화면은 닫기(×)로 보여줘요.
+ */
+export const ApplyAppBar = ({
+	fallbackHref,
+	leading = 'back',
+}: {
+	fallbackHref: string;
+	leading?: 'back' | 'close';
+}) => {
 	const router = useRouter();
 
 	const handleBackClick = () => {
@@ -21,11 +30,23 @@ export const ApplyAppBar = ({ fallbackHref }: { fallbackHref: string }) => {
 		<div className="flex h-12 shrink-0 items-center pr-4 pl-3">
 			<button
 				type="button"
-				aria-label="뒤로 가기"
+				aria-label={leading === 'close' ? '닫기' : '뒤로 가기'}
 				onClick={handleBackClick}
-				className="flex size-8 cursor-pointer items-center justify-center"
+				className="flex size-8 cursor-pointer items-center justify-center text-gray-900"
 			>
-				<ChevronLeft className="[&_path]:fill-gray-900" />
+				{leading === 'close' ? (
+					<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+						<path
+							d="M18 6L6 18M6 6L18 18"
+							stroke="currentColor"
+							strokeWidth="2"
+							strokeLinecap="round"
+							strokeLinejoin="round"
+						/>
+					</svg>
+				) : (
+					<ChevronLeft className="[&_path]:fill-gray-900" />
+				)}
 			</button>
 		</div>
 	);

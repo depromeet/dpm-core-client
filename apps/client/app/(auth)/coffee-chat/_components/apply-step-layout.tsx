@@ -8,7 +8,9 @@ import { useKeyboardInset } from '@/hooks/use-keyboard-inset';
 import { ApplyAppBar, ApplyStepIndicator } from './apply-step-header';
 
 interface ApplyStepLayoutProps {
-	step: number;
+	/** 신청 단계. 없으면 단계 표시를 그리지 않아요. */
+	step?: number;
+	leading?: 'back' | 'close';
 	/** 바로 열었을 때 뒤로 가기가 갈 곳 */
 	fallbackHref: string;
 	title: ReactNode;
@@ -28,6 +30,7 @@ interface ApplyStepLayoutProps {
  */
 export const ApplyStepLayout = ({
 	step,
+	leading,
 	fallbackHref,
 	title,
 	description,
@@ -64,7 +67,7 @@ export const ApplyStepLayout = ({
 			className="pt-safe-area flex h-dvh flex-col bg-white"
 			style={{ paddingBottom: keyboardInset }}
 		>
-			<ApplyAppBar fallbackHref={fallbackHref} />
+			<ApplyAppBar fallbackHref={fallbackHref} leading={leading} />
 			<main
 				ref={contentRef}
 				className={cn(
@@ -73,7 +76,7 @@ export const ApplyStepLayout = ({
 				)}
 			>
 				<div className="flex flex-col gap-4">
-					<ApplyStepIndicator step={step} />
+					{step ? <ApplyStepIndicator step={step} /> : null}
 					<div className="flex flex-col gap-2">
 						<h1 className="text-headline1 font-bold break-keep text-gray-900">{title}</h1>
 						<p className="text-body1 font-medium break-keep text-gray-500">{description}</p>
