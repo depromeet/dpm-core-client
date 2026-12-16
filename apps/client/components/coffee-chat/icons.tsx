@@ -114,3 +114,51 @@ export const LinkIcon = (props: IconProps) => (
 		/>
 	</svg>
 );
+
+/** 커피챗 신청 · 날짜 칸 */
+export const CalendarIcon = (props: IconProps) => (
+	<svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true" {...props}>
+		<rect
+			x="2.6"
+			y="3.6"
+			width="12.8"
+			height="11.8"
+			rx="2"
+			stroke="currentColor"
+			strokeWidth="1.35"
+		/>
+		<path
+			d="M2.6 7.2H15.4M6 2.2V4.8M12 2.2V4.8"
+			stroke="currentColor"
+			strokeWidth="1.35"
+			strokeLinecap="round"
+		/>
+	</svg>
+);
+
+/** 커피챗 신청 · 장소 칸 */
+export const MapPinIcon = (props: IconProps) => (
+	<svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true" {...props}>
+		<path
+			d="M15 7.5C15 12 9 16.5 9 16.5C9 16.5 3 12 3 7.5C3 5.9087 3.63214 4.38258 4.75736 3.25736C5.88258 2.13214 7.4087 1.5 9 1.5C10.5913 1.5 12.1174 2.13214 13.2426 3.25736C14.3679 4.38258 15 5.9087 15 7.5Z"
+			stroke="currentColor"
+			strokeWidth="1.5"
+			strokeLinecap="round"
+			strokeLinejoin="round"
+		/>
+		<circle cx="9" cy="7.5" r="2.25" stroke="currentColor" strokeWidth="1.5" />
+	</svg>
+);
+
+/** 커피챗 신청 · 날짜 · 시간 칸 오른쪽 화살표 */
+export const ChevronDownSmallIcon = (props: IconProps) => (
+	<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" {...props}>
+		<path
+			d="M4 6L8 10L12 6"
+			stroke="currentColor"
+			strokeWidth="1.2"
+			strokeLinecap="round"
+			strokeLinejoin="round"
+		/>
+	</svg>
+);
