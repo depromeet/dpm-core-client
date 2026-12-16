@@ -45,6 +45,33 @@ export type AcceptCoffeeChatRequest = (params: {
 	selection: CoffeeChatScheduleSelection;
 }) => Promise<void>;
 
+/** 거절 이유 코드. 신청자에게는 보이지 않고 운영 지표로만 써요. */
+export const REJECT_REASONS = ['SCHEDULE', 'NO_TIME', 'DIFFERENT_TOPIC', 'CUSTOM'] as const;
+export type CoffeeChatRejectReason = (typeof REJECT_REASONS)[number];
+
+export const REJECT_REASON_LABELS = {
+	SCHEDULE: '일정이 안 맞아요',
+	NO_TIME: '지금은 여유가 없어요',
+	DIFFERENT_TOPIC: '관심 주제가 달라요',
+	CUSTOM: '직접 입력',
+} as const satisfies Record<CoffeeChatRejectReason, string>;
+
+/** 직접 입력 최대 글자 수 */
+export const REJECT_REASON_MAX_LENGTH = 300;
+
+export type RejectCoffeeChatRequest = (params: {
+	coffeeChatId: number;
+	/** 이유를 고르지 않아도 거절할 수 있어요. */
+	reason: CoffeeChatRejectReason | null;
+	/** 직접 입력을 골랐을 때만 보내요. */
+	customReason: string | null;
+}) => Promise<void>;
+
+export type CounterProposeCoffeeChatRequest = (params: {
+	coffeeChatId: number;
+	proposals: [CoffeeChatScheduleSelection, CoffeeChatScheduleSelection];
+}) => Promise<void>;
+
 /** 응답 뒤 커피챗 홈에서 보여줄 토스트. 홈 주소의 `toast` 값으로 넘겨요. */
 export const COFFEE_CHAT_RESPONSE_TOASTS = {
 	accepted: '커피챗을 수락했어요.',

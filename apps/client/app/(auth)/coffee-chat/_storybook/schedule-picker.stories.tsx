@@ -36,7 +36,7 @@ const SchedulePickerCase = ({
 				partnerName="김디자"
 				calendar={MOCK_SLOT_CALENDAR}
 				value={value}
-				excludedSelection={excludedSelection}
+				excludedSelections={[excludedSelection]}
 				onConfirm={(selection) => {
 					setValue(selection);
 					onConfirm(selection);

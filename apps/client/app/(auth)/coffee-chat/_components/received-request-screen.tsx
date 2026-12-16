@@ -12,15 +12,17 @@ import { type CoffeeChatScheduleSelection, formatScheduleDate } from '../_lib/ap
 import { COFFEE_CHAT_ROUTES } from '../_lib/coffee-chat-home';
 import { parseDipperLink } from '../_lib/dipper-card';
 import { formatPartLabel } from '../_lib/format';
-import { mockAcceptRequest } from '../_lib/mock-received-request';
+import { mockAcceptRequest, mockRejectRequest } from '../_lib/mock-received-request';
 import {
 	type AcceptCoffeeChatRequest,
 	type CoffeeChatApplicant,
 	type CoffeeChatReceivedRequest,
 	formatRemainingTime,
+	type RejectCoffeeChatRequest,
 } from '../_lib/received-request';
 import { DipperLinkBadge } from './dipper-link-badge';
 import { IceLatteBackdrop, ReceiptTornEdge } from './ice-latte-backdrop';
+import { RejectRequestSheet, type RejectRequestSelection } from './reject-request-sheet';
 
 const STATUS_MESSAGES = {
 	EXPIRED: '만료된 신청이에요',
@@ -29,10 +31,9 @@ const STATUS_MESSAGES = {
 
 interface ReceivedRequestScreenProps {
 	request: CoffeeChatReceivedRequest;
-	/** 서버 API가 나오기 전까지는 목 수락을 써요. */
+	/** 서버 API가 나오기 전까지는 목 응답을 써요. */
 	onAccept?: AcceptCoffeeChatRequest;
-	/** 거절 시트를 열어요. 거절 시트 이슈에서 연결해요. */
-	onReject?: () => void;
+	onReject?: RejectCoffeeChatRequest;
 }
 
 /**
@@ -43,11 +44,13 @@ interface ReceivedRequestScreenProps {
 export const ReceivedRequestScreen = ({
 	request,
 	onAccept = mockAcceptRequest,
-	onReject,
+	onReject = mockRejectRequest,
 }: ReceivedRequestScreenProps) => {
 	const router = useRouter();
 	const [selection, setSelection] = useState<CoffeeChatScheduleSelection | null>(null);
 	const [isAccepting, setIsAccepting] = useState(false);
+	const [isRejectSheetOpen, setIsRejectSheetOpen] = useState(false);
+	const [isRejecting, setIsRejecting] = useState(false);
 	const isAcceptingRef = useRef(false);
 	const remaining = useRemainingTime(request.respondBy);
 
@@ -67,6 +70,18 @@ export const ReceivedRequestScreen = ({
 		} finally {
 			isAcceptingRef.current = false;
 			setIsAccepting(false);
+		}
+	};
+
+	const handleReject = async ({ reason, customReason }: RejectRequestSelection) => {
+		if (!canRespond || isRejecting) return;
+		setIsRejecting(true);
+		try {
+			await onReject({ coffeeChatId: request.coffeeChatId, reason, customReason });
+			router.replace(`${COFFEE_CHAT_ROUTES.home}?toast=rejected`);
+		} catch {
+			toast.error('응답을 보내지 못했어요. 잠시 후 다시 시도해 주세요.');
+			setIsRejecting(false);
 		}
 	};
 
@@ -127,7 +142,7 @@ export const ReceivedRequestScreen = ({
 					<button
 						type="button"
 						disabled={!canRespond || isAccepting}
-						onClick={onReject}
+						onClick={() => setIsRejectSheetOpen(true)}
 						className="flex h-12 flex-1 cursor-pointer items-center justify-center rounded-lg bg-white/12 text-body1 font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40"
 					>
 						거절하기
@@ -151,6 +166,14 @@ export const ReceivedRequestScreen = ({
 					</Link>
 				) : null}
 			</div>
+
+			<RejectRequestSheet
+				open={isRejectSheetOpen}
+				onOpenChange={setIsRejectSheetOpen}
+				applicantName={request.applicant.name}
+				isSubmitting={isRejecting}
+				onConfirm={handleReject}
+			/>
 		</div>
 	);
 };
