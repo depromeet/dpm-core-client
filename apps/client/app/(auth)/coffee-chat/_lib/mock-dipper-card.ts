@@ -1,4 +1,8 @@
-import type { CoffeeChatDipperCard, CoffeeChatDipperHistory } from './dipper-card';
+import type {
+	CoffeeChatApplyAvailability,
+	CoffeeChatDipperCard,
+	CoffeeChatDipperHistory,
+} from './dipper-card';
 import { MOCK_OPEN_DIPPERS } from './mock-coffee-chat-home';
 
 export const MOCK_DIPPER_HISTORY: CoffeeChatDipperHistory = {
@@ -41,6 +45,7 @@ export const MOCK_DIPPER_CARD: CoffeeChatDipperCard = {
 		{ days: ['SAT'], startTime: '18:00', endTime: '21:00', memo: '세션 끝나고' },
 	],
 	history: MOCK_DIPPER_HISTORY,
+	apply: { status: 'AVAILABLE' },
 };
 
 /** 시안의 Case 2 · 아직 커피챗을 한 적이 없는 디퍼 */
@@ -62,7 +67,29 @@ export const MOCK_DIPPER_CARD_MINIMAL: CoffeeChatDipperCard = {
 	interests: [],
 	availableTimes: [{ days: ['SAT', 'SUN'], startTime: '10:00', endTime: '12:00', memo: null }],
 	history: null,
+	apply: { status: 'AVAILABLE' },
 };
+
+/** 하단 CTA 상태별 신청 가능 여부. 문구는 서버가 내려주는 값이에요. */
+export const MOCK_APPLY_AVAILABILITIES = {
+	sentLimit: {
+		status: 'UNAVAILABLE',
+		reason: 'SENT_LIMIT',
+		message: '신청은 3건까지 보낼 수 있어요',
+	},
+	waitingResponse: {
+		status: 'UNAVAILABLE',
+		reason: 'WAITING_RESPONSE',
+		message: '김디자님의 응답을 기다리고 있어요',
+	},
+	reapplyLocked: {
+		status: 'UNAVAILABLE',
+		reason: 'REAPPLY_LOCKED',
+		message: '12월 23일부터 다시 신청할 수 있어요',
+	},
+	closed: { status: 'HIDDEN', reason: 'CLOSED' },
+	mine: { status: 'HIDDEN', reason: 'MINE' },
+} as const satisfies Record<string, CoffeeChatApplyAvailability>;
 
 /** 열어둔 디퍼 목록의 디퍼로 명함을 만들어요. 목록에 없으면 시안 디퍼를 보여줘요. */
 export const getMockDipperCard = (memberId: number): CoffeeChatDipperCard => {

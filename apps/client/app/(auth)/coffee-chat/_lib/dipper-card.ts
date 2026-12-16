@@ -76,7 +76,44 @@ export interface CoffeeChatDipperCard {
 	interests: string[];
 	availableTimes: CoffeeChatAvailableTime[];
 	history: CoffeeChatDipperHistory | null;
+	apply: CoffeeChatApplyAvailability;
 }
+
+/**
+ * 하단 CTA로 신청할 수 있는지 서버가 판단해서 내려줘요. 신청을 만들 때 서버가 같은 조건을 다시 검사해요.
+ * - SENT_LIMIT: 보낸 신청 3건이 응답을 기다리는 중
+ * - WAITING_RESPONSE: 이 상대에게 보낸 신청이 응답을 기다리는 중
+ * - REAPPLY_LOCKED: 이 상대에게 거절 · 만료된 지 7일이 지나지 않음
+ * 비활성 사유 문구(message)는 서버 값을 그대로 보여줘요.
+ */
+export type CoffeeChatApplyAvailability =
+	| { status: 'AVAILABLE' }
+	| {
+			status: 'UNAVAILABLE';
+			reason: 'SENT_LIMIT' | 'WAITING_RESPONSE' | 'REAPPLY_LOCKED';
+			message: string;
+	  }
+	/** CLOSED: 상대가 열어두기를 끔 · MINE: 내 명함 */
+	| { status: 'HIDDEN'; reason: 'CLOSED' | 'MINE' };
+
+/** 명함으로 들어온 곳. 커피챗 탭이 아니면 롤링페이퍼 쓰기 버튼도 함께 보여줘요. */
+export const DIPPER_CARD_SOURCES = ['coffee-chat', 'rolling-paper'] as const;
+export type DipperCardSource = (typeof DIPPER_CARD_SOURCES)[number];
+
+/** 내 명함이면 아무 버튼도, 상대가 커피챗을 닫았으면 신청 버튼을 보여주지 않아요. */
+export const getDipperCardCtaButtons = (
+	source: DipperCardSource,
+	apply: CoffeeChatApplyAvailability,
+) => {
+	const isMine = apply.status === 'HIDDEN' && apply.reason === 'MINE';
+	return {
+		showRollingPaper: !isMine && source !== 'coffee-chat',
+		showApply: apply.status !== 'HIDDEN',
+	};
+};
+
+export const parseDipperCardSource = (value: string | string[] | undefined): DipperCardSource =>
+	value === 'coffee-chat' ? 'coffee-chat' : 'rolling-paper';
 
 /** 로고로 보여주는 서비스예요. 그 밖의 링크는 사이트 파비콘으로 보여줘요. */
 export const KNOWN_LINK_SERVICES = ['GITHUB', 'LINKEDIN', 'BEHANCE', 'VELOG'] as const;
