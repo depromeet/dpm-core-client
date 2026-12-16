@@ -21,6 +21,8 @@ interface SchedulePickerSheetProps {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
 	partnerName: string;
+	/** 시트 아래 안내. 없으면 ‘흐린 날짜는 {이름}님이 만날 수 없는 날이에요.’예요. */
+	note?: string;
 	calendar: CoffeeChatSlotCalendar;
 	/** 이미 고른 일시. 시트를 다시 열면 이 값으로 시작해요. */
 	value: CoffeeChatScheduleSelection | null;
@@ -44,6 +46,7 @@ export const SchedulePickerSheet = ({ open, onOpenChange, ...props }: SchedulePi
 
 const SchedulePickerBody = ({
 	partnerName,
+	note = `흐린 날짜는 ${partnerName}님이 만날 수 없는 날이에요.`,
 	calendar,
 	value,
 	excludedSelections = [],
@@ -80,9 +83,7 @@ const SchedulePickerBody = ({
 		<div className="flex flex-col gap-4 overflow-y-auto px-5 pt-3 pb-[calc(34px+var(--safe-area-inset-bottom))]">
 			<span aria-hidden="true" className="mx-auto h-1 w-9 shrink-0 rounded-full bg-gray-200" />
 			<DrawerTitle className="text-title2 font-bold text-gray-900">날짜 및 시간</DrawerTitle>
-			<DrawerDescription className="sr-only">
-				{partnerName}님이 만날 수 있는 날짜와 시간을 골라주세요.
-			</DrawerDescription>
+			<DrawerDescription className="sr-only">{note}</DrawerDescription>
 
 			<section aria-label="날짜" className="flex flex-col gap-3">
 				<div className="flex items-center justify-center gap-5">
@@ -192,9 +193,7 @@ const SchedulePickerBody = ({
 				>
 					선택 완료
 				</button>
-				<p className="text-[12px] leading-[18px] text-gray-400">
-					흐린 날짜는 {partnerName}님이 만날 수 없는 날이에요.
-				</p>
+				<p className="text-[12px] leading-[18px] text-gray-400">{note}</p>
 			</div>
 		</div>
 	);
