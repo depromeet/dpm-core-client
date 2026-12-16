@@ -5,6 +5,7 @@ import { CoffeeChatScreen } from './_components/coffee-chat-screen';
 import {
 	MOCK_COFFEE_CHAT_EVENT_BANNERS,
 	MOCK_COFFEE_CHAT_HOME_SUMMARY,
+	mockFetchOpenDippers,
 } from './_lib/mock-coffee-chat-home';
 
 export const metadata: Metadata = {
@@ -18,6 +19,7 @@ export default function CoffeeChatPage() {
 			<CoffeeChatScreen
 				summary={MOCK_COFFEE_CHAT_HOME_SUMMARY}
 				banners={MOCK_COFFEE_CHAT_EVENT_BANNERS}
+				fetchOpenDippers={mockFetchOpenDippers}
 			/>
 		</Suspense>
 	);

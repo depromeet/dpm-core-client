@@ -6,7 +6,9 @@ import type { CoffeeChatEventBanner } from '../_lib/coffee-chat-home';
 import {
 	MOCK_COFFEE_CHAT_EVENT_BANNERS,
 	MOCK_COFFEE_CHAT_HOME_SUMMARY,
+	mockFetchOpenDippers,
 } from '../_lib/mock-coffee-chat-home';
+import { QueryClientCase } from './with-query-client';
 
 const extraBanners: CoffeeChatEventBanner[] = [
 	{
@@ -38,9 +40,14 @@ const meta = preview.meta({
 	args: {
 		summary: MOCK_COFFEE_CHAT_HOME_SUMMARY,
 		banners: MOCK_COFFEE_CHAT_EVENT_BANNERS,
+		fetchOpenDippers: mockFetchOpenDippers,
 	},
 	parameters: { nextjs: { navigation: { pathname: '/coffee-chat' } } },
-	render: (args, { id }) => <CoffeeChatScreen key={id} {...args} />,
+	render: (args, { id }) => (
+		<QueryClientCase key={id}>
+			<CoffeeChatScreen {...args} />
+		</QueryClientCase>
+	),
 });
 
 export const Default = meta.story({
@@ -64,7 +71,10 @@ export const MultipleBanners = meta.story({
 
 export const NoBannerNoNotification = meta.story({
 	name: '배너 없음 · 알림 없음',
-	args: { banners: [], summary: { hasUnreadNotification: false } },
+	args: {
+		banners: [],
+		summary: { ...MOCK_COFFEE_CHAT_HOME_SUMMARY, hasUnreadNotification: false },
+	},
 	parameters: {
 		caseConditions: [
 			'노출 중인 배너가 없으면 배너 영역을 숨겨요.',

@@ -9,17 +9,21 @@ import {
 	type CoffeeChatEventBanner,
 	type CoffeeChatHomeSummary,
 	type CoffeeChatTab,
+	type FetchOpenDippers,
 	isCoffeeChatTab,
 } from '../_lib/coffee-chat-home';
 import { CoffeeChatAppBar, getCoffeeChatPanelId, getCoffeeChatTabId } from './coffee-chat-app-bar';
+import { CoffeeChatDipperSection } from './coffee-chat-dipper-section';
 import { CoffeeChatEventBannerList } from './coffee-chat-event-banner';
+import { CoffeeChatHeroSection } from './coffee-chat-hero-section';
 
 interface CoffeeChatScreenProps {
 	summary: CoffeeChatHomeSummary;
 	banners: CoffeeChatEventBanner[];
+	fetchOpenDippers: FetchOpenDippers;
 }
 
-export const CoffeeChatScreen = ({ summary, banners }: CoffeeChatScreenProps) => {
+export const CoffeeChatScreen = ({ summary, banners, fetchOpenDippers }: CoffeeChatScreenProps) => {
 	const { selectedTab, handleSelectTab } = useCoffeeChatTab();
 
 	return (
@@ -34,7 +38,9 @@ export const CoffeeChatScreen = ({ summary, banners }: CoffeeChatScreenProps) =>
 					<TabPanel tab="coffee-chat" className="flex flex-col gap-6 px-4 pt-5 pb-10">
 						<div className="flex flex-col gap-3">
 							<CoffeeChatEventBannerList banners={banners} />
+							<CoffeeChatHeroSection heroCard={summary.heroCard} />
 						</div>
+						<CoffeeChatDipperSection fetchOpenDippers={fetchOpenDippers} />
 					</TabPanel>
 				) : (
 					<TabPanel tab="meetup" className="flex h-full items-center justify-center px-4">
