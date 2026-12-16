@@ -24,8 +24,8 @@ interface SchedulePickerSheetProps {
 	calendar: CoffeeChatSlotCalendar;
 	/** 이미 고른 일시. 시트를 다시 열면 이 값으로 시작해요. */
 	value: CoffeeChatScheduleSelection | null;
-	/** 다른 제안에서 고른 일시. 같은 일시는 고를 수 없어요. */
-	excludedSelection?: CoffeeChatScheduleSelection | null;
+	/** 다른 제안이나 신청자가 낸 제안의 일시. 같은 일시는 고를 수 없어요. */
+	excludedSelections?: (CoffeeChatScheduleSelection | null)[];
 	onConfirm: (selection: CoffeeChatScheduleSelection) => void;
 }
 
@@ -46,7 +46,7 @@ const SchedulePickerBody = ({
 	partnerName,
 	calendar,
 	value,
-	excludedSelection,
+	excludedSelections = [],
 	onConfirm,
 	onClose,
 }: Omit<SchedulePickerSheetProps, 'open' | 'onOpenChange'> & { onClose: () => void }) => {
@@ -152,10 +152,9 @@ const SchedulePickerBody = ({
 					</div>
 					<ul className="grid grid-cols-4 gap-2">
 						{selectedDay.slots.map(({ time, available }) => {
-							const excluded = isSameSelection(excludedSelection, {
-								date: selectedDay.date,
-								time,
-							});
+							const excluded = excludedSelections.some((excludedSelection) =>
+								isSameSelection(excludedSelection, { date: selectedDay.date, time }),
+							);
 							const selected = time === selectedTime;
 							return (
 								<li key={time}>
