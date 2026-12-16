@@ -1,4 +1,9 @@
-import type { AcceptCoffeeChatRequest, CoffeeChatReceivedRequest } from './received-request';
+import type {
+	AcceptCoffeeChatRequest,
+	CoffeeChatReceivedRequest,
+	CounterProposeCoffeeChatRequest,
+	RejectCoffeeChatRequest,
+} from './received-request';
 
 const HOUR = 60 * 60 * 1000;
 
@@ -44,6 +49,14 @@ const wait = (milliseconds: number) =>
 
 /** 응답 API처럼 잠깐 기다렸다가 끝나요. */
 export const mockAcceptRequest: AcceptCoffeeChatRequest = async () => {
+	await wait(600);
+};
+
+export const mockRejectRequest: RejectCoffeeChatRequest = async () => {
+	await wait(600);
+};
+
+export const mockCounterProposeRequest: CounterProposeCoffeeChatRequest = async () => {
 	await wait(600);
 };
 
