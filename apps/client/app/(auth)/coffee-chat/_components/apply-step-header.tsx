@@ -3,9 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { ChevronLeft, cn } from '@dpm-core/shared';
 
-const APPLY_STEP_COUNT = 2;
-/** 시안의 단계 막대는 세 칸이에요. 마지막 칸은 신청 완료예요. */
-const APPLY_STEP_SEGMENTS = 3;
+import { APPLY_STEP_COUNT } from '../_lib/apply';
 
 /** 신청 화면 앱바 · 뒤로 가기만 있어요. 바로 열었으면 fallbackHref로 가요. */
 export const ApplyAppBar = ({ fallbackHref }: { fallbackHref: string }) => {
@@ -33,11 +31,11 @@ export const ApplyAppBar = ({ fallbackHref }: { fallbackHref: string }) => {
 	);
 };
 
-/** 단계 표시 · 지나온 칸만 진하게 칠하고 옆에 `1 / 2`를 써요. */
+/** 단계 표시 · 지나온 칸만 진하게 칠하고 옆에 `1 / 3`을 써요. */
 export const ApplyStepIndicator = ({ step }: { step: number }) => (
 	<div className="flex items-center gap-2">
 		<div aria-hidden="true" className="flex gap-1">
-			{Array.from({ length: APPLY_STEP_SEGMENTS }, (_, index) => (
+			{Array.from({ length: APPLY_STEP_COUNT }, (_, index) => (
 				<span
 					key={index}
 					className={cn('h-1 w-5 rounded-full', index < step ? 'bg-[#160042]' : 'bg-gray-200')}
