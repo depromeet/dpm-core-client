@@ -10,6 +10,7 @@ import { formatScheduleDate } from '../_lib/apply-schedule';
 import { COFFEE_CHAT_ROUTES } from '../_lib/coffee-chat-home';
 import { formatPartLabel } from '../_lib/format';
 import { useApplyFlow } from './apply-flow-provider';
+import { IceLatteBackdrop, ReceiptTornEdge } from './ice-latte-backdrop';
 
 /** 시안 바코드 막대 굵기. 꾸밈이라 읽히지 않아요. */
 const BARCODE_BAR_WIDTHS = [
@@ -56,7 +57,7 @@ export const ApplyCompleteScreen = () => {
 
 	return (
 		<div className="pt-safe-area relative flex h-dvh flex-col overflow-hidden bg-[#02071C]">
-			<CompleteBackdrop />
+			<IceLatteBackdrop tone="coffee" />
 			<main className="scrollbar-hide relative flex flex-1 flex-col items-center gap-7 overflow-auto px-5 pt-[89px] pb-6">
 				<div className="flex flex-col items-center gap-2 text-center">
 					<h1 className="text-headline1 font-bold text-white">커피챗을 신청했어요</h1>
@@ -112,7 +113,7 @@ export const ApplyCompleteScreen = () => {
 								))}
 							</div>
 						</div>
-						<TornEdge />
+						<ReceiptTornEdge />
 					</article>
 				</div>
 			</main>
@@ -135,46 +136,3 @@ const ReceiptRow = ({ label, value }: { label: string; value: string }) => (
 		<dd className="min-w-0 text-right break-keep text-gray-800">{value}</dd>
 	</div>
 );
-
-/** 영수증 아래 찢긴 가장자리 */
-const TornEdge = () => (
-	<svg
-		aria-hidden="true"
-		width="100%"
-		height="7"
-		viewBox="0 0 312 7"
-		preserveAspectRatio="none"
-		className="block"
-	>
-		<path
-			d={`M0 0H312V0${Array.from({ length: 26 }, (_, index) => {
-				const right = 312 - index * 12;
-				return `L${right - 6} 7L${right - 12} 0`;
-			}).join('')}Z`}
-			fill="white"
-		/>
-	</svg>
-);
-
-/** 아이스 라떼 배경 · 모션은 디자이너 작업으로 바꿔요. */
-const CompleteBackdrop = () => (
-	<div
-		aria-hidden="true"
-		className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,#1C0F08_0%,#4A2A17_42%,#7C4E2D_78%,#9B6A43_100%)]"
-	>
-		<span className="absolute -top-10 right-[52px] h-[440px] w-5 rotate-[12deg] rounded-[10px] bg-[linear-gradient(180deg,#3D2999_0%,#3D2999_45%,rgb(61_41_153/0.35)_80%,rgb(61_41_153/0)_100%)]" />
-		{ICE_CUBES.map(({ className }) => (
-			<span
-				key={className}
-				className={`absolute rounded-[14px] border border-white/45 bg-[linear-gradient(143deg,rgb(255_255_255/0.14)_0%,rgb(255_255_255/0.03)_71%)] backdrop-blur-[2px] ${className}`}
-			/>
-		))}
-	</div>
-);
-
-const ICE_CUBES = [
-	{ className: '-top-6 -left-10 size-[100px] -rotate-12' },
-	{ className: 'top-[300px] -right-8 size-[88px] rotate-12' },
-	{ className: 'top-[430px] -right-4 size-[96px] -rotate-6' },
-	{ className: 'bottom-24 -left-10 size-[110px] rotate-[20deg]' },
-];
