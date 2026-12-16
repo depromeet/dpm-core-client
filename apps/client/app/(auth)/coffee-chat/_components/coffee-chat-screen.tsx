@@ -1,7 +1,8 @@
 'use client';
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { toast } from '@dpm-core/shared';
 
 import { SafeAreaAppLayout } from '@/components/app-layout';
 
@@ -12,6 +13,7 @@ import {
 	type FetchOpenDippers,
 	isCoffeeChatTab,
 } from '../_lib/coffee-chat-home';
+import { COFFEE_CHAT_RESPONSE_TOASTS, isCoffeeChatResponseToast } from '../_lib/received-request';
 import { CoffeeChatAppBar, getCoffeeChatPanelId, getCoffeeChatTabId } from './coffee-chat-app-bar';
 import { CoffeeChatDipperSection } from './coffee-chat-dipper-section';
 import { CoffeeChatEventBannerList } from './coffee-chat-event-banner';
@@ -25,6 +27,7 @@ interface CoffeeChatScreenProps {
 
 export const CoffeeChatScreen = ({ summary, banners, fetchOpenDippers }: CoffeeChatScreenProps) => {
 	const { selectedTab, handleSelectTab } = useCoffeeChatTab();
+	useResponseToast();
 
 	return (
 		<SafeAreaAppLayout className="h-dvh bg-white">
@@ -72,6 +75,30 @@ const useCoffeeChatTab = () => {
 	};
 
 	return { selectedTab, handleSelectTab };
+};
+
+/**
+ * 받은 신청에 응답하고 홈으로 오면 `?toast=accepted`처럼 넘어온 결과를 토스트로 알려줘요.
+ * 새로고침하거나 뒤로 와도 다시 뜨지 않게 주소에서 지워요.
+ */
+const useResponseToast = () => {
+	const router = useRouter();
+	const pathname = usePathname();
+	const searchParams = useSearchParams();
+	const toastParam = searchParams.get('toast');
+	// 개발 모드에서 effect가 두 번 돌아도 토스트는 한 번만 띄워요.
+	const shownToastRef = useRef<string | null>(null);
+
+	useEffect(() => {
+		if (!isCoffeeChatResponseToast(toastParam) || shownToastRef.current === toastParam) return;
+		shownToastRef.current = toastParam;
+		toast.success(COFFEE_CHAT_RESPONSE_TOASTS[toastParam]);
+
+		const nextParams = new URLSearchParams(searchParams.toString());
+		nextParams.delete('toast');
+		const query = nextParams.toString();
+		router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+	}, [pathname, router, searchParams, toastParam]);
 };
 
 const TabPanel = ({

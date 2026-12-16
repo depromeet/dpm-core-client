@@ -1,0 +1,52 @@
+import type { AcceptCoffeeChatRequest, CoffeeChatReceivedRequest } from './received-request';
+
+const HOUR = 60 * 60 * 1000;
+
+/** 시안의 이서버가 보낸 신청. 답장 기한은 지금부터 47시간 12분 남았어요. */
+export const createMockReceivedRequest = (
+	overrides: Partial<CoffeeChatReceivedRequest> = {},
+): CoffeeChatReceivedRequest => ({
+	coffeeChatId: 21,
+	applicant: {
+		memberId: 1002,
+		name: '이서버',
+		part: 'SERVER',
+		cohort: 19,
+		teamNumber: 5,
+		company: '네이버 재직',
+		interests: ['백엔드', '인프라', '커리어'],
+		introduction: 'API 설계부터 배포까지, 서버 이야기라면 언제든 좋아요.',
+		links: [
+			'https://www.behance.net/depromeet',
+			'https://www.linkedin.com/company/depromeet/',
+			'https://github.com/depromeet',
+		],
+	},
+	story:
+		'포트폴리오에서 프로세스를 어떻게 보여주는지, 디자이너와 협업할 때 개발자가 챙기면 좋은 점이 궁금해요.',
+	place: '강남역 2번 출구 근처 카페',
+	proposals: [
+		{ date: '2026-11-28', time: '18:30' },
+		{ date: '2026-12-01', time: '19:30' },
+	],
+	respondBy: new Date(Date.now() + 47 * HOUR + 12 * 60 * 1000).toISOString(),
+	status: 'PENDING',
+	canCounterPropose: true,
+	...overrides,
+});
+
+export const MOCK_RECEIVED_REQUEST = createMockReceivedRequest();
+
+const wait = (milliseconds: number) =>
+	new Promise<void>((resolve) => {
+		setTimeout(resolve, milliseconds);
+	});
+
+/** 응답 API처럼 잠깐 기다렸다가 끝나요. */
+export const mockAcceptRequest: AcceptCoffeeChatRequest = async () => {
+	await wait(600);
+};
+
+/** 받은 신청 번호로 목 신청을 만들어요. */
+export const getMockReceivedRequest = (coffeeChatId: number) =>
+	createMockReceivedRequest({ coffeeChatId });
