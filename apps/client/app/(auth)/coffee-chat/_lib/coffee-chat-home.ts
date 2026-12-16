@@ -21,6 +21,7 @@ export const COFFEE_CHAT_ROUTES = {
 	notifications: '/coffee-chat/notifications',
 	settings: '/coffee-chat/settings',
 	request: (coffeeChatId: number) => `/coffee-chat/requests/${coffeeChatId}`,
+	requestCounter: (coffeeChatId: number) => `/coffee-chat/requests/${coffeeChatId}/counter`,
 	talkMenu: (coffeeChatId: number) => `/coffee-chat/${coffeeChatId}/talk-menu`,
 	dipperCard: (memberId: number) => `/coffee-chat/dippers/${memberId}?source=coffee-chat`,
 	apply: (memberId: number) => `/coffee-chat/dippers/${memberId}/apply`,
