@@ -72,3 +72,45 @@ export const ChevronRightSmallIcon = (props: IconProps) => (
 		/>
 	</svg>
 );
+
+/** 디퍼 명함 · 커피챗 가능한 시간 */
+export const ClockIcon = (props: IconProps) => (
+	<svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true" {...props}>
+		<circle cx="9" cy="9" r="7.31" stroke="currentColor" strokeWidth="1.8" />
+		<path
+			d="M9 5.4V9.2L11.4 10.6"
+			stroke="currentColor"
+			strokeWidth="1.8"
+			strokeLinecap="round"
+			strokeLinejoin="round"
+		/>
+	</svg>
+);
+
+/** 디퍼 명함 · 한 줄 후기 요약 */
+export const QuoteIcon = (props: IconProps) => (
+	<svg width="20" height="16" viewBox="0 0 20 16" fill="none" aria-hidden="true" {...props}>
+		<path
+			d="M0 16V9.6C0 7.73 0.33 6.05 1 4.56C1.7 3.07 2.68 1.73 3.95 0.53L6.53 1.9C5.67 2.85 5.03 3.84 4.6 4.88C4.2 5.9 4 6.94 4 8H8.4V16H0ZM11.6 16V9.6C11.6 7.73 11.93 6.05 12.6 4.56C13.3 3.07 14.28 1.73 15.55 0.53L18.13 1.9C17.27 2.85 16.63 3.84 16.2 4.88C15.8 5.9 15.6 6.94 15.6 8H20V16H11.6Z"
+			fill="currentColor"
+		/>
+	</svg>
+);
+
+/** 디퍼 명함 · 로고나 파비콘이 없는 링크 */
+export const LinkIcon = (props: IconProps) => (
+	<svg width="10" height="10" viewBox="12 12 10 10" fill="none" aria-hidden="true" {...props}>
+		<path
+			d="M15.7407 18.2593C15.9751 18.4972 16.2544 18.6862 16.5625 18.8152C16.8705 18.9442 17.2012 19.0106 17.5352 19.0106C17.8691 19.0106 18.1998 18.9442 18.5079 18.8152C18.8159 18.6862 19.0953 18.4972 19.3296 18.2593L21.2185 16.3704C21.6944 15.8945 21.9618 15.249 21.9618 14.5759C21.9618 13.9029 21.6944 13.2574 21.2185 12.7815C20.7426 12.3056 20.0971 12.0382 19.4241 12.0382C18.751 12.0382 18.1055 12.3056 17.6296 12.7815L17 13.4111"
+			stroke="currentColor"
+			strokeWidth="1.46667"
+			strokeLinecap="round"
+		/>
+		<path
+			d="M18.2593 15.7408C18.0249 15.5028 17.7456 15.3138 17.4375 15.1848C17.1295 15.0558 16.7988 14.9894 16.4648 14.9894C16.1308 14.9894 15.8002 15.0558 15.4921 15.1848C15.1841 15.3138 14.9047 15.5028 14.6704 15.7408L12.7815 17.6296C12.3056 18.1056 12.0382 18.751 12.0382 19.4241C12.0382 20.0971 12.3056 20.7426 12.7815 21.2185C13.2574 21.6944 13.9029 21.9618 14.5759 21.9618C15.249 21.9618 15.8945 21.6944 16.3704 21.2185L17 20.5889"
+			stroke="currentColor"
+			strokeWidth="1.46667"
+			strokeLinecap="round"
+		/>
+	</svg>
+);

@@ -55,6 +55,10 @@
 	);
 }
 
+@utility bg-coffeechat-banner {
+	background-image: linear-gradient(116.05deg, #ebeeff 7.46%, #ffe0e8 82.09%);
+}
+
 @utility bg-coffeechat-keyword-bar {
 	background-image: linear-gradient(90deg, #7f8dd5 0%, #5e83fe 100%);
 }
