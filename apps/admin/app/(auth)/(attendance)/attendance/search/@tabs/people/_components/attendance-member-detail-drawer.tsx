@@ -10,7 +10,6 @@ import {
 	AccordionContent,
 	AccordionItem,
 	AccordionTrigger,
-	ATTENDANCE_STATUS_OPTIONS,
 	Badge,
 	Button,
 	Dialog,
@@ -32,6 +31,7 @@ import { cn, formatDotFullDate, formatKoreanDate, formatTimeOnly } from '@dpm-co
 import { AttendanceStatusLabel, EvidencePreview, Profile } from '@/components/attendance';
 import { ErrorBox } from '@/components/error-box';
 import { LoadingBox } from '@/components/loading-box';
+import { ATTENDANCE_STATUS_OPTIONS } from '@/constants/attendance';
 import { useAttendanceStatusEdit } from '@/hooks';
 import { getAttendanceMemberStatusLabel } from '@/lib/attendance/status';
 import { getAttendanceByMemberDetailOptions } from '@/remotes/queries/attendance';

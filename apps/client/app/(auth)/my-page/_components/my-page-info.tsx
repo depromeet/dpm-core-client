@@ -6,10 +6,11 @@ import type { ErrorBoundaryFallbackProps } from '@suspensive/react';
 import { ErrorBoundary } from '@suspensive/react';
 import { useSuspenseQueries } from '@tanstack/react-query';
 import { motion } from 'motion/react';
-import { ATTENDANCE_MEMBER_LABEL_MAP, Badge, fadeInOutVariatns } from '@dpm-core/shared';
+import { Badge, fadeInOutVariatns } from '@dpm-core/shared';
 
 import { ErrorBox } from '@/components/error-box';
 import { LoadingBox } from '@/components/loading-box';
+import { ATTENDANCE_MEMBER_LABEL_MAP } from '@/constants/attendance';
 import { cohort } from '@/constants/cohort';
 import { isExistPart } from '@/lib/utils';
 import { useAuth } from '@/providers/auth-provider';

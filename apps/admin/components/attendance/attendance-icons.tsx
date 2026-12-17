@@ -1,3 +1,14 @@
+import type { AttendanceStatus } from '@dpm-core/api';
+import { CircleCheck, CircleDot, CircleMinus, CircleX } from '@dpm-core/shared';
+
+export const ATTENDANCE_STATUS_ICONS = {
+	PRESENT: <CircleCheck color="#5E83FE" size={16} />,
+	ABSENT: <CircleX color="#FF7070" size={16} />,
+	LATE: <CircleMinus color="#FFC06E" size={16} />,
+	EXCUSED_ABSENT: <CircleMinus color="#3EA32C" size={16} />,
+	PENDING: <CircleDot color="#9CA3AF" size={16} />,
+} satisfies Record<AttendanceStatus, React.ReactNode>;
+
 export function RotateCwIcon() {
 	return (
 		<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
