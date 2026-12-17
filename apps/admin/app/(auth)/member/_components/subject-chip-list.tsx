@@ -1,8 +1,6 @@
 'use client';
-
+import { Avatar, AvatarFallback, AvatarImage } from '@dpm-core/shared';
 import { cn } from '@dpm-core/utils/cn';
-
-import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 
 export interface SubjectChip {
 	id: number | string;

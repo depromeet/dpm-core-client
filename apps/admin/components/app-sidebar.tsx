@@ -24,6 +24,19 @@ import {
 	DropdownMenuLabel,
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
+	TextLogo,
+} from '@dpm-core/shared';
+import { cn } from '@dpm-core/utils/cn';
+
+import { VocBanner } from '@/app/(auth)/(home)/_components/voc-banner';
+import { cohort } from '@/constants/cohort';
+import { useIsTablet } from '@/hooks/use-tablet';
+import { isExistPart } from '@/lib/utils';
+import { useAuth } from '@/providers/auth-provider';
+import { logoutMutationOptions } from '@/remotes/mutations/auth';
+import { withdrawMutationOptions } from '@/remotes/mutations/member';
+
+import {
 	Sidebar,
 	SidebarContent,
 	SidebarFooter,
@@ -38,17 +51,7 @@ import {
 	SidebarMenuSubButton,
 	SidebarMenuSubItem,
 	SidebarSeparator,
-	TextLogo,
-	useIsTablet,
-} from '@dpm-core/shared';
-import { cn } from '@dpm-core/utils/cn';
-
-import { VocBanner } from '@/app/(auth)/(home)/_components/voc-banner';
-import { cohort } from '@/constants/cohort';
-import { isExistPart } from '@/lib/utils';
-import { useAuth } from '@/providers/auth-provider';
-import { logoutMutationOptions } from '@/remotes/mutations/auth';
-import { withdrawMutationOptions } from '@/remotes/mutations/member';
+} from './sidebar';
 
 const ICON_COLOR_ACTIVE = '#374151';
 const ICON_COLOR_INACTIVE = '#D1D5DB';

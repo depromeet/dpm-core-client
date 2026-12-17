@@ -2,7 +2,8 @@
 
 /* oxlint-disable import/no-unassigned-import -- Preview에서 제품 전역 CSS와 웹 safe area를 로드합니다. */
 import { definePreview } from '@storybook/nextjs-vite';
-import { AppShell } from '@dpm-core/shared';
+
+import { AppShell } from '@/components/app-shell-provider';
 
 import { pretendard } from '../app/fonts';
 import { BridgeProvider } from '../providers/bridge-provider';

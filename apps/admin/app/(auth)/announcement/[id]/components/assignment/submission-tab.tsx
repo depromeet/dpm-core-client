@@ -4,23 +4,19 @@ import Image from 'next/image';
 import { useMemo, useState } from 'react';
 import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import {
-	AssignmentSubmitStatus,
 	FilterDropdown,
 	FilterPopover,
 	Input,
-	MultiActionToolbar,
 	Popover,
 	PopoverContent,
 	PopoverTrigger,
 	SearchInputOutlined,
-	type SubmissionStatus,
-	SubmissionStatusModal,
 	TableCheckbox,
-	TeamTabBar,
 	ToggleButton,
 	toast,
 } from '@dpm-core/shared';
 
+import { TeamTabBar } from '@/components/notice';
 import { cohort } from '@/constants/cohort';
 import { getMemberPartLabel } from '@/lib/member/part';
 import { isExistPart } from '@/lib/utils';
@@ -37,10 +33,14 @@ import { getMyMemberInfoQuery } from '@/remotes/queries/member';
 
 import {
 	type Member,
+	type SubmissionStatus,
 	submitStatusToServer,
 	toClientSubmitStatus,
 	toServerSubmitStatus,
 } from '../../types';
+import { AssignmentSubmitStatus } from './assignment-submit-status';
+import { MultiActionToolbar } from './multi-action-toolbar';
+import { SubmissionStatusModal } from './submission-status-modal';
 
 const getPartLabel = (part: string) =>
 	isExistPart(part) ? getMemberPartLabel(part) : '파트 미배정';

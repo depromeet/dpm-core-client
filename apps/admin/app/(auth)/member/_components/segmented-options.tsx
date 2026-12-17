@@ -1,8 +1,6 @@
 'use client';
-
+import { ToggleGroup, ToggleGroupItem } from '@dpm-core/shared';
 import { cn } from '@dpm-core/utils/cn';
-
-import { ToggleGroup, ToggleGroupItem } from './ui/toggle-group';
 
 export interface SegmentedOption {
 	value: string;

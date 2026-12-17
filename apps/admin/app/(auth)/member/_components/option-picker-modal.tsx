@@ -1,11 +1,17 @@
 'use client';
 
 import type React from 'react';
+import {
+	Button,
+	Dialog,
+	DialogContent,
+	DialogDescription,
+	DialogHeader,
+	DialogTitle,
+} from '@dpm-core/shared';
 
 import { type SegmentedOption, SegmentedOptions } from './segmented-options';
 import { type SubjectChip, SubjectChipList } from './subject-chip-list';
-import { Button } from './ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from './ui/dialog';
 
 export type OptionPickerSubject = SubjectChip;
 

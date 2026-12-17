@@ -16,12 +16,12 @@ import {
 	DropdownMenuTrigger,
 	FilterChip,
 	Label,
-	useIsMobile,
 } from '@dpm-core/shared';
 import { cn } from '@dpm-core/utils/cn';
 
 import { EmptyView } from '@/components/attendance/EmptyView';
 import { Section } from '@/components/section';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { useCustomSearchParams } from '@/hooks/useCustomSearchParams';
 import { filterAttendanceMembers } from '@/lib/attendance/filterAttendanceMembers';
 import { getAttendanceStatusLabel } from '@/lib/attendance/status';

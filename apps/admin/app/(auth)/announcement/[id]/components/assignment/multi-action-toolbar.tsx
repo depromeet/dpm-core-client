@@ -1,9 +1,8 @@
 'use client';
 
 import type React from 'react';
+import { Button } from '@dpm-core/shared';
 import { cn } from '@dpm-core/utils/cn';
-
-import { Button } from './ui/button';
 
 export interface MultiActionToolbarProps extends React.HTMLAttributes<HTMLDivElement> {
 	selectedCount: number;

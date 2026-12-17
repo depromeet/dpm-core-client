@@ -1,9 +1,8 @@
 'use client';
 
 import type React from 'react';
+import { Avatar, AvatarFallback, AvatarImage } from '@dpm-core/shared';
 import { cn } from '@dpm-core/utils/cn';
-
-import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 
 export interface Profile {
 	id: string;
