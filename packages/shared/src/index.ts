@@ -60,7 +60,5 @@ export * from './constants/attendance';
 export * from './hooks';
 // Layout
 export * from './layout/app-layout';
-// Utils
-export * from './utils/logger';
 // Variants
 export * from './variants';
