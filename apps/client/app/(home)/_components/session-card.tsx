@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { CurrentWeekSessionResponse } from '@dpm-core/api';
-import { cn, formatKoreanDate, formatTimeOnly } from '@dpm-core/shared';
+import { cn, formatKoreanDate, formatTimeOnly } from '@dpm-core/utils';
 
 interface SessionCardProps {
 	session: CurrentWeekSessionResponse;

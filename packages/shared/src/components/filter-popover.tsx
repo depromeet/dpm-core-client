@@ -2,8 +2,8 @@
 
 import type React from 'react';
 import { RotateCcw, X } from 'lucide-react';
+import { cn } from '@dpm-core/utils';
 
-import { cn } from '../utils/cn';
 import { ChipGroup } from './chip-group';
 import { IconButton } from './icon-button';
 import { Button } from './ui/button';

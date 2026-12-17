@@ -1,7 +1,8 @@
 'use client';
 
 import type React from 'react';
-import { cn, NoticeTag } from '@dpm-core/shared';
+import { NoticeTag } from '@dpm-core/shared';
+import { cn } from '@dpm-core/utils';
 
 export interface NoticeCardProps extends React.HTMLAttributes<HTMLDivElement> {
 	title: string;

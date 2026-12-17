@@ -1,7 +1,8 @@
 'use client';
 
 import { Pencil } from 'lucide-react';
-import { Button, cn, TableCell, TableCheckbox, TableRow } from '@dpm-core/shared';
+import { Button, TableCell, TableCheckbox, TableRow } from '@dpm-core/shared';
+import { cn } from '@dpm-core/utils';
 
 import { MEMBER_TYPE_LABEL, MEMBER_TYPE_ORDER, PART_LABEL, PART_ORDER } from '../_constants';
 import { getTeamLabel, type toTeamOptions } from '../_lib/team-options';

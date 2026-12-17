@@ -7,14 +7,13 @@ import { type AttendanceBySessionMember, type AttendanceStatus, attendance } fro
 import {
 	ATTENDANCE_STATUS_OPTIONS,
 	Button,
-	cn,
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
 	DropdownMenuTrigger,
-	formatTimeOnly,
 	TableCheckbox,
 } from '@dpm-core/shared';
+import { cn, formatTimeOnly } from '@dpm-core/utils';
 
 import { AttendanceStatusLabel, EmptyView, Profile } from '@/components/attendance';
 import { toast } from '@/lib/toast';

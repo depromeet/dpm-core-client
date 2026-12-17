@@ -4,8 +4,7 @@ import type { HTMLAttributes } from 'react';
 import { forwardRef, useEffect } from 'react';
 import type { Variants } from 'motion/react';
 import { motion, useAnimation } from 'motion/react';
-
-import { cn } from '../../utils/cn';
+import { cn } from '@dpm-core/utils';
 
 export interface CheckIconHandle {
 	startAnimation: () => void;

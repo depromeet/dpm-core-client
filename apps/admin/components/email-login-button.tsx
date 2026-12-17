@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { MailIcon } from 'lucide-react';
-import { cn } from '@dpm-core/shared';
+import { cn } from '@dpm-core/utils';
 
 import { Pressable } from './motion';
 

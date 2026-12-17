@@ -1,6 +1,7 @@
 import type { PropsWithChildren } from 'react';
 import type { HTMLMotionProps } from 'motion/react';
-import { AppLayout, cn } from '@dpm-core/shared';
+import { AppLayout } from '@dpm-core/shared';
+import { cn } from '@dpm-core/utils';
 
 type AppLayoutProps = HTMLMotionProps<'div'> & {
 	hasBottomTabBar?: boolean;

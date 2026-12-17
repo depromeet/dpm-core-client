@@ -1,4 +1,4 @@
-import { cn } from '@dpm-core/shared';
+import { cn } from '@dpm-core/utils';
 
 function Empty({ className, ...props }: React.ComponentProps<'div'>) {
 	return (

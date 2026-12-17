@@ -1,7 +1,8 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { Button, cn } from '@dpm-core/shared';
+import { Button } from '@dpm-core/shared';
+import { cn } from '@dpm-core/utils';
 
 import { getCurrentCohortTeamsQuery } from '@/remotes/queries/cohort';
 

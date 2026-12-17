@@ -1,0 +1,4 @@
+{
+	"extends": "@dpm-core/typescript-config/base.json",
+	"include": ["src"]
+}

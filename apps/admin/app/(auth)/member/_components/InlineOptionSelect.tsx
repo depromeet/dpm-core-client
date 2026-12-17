@@ -2,7 +2,8 @@
 
 import type React from 'react';
 import { useState } from 'react';
-import { cn, Popover, PopoverContent, PopoverTrigger } from '@dpm-core/shared';
+import { Popover, PopoverContent, PopoverTrigger } from '@dpm-core/shared';
+import { cn } from '@dpm-core/utils';
 
 export interface InlineOption<T extends string | number> {
 	value: T;

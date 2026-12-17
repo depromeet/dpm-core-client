@@ -1,14 +1,7 @@
 import Link from 'next/link';
 import type { MyAttendanceSession } from '@dpm-core/api';
-import {
-	AccordionContent,
-	AccordionItem,
-	AccordionTrigger,
-	formatDotFullDate,
-	formatKoreanDate,
-	formatTimeOnly,
-	Pencil,
-} from '@dpm-core/shared';
+import { AccordionContent, AccordionItem, AccordionTrigger, Pencil } from '@dpm-core/shared';
+import { formatDotFullDate, formatKoreanDate, formatTimeOnly } from '@dpm-core/utils';
 
 import AttendanceStatusLabel from '@/components/attendance/AttendanceStatusLabel';
 

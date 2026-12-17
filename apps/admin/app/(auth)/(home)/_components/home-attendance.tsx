@@ -9,7 +9,6 @@ import type { AttendanceStatus, Session } from '@dpm-core/api';
 import {
 	Button,
 	Checkbox,
-	cn,
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
@@ -19,6 +18,7 @@ import {
 	Label,
 	useIsMobile,
 } from '@dpm-core/shared';
+import { cn } from '@dpm-core/utils';
 
 import { EmptyView } from '@/components/attendance/EmptyView';
 import { Section } from '@/components/section';

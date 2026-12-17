@@ -2,8 +2,7 @@
 
 import type * as React from 'react';
 import * as AvatarPrimitive from '@radix-ui/react-avatar';
-
-import { cn } from '../../utils/cn';
+import { cn } from '@dpm-core/utils';
 
 function Avatar({ className, ...props }: React.ComponentProps<typeof AvatarPrimitive.Root>) {
 	return (

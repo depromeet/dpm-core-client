@@ -1,7 +1,7 @@
 'use client';
 
 import type { ComponentPropsWithoutRef } from 'react';
-import { cn } from '@dpm-core/shared';
+import { cn } from '@dpm-core/utils';
 
 const NavigationBar = (props: ComponentPropsWithoutRef<'header'>) => {
 	return (

@@ -3,8 +3,8 @@
 import * as React from 'react';
 import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
 import { type DayButton, DayPicker, getDefaultClassNames } from 'react-day-picker';
+import { cn } from '@dpm-core/utils';
 
-import { cn } from '../../utils/cn';
 import { Button, buttonVariants } from './button';
 
 function Calendar({
@@ -104,7 +104,9 @@ function Calendar({
 			components={{
 				// oxlint-disable-next-line react/no-unstable-nested-components
 				Root: ({ className: rootClassName, rootRef, ...rootProps }) => {
-					return <div data-slot="calendar" ref={rootRef} className={cn(rootClassName)} {...rootProps} />;
+					return (
+						<div data-slot="calendar" ref={rootRef} className={cn(rootClassName)} {...rootProps} />
+					);
 				},
 				// oxlint-disable-next-line react/no-unstable-nested-components
 				Chevron: ({ className: chevronClassName, orientation, ...chevronProps }) => {
@@ -113,7 +115,9 @@ function Calendar({
 					}
 
 					if (orientation === 'right') {
-						return <ChevronRightIcon className={cn('size-4', chevronClassName)} {...chevronProps} />;
+						return (
+							<ChevronRightIcon className={cn('size-4', chevronClassName)} {...chevronProps} />
+						);
 					}
 
 					return <ChevronDownIcon className={cn('size-4', chevronClassName)} {...chevronProps} />;

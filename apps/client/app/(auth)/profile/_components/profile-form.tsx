@@ -4,7 +4,8 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Part } from '@dpm-core/api';
-import { Button, cn, Input } from '@dpm-core/shared';
+import { Button, Input } from '@dpm-core/shared';
+import { cn } from '@dpm-core/utils';
 
 import { PROFILE_FORM_ACTION } from '@/constants/clarity';
 import { isProfileIncomplete } from '@/lib/profile-completion';

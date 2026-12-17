@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { cn } from '@dpm-core/shared';
+import { cn } from '@dpm-core/utils';
 
 interface SessionCardProps {
 	subtitle: string;
