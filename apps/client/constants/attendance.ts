@@ -1,3 +1,15 @@
-export const ONE_MINUTE = 1000 * 60;
-export const ATTENDANCE_GAP_DURATION = ONE_MINUTE * 30; // 30 minutes
-export const ATTENDANCE_LATE_DURATION = ONE_MINUTE * 30; // 30 minutes
+import type { AttendanceStatus, MemberAttendanceStatus } from '@dpm-core/api';
+
+export const ATTENDANCE_LABEL_MAP: Record<AttendanceStatus, string> = {
+	PRESENT: '출석',
+	ABSENT: '결석',
+	LATE: '지각',
+	EXCUSED_ABSENT: '인정',
+	PENDING: '미출석',
+};
+
+export const ATTENDANCE_MEMBER_LABEL_MAP: Record<MemberAttendanceStatus, string> = {
+	NORMAL: '수료 가능',
+	AT_RISK: '수료 위험',
+	IMPOSSIBLE: '수료 불가',
+};
