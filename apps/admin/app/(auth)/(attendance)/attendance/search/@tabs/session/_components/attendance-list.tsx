@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ChevronDown } from 'lucide-react';
-import { type AttendanceBySessionMember, type AttendanceStatus, attendance } from '@dpm-core/api';
+import type { AttendanceBySessionMember } from '@dpm-core/api';
 import {
 	ATTENDANCE_STATUS_OPTIONS,
 	Button,
@@ -18,6 +18,7 @@ import {
 
 import { AttendanceStatusLabel, EmptyView, Profile } from '@/components/attendance';
 import { toast } from '@/lib/toast';
+import { modifyAttendanceStatusOptions } from '@/remotes/mutations/attendance';
 import { ATTENDANCE_QUERY_KEY } from '@/remotes/queries/attendance';
 import { invalidateMemberManagement } from '@/remotes/queries/member';
 
@@ -40,16 +41,15 @@ interface AttendanceStatusSelectProps {
 function AttendanceStatusSelect({ member, sessionId }: AttendanceStatusSelectProps) {
 	const queryClient = useQueryClient();
 
-	const mutation = useMutation({
-		mutationFn: (attendanceStatus: AttendanceStatus) =>
-			attendance.modifyAttendanceStatus({ sessionId, memberId: member.id, attendanceStatus }),
-		onSuccess: async () => {
-			await queryClient.invalidateQueries({ queryKey: [ATTENDANCE_QUERY_KEY] });
-			invalidateMemberManagement(queryClient);
-			toast.success('출석 정보를 저장했습니다.');
-		},
-		onError: () => toast.error('출석 정보 수정에 실패했습니다.'),
-	});
+	const mutation = useMutation(
+		modifyAttendanceStatusOptions(sessionId, member.id, {
+			onSuccess: async () => {
+				await queryClient.invalidateQueries({ queryKey: [ATTENDANCE_QUERY_KEY] });
+				invalidateMemberManagement(queryClient);
+				toast.success('출석 정보를 저장했습니다.');
+			},
+		}),
+	);
 
 	return (
 		<DropdownMenu>
@@ -67,7 +67,8 @@ function AttendanceStatusSelect({ member, sessionId }: AttendanceStatusSelectPro
 					<DropdownMenuItem
 						key={option.value}
 						onSelect={() => {
-							if (option.value !== member.attendanceStatus) mutation.mutate(option.value);
+							if (option.value !== member.attendanceStatus)
+								mutation.mutate({ attendanceStatus: option.value });
 						}}
 						className={cn(
 							'h-8 justify-between py-0 focus:bg-background-strong',

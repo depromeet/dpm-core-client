@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { type ApiResponse, type ImageResponse, image } from '@dpm-core/api';
+import { z } from 'zod';
+import { type ImageResponse, image } from '@dpm-core/api';
 
 export type ImageUploadItem = {
 	id: string;
@@ -18,19 +19,21 @@ export function useImageUploads(initialImages: ImageResponse[] = []) {
 		})),
 	);
 	function replaceItem(item: ImageUploadItem) {
-		setItems((previousItems) => previousItems.map((entry) => (entry.id === item.id ? item : entry)));
+		setItems((previousItems) =>
+			previousItems.map((entry) => (entry.id === item.id ? item : entry)),
+		);
 	}
 
 	async function start(item: ImageUploadItem) {
 		if (item.status === 'uploaded') return;
 		const { id, fileName, file } = item;
 		replaceItem({ id, fileName, file, status: 'uploading' });
-		try {
-			const imageId = await uploadImage(file);
-			replaceItem({ id, fileName, imageId, status: 'uploaded' });
-		} catch {
-			replaceItem({ id, fileName, file, status: 'error' });
-		}
+		const imageId = await uploadImage(file);
+		replaceItem(
+			imageId === null
+				? { id, fileName, file, status: 'error' }
+				: { id, fileName, imageId, status: 'uploaded' },
+		);
 	}
 
 	function addFiles(files: File[]) {
@@ -66,47 +69,51 @@ export function useImageUploads(initialImages: ImageResponse[] = []) {
 }
 
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
-const EXPIRED_MESSAGE = '업로드 시간이 지났어요. 다시 시도해 주세요.';
+const completedImageSchema = z.object({ data: z.object({ imageId: z.int().positive() }) });
 
-async function uploadImage(file: File): Promise<number> {
+async function uploadImage(file: File): Promise<number | null> {
 	const contentType = file.type;
-	if (contentType !== 'image/jpeg' && contentType !== 'image/png') {
-		throw new Error('JPG 또는 PNG 이미지를 선택해 주세요.');
-	}
-	if (file.size > MAX_IMAGE_BYTES) {
-		throw new Error('파일 크기가 10MB 이하인 이미지를 선택해 주세요.');
-	}
+	if (contentType !== 'image/jpeg' && contentType !== 'image/png') return null;
+	if (file.size === 0) return null;
+	if (file.size > MAX_IMAGE_BYTES) return null;
 
-	const { data } = await image.createUpload({ contentType, size: file.size });
-	const expiresAt = Date.parse(data.expiresAt);
-	if (!Number.isFinite(expiresAt) || expiresAt <= Date.now()) {
-		throw new Error(EXPIRED_MESSAGE);
-	}
+	try {
+		const { data } = await image.createUpload({ contentType, size: file.size });
+		const expiresAt = Date.parse(data?.expiresAt);
+		if (!Number.isFinite(expiresAt) || !data?.uploadUrl || !data.uploadId) return null;
+		if (expiresAt <= Date.now()) return null;
 
-	const uploaded = await fetch(data.uploadUrl, {
-		method: 'PUT',
-		body: file,
-		headers: { 'Content-Type': contentType },
-	});
-	if (!uploaded.ok) throw new Error('파일을 올리지 못했어요. 다시 시도해 주세요.');
+		const uploaded = await fetch(data.uploadUrl, {
+			method: 'PUT',
+			body: file,
+			headers: { 'Content-Type': contentType },
+		});
+		if (!uploaded.ok) return null;
 
-	while (Date.now() < expiresAt) {
-		const response = await image.completeUpload(data.uploadId);
-		if (response.status === 200) {
-			const { data: completed } = (await response.json()) as ApiResponse<{ imageId: number }>;
-			return completed.imageId;
+		while (Date.now() < expiresAt) {
+			const response = await image.completeUpload(data.uploadId);
+			if (response.status === 200) {
+				const result = completedImageSchema.safeParse(await response.json());
+				if (!result.success) return null;
+				return result.data.data.imageId;
+			}
+			if (![202, 429, 503].includes(response.status)) {
+				return null;
+			}
+
+			const retryAfter = Number(response.headers.get('Retry-After'));
+			const seconds =
+				Number.isFinite(retryAfter) && retryAfter > 0
+					? retryAfter
+					: response.status === 202
+						? 1
+						: 3;
+			const delay = seconds * 1000;
+			if (Date.now() + delay >= expiresAt) return null;
+			await new Promise((resolve) => setTimeout(resolve, delay));
 		}
-
-		if (![202, 429, 503].includes(response.status)) {
-			throw new Error('이미지 업로드를 완료하지 못했어요. 다시 시도해 주세요.');
-		}
-
-		const retryAfter = Number(response.headers.get('Retry-After'));
-		const seconds =
-			Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter : response.status === 202 ? 1 : 3;
-		const delay = seconds * 1000;
-		if (Date.now() + delay >= expiresAt) throw new Error(EXPIRED_MESSAGE);
-		await new Promise((resolve) => setTimeout(resolve, delay));
+		return null;
+	} catch {
+		return null;
 	}
-	throw new Error(EXPIRED_MESSAGE);
 }

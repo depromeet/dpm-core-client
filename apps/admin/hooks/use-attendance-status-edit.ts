@@ -43,7 +43,6 @@ export const useAttendanceStatusEdit = ({
 				toast.success(successMessage);
 				setIsEditMode(false);
 			},
-			onError: () => toast.error('출석 정보 수정에 실패했습니다.'),
 		}),
 	);
 
