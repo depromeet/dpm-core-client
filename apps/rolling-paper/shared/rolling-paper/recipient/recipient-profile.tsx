@@ -29,22 +29,24 @@ export function RecipientProfile({ owner, name }: RecipientProfileProps) {
 				<Txt variant="body1" weight="semibold" className="wrap-break-word">
 					{name}
 				</Txt>
-				<Txt
-					as="span"
-					variant="body2"
-					weight="medium"
-					className="text-rp-label-night-assistive flex flex-wrap items-center gap-1.5 leading-[1.33]"
-				>
-					{cohort != null && (
-						<>
-							<span>{cohort}기</span>
-							<Separator orientation="vertical" className="bg-rp-sora-muted h-3.5" />
-						</>
-					)}
-					<span>{teamNumber == null ? '팀 미배정' : formatTeam(teamNumber)}</span>
-					<Separator orientation="vertical" className="bg-rp-sora-muted h-3.5" />
-					<span>{formatPart(part ?? null)}</span>
-				</Txt>
+				{owner.isDeeper && (
+					<Txt
+						as="span"
+						variant="body2"
+						weight="medium"
+						className="text-rp-label-night-assistive flex flex-wrap items-center gap-1.5 leading-[1.33]"
+					>
+						{cohort != null && (
+							<>
+								<span>{cohort}기</span>
+								<Separator orientation="vertical" className="bg-rp-sora-muted h-3.5" />
+							</>
+						)}
+						<span>{teamNumber == null ? '팀 미배정' : formatTeam(teamNumber)}</span>
+						<Separator orientation="vertical" className="bg-rp-sora-muted h-3.5" />
+						<span>{formatPart(part ?? null)}</span>
+					</Txt>
+				)}
 			</div>
 		</div>
 	);
