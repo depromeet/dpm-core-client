@@ -2,7 +2,7 @@
 
 import { ChevronRight } from 'lucide-react';
 import type { MemberBadgeCard, MemberManagementTotals } from '@dpm-core/api';
-import { cn } from '@dpm-core/shared';
+import { cn } from '@dpm-core/utils';
 
 interface SummaryStatProps {
 	label: string;

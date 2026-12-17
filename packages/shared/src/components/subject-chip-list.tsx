@@ -1,6 +1,7 @@
 'use client';
 
-import { cn } from '../utils/cn';
+import { cn } from '@dpm-core/utils';
+
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 
 export interface SubjectChip {

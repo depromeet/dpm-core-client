@@ -1,6 +1,6 @@
 'use client';
 
-import { cn } from '@dpm-core/shared';
+import { cn } from '@dpm-core/utils';
 
 import { OrderIcon, UnorderIcon } from '../icons';
 import type { EditorProps } from './types';

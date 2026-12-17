@@ -1,7 +1,8 @@
 'use client';
 
 import { useId, useState } from 'react';
-import { cn, Drawer, DrawerContent, DrawerDescription, DrawerTitle } from '@dpm-core/shared';
+import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from '@dpm-core/shared';
+import { cn } from '@dpm-core/utils';
 
 import {
 	type CoffeeChatRejectReason,

@@ -2,7 +2,7 @@
 
 import Image, { type StaticImageData } from 'next/image';
 import { useEffect, useRef, useState } from 'react';
-import { cn } from '@dpm-core/shared';
+import { cn } from '@dpm-core/utils';
 
 import behanceLogo from '@/assets/images/coffee-chat/links/behance.svg';
 import githubLogo from '@/assets/images/coffee-chat/links/github.svg';

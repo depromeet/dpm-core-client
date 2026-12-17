@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import { useId } from 'react';
-import { cn, toast } from '@dpm-core/shared';
+import { toast } from '@dpm-core/shared';
+import { cn } from '@dpm-core/utils';
 
 import { COFFEE_CHAT_ROUTES } from '../_lib/coffee-chat-home';
 import {

@@ -7,7 +7,6 @@ import {
 	Button,
 	Checkbox,
 	ChevronDown,
-	cn,
 	Drawer,
 	DrawerClose,
 	DrawerContent,
@@ -24,6 +23,7 @@ import {
 	Label,
 	XCircle,
 } from '@dpm-core/shared';
+import { cn } from '@dpm-core/utils';
 
 import { useCustomSearchParams } from '@/hooks/useCustomSearchParams';
 import { getAttendanceStatusLabel } from '@/lib/attendance/status';

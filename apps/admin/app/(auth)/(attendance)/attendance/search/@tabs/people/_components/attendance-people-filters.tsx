@@ -2,14 +2,8 @@
 
 import { useState } from 'react';
 import type { AttendanceMember, CohortTeam, MemberAttendanceStatus } from '@dpm-core/api';
-import {
-	Checkbox,
-	ChevronDown,
-	cn,
-	Popover,
-	PopoverContent,
-	PopoverTrigger,
-} from '@dpm-core/shared';
+import { Checkbox, ChevronDown, Popover, PopoverContent, PopoverTrigger } from '@dpm-core/shared';
+import { cn } from '@dpm-core/utils';
 
 import { AttendanceFilterPopover, RotateCwIcon } from '@/components/attendance';
 import { DebouncedSearchInput } from '@/components/debounced-search-input';

@@ -8,10 +8,9 @@ import {
 	GAInitializer,
 	getGAConfigScript,
 	getGAScriptSrc,
-	parseAppPlatform,
-	parseSafeAreaInsets,
 	Toaster,
 } from '@dpm-core/shared';
+import { parseAppPlatform, parseSafeAreaInsets } from '@dpm-core/webview';
 
 import { NotificationNavigation } from '@/components/notification-navigation';
 import { configureApiTokenProvider } from '@/lib/api-setup';

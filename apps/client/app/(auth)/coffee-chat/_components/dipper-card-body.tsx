@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import type { ReactNode } from 'react';
-import { cn } from '@dpm-core/shared';
+import { cn } from '@dpm-core/utils';
 
 import noHistoryLatte from '@/assets/images/coffee-chat/no-history-latte.svg';
 import { ClockIcon, QuoteIcon } from '@/components/coffee-chat/icons';

@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import type { Part } from '@dpm-core/api';
-import { cn } from '@dpm-core/shared';
+import { cn } from '@dpm-core/utils';
 
 import { cohort } from '@/constants/cohort';
 import { getMemberPartLabel } from '@/lib/member/part';

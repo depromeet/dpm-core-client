@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { ChevronUp } from 'lucide-react';
-import { cn } from '@dpm-core/shared';
+import { cn } from '@dpm-core/utils';
 
 const scrollToTop = () => {
 	window.scrollTo({ top: 0, behavior: 'smooth' });

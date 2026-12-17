@@ -1,5 +1,5 @@
 import { headers } from 'next/headers';
-import { type DPMAppInfo, parseAppPlatform, parseSafeAreaInsets } from '@dpm-core/shared';
+import { type DPMAppInfo, parseAppPlatform, parseSafeAreaInsets } from '@dpm-core/webview';
 
 export async function getAppConfig(): Promise<DPMAppInfo> {
 	const headersList = await headers();

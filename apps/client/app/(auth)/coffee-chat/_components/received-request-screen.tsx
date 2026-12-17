@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
-import { ChevronLeft, cn, toast } from '@dpm-core/shared';
+import { ChevronLeft, toast } from '@dpm-core/shared';
+import { cn } from '@dpm-core/utils';
 
 import { ClockIcon, MapPinIcon } from '@/components/coffee-chat/icons';
 import { PartSymbol } from '@/components/coffee-chat/part-symbol';

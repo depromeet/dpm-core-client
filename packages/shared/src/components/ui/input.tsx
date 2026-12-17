@@ -1,7 +1,6 @@
 import type * as React from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
-
-import { cn } from '../../utils/cn';
+import { cn } from '@dpm-core/utils';
 
 const inputVariants = cva(
 	'transition-color flex h-12 w-full min-w-0 rounded-lg border border-transparent p-4 text-body2 font-medium outline-none placeholder:text-label-assistive focus:border-gray-900 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-40 aria-invalid:border-red-400',

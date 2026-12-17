@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { cn } from '@dpm-core/shared';
+import { cn } from '@dpm-core/utils';
 
 import { CohortManagement } from './CohortManagement';
 import { PermissionManagement } from './PermissionManagement';

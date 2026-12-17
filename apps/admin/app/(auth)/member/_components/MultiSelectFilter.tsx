@@ -2,13 +2,13 @@
 
 import { useState } from 'react';
 import {
-	cn,
 	FilterDropdown,
 	FilterPopover,
 	Popover,
 	PopoverContent,
 	PopoverTrigger,
 } from '@dpm-core/shared';
+import { cn } from '@dpm-core/utils';
 
 import { formatFilterLabel } from '../_lib/format-filter-label';
 

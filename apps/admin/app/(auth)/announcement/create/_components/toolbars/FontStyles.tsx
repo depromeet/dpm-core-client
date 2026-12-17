@@ -1,6 +1,6 @@
 'use client';
 
-import { cn } from '@dpm-core/shared';
+import { cn } from '@dpm-core/utils';
 
 import { BoldIcon, ItalicIcon, UnderlineIcon } from '../icons';
 import type { EditorProps } from './types';

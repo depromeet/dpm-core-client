@@ -1,4 +1,4 @@
-import { cn } from '../../utils/cn';
+import { cn } from '@dpm-core/utils';
 
 function Skeleton({ className, ...props }: React.ComponentProps<'div'>) {
 	return (

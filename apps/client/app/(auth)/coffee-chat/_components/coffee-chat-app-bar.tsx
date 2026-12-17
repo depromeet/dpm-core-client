@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { cn } from '@dpm-core/shared';
+import { cn } from '@dpm-core/utils';
 
 import { MyCoffeeChatIcon, NotificationIcon } from '@/components/coffee-chat/icons';
 

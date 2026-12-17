@@ -1,7 +1,8 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { ChevronLeft, cn } from '@dpm-core/shared';
+import { ChevronLeft } from '@dpm-core/shared';
+import { cn } from '@dpm-core/utils';
 
 import { APPLY_STEP_COUNT } from '../_lib/apply';
 

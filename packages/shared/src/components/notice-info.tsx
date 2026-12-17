@@ -1,4 +1,5 @@
-import { cn } from '../utils/cn';
+import { cn } from '@dpm-core/utils';
+
 import { NoticeTag } from './notice-tag';
 
 type NoticeTagType = 'default' | 'assignment' | 'individual' | 'team' | 'etc';

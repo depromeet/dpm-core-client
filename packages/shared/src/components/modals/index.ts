@@ -1,3 +1,2 @@
-export * from './submission-status-modal';
-export * from './temp-load-modal';
-export * from './temp-save-modal';
+export { SubmissionStatusModal } from './submission-status-modal';
+export type { SubmissionStatus } from './submission-status-modal';

@@ -1,7 +1,7 @@
 'use client';
 
 import { type UIEvent, useState } from 'react';
-import { cn } from '@dpm-core/shared';
+import { cn } from '@dpm-core/utils';
 
 import type { CoffeeChatHeroCard, UpcomingCoffeeChat } from '../_lib/coffee-chat-home';
 import {

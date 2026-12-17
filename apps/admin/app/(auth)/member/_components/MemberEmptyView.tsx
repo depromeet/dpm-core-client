@@ -1,5 +1,5 @@
 import { Asterisk } from 'lucide-react';
-import { cn } from '@dpm-core/shared';
+import { cn } from '@dpm-core/utils';
 
 interface MemberEmptyViewProps {
 	className?: string;

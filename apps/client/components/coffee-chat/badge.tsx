@@ -1,5 +1,5 @@
 import type { ComponentProps } from 'react';
-import { cn } from '@dpm-core/shared';
+import { cn } from '@dpm-core/utils';
 
 export type BadgeTone = 'neutral' | 'info' | 'success' | 'warning' | 'danger';
 export type BadgeIcon = 'check' | 'x' | 'minus' | 'dot';

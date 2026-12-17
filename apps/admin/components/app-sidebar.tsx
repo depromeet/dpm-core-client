@@ -10,7 +10,6 @@ import {
 	Button,
 	ChevronDown,
 	ChevronRight,
-	cn,
 	Dialog,
 	DialogClose,
 	DialogContent,
@@ -42,6 +41,7 @@ import {
 	TextLogo,
 	useIsTablet,
 } from '@dpm-core/shared';
+import { cn } from '@dpm-core/utils';
 
 import { VocBanner } from '@/app/(auth)/(home)/_components/voc-banner';
 import { cohort } from '@/constants/cohort';
