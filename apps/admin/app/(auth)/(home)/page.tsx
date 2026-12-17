@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { AppLayout, ChevronRight, GAPageTracker } from '@dpm-core/shared';
+import { GAPageTracker } from '@dpm-core/analytics';
+import { AppLayout, ChevronRight } from '@dpm-core/shared';
 
 import { Section } from '@/components/section';
 
