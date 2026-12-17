@@ -4,15 +4,9 @@ import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion, useIsPresent, useReducedMotion } from 'motion/react';
 import { type AttendanceStatus, attendance } from '@dpm-core/api';
-import {
-	ATTENDANCE_LABEL_MAP,
-	ATTENDANCE_STATUS_OPTIONS,
-	Button,
-	ToggleGroup,
-	ToggleGroupItem,
-	XIcon,
-} from '@dpm-core/shared';
+import { Button, ToggleGroup, ToggleGroupItem, XIcon } from '@dpm-core/shared';
 
+import { ATTENDANCE_LABEL_MAP, ATTENDANCE_STATUS_OPTIONS } from '@/constants/attendance';
 import { toast } from '@/lib/toast';
 import { ATTENDANCE_QUERY_KEY } from '@/remotes/queries/attendance';
 import { invalidateMemberManagement } from '@/remotes/queries/member';
