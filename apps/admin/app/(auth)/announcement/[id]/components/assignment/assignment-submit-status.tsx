@@ -1,9 +1,8 @@
 import type React from 'react';
+import { SubmitCompleted, SubmitLate, SubmitNotSubmitted, SubmitPending } from '@dpm-core/shared';
 import { cn } from '@dpm-core/utils';
 
-import { SubmitCompleted, SubmitLate, SubmitNotSubmitted, SubmitPending } from './icons';
-
-export type SubmitStatus = 'pending' | 'completed' | 'late' | 'not-submitted';
+import type { SubmitStatus } from '../../types';
 
 interface AssignmentSubmitStatusProps {
 	status: SubmitStatus;

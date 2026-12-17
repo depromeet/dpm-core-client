@@ -41,4 +41,4 @@ function useComposedRefs<T>(...refs: PossibleRef<T>[]): React.RefCallback<T> {
 	return composedRef;
 }
 
-export { composeRefs, useComposedRefs };
+export { useComposedRefs };

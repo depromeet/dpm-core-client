@@ -6,10 +6,11 @@ import { ErrorBoundary } from '@suspensive/react';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import dayjs from 'dayjs';
 import { GAPageTracker } from '@dpm-core/analytics';
-import { CopyButton, useIsMobile } from '@dpm-core/shared';
+import { CopyButton } from '@dpm-core/shared';
 
 import { ErrorBox } from '@/components/error-box';
 import { LoadingBox } from '@/components/loading-box';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { formatISOStringHHMM, formatISOStringToFullDateString } from '@/lib/date';
 import { getSessionDetailQuery } from '@/remotes/queries/session';
 

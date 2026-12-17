@@ -1,9 +1,9 @@
 'use client';
 
 import React, { type RefObject, useLayoutEffect, useRef, useState } from 'react';
+import { createContext } from '@dpm-core/shared';
 
-import { useComposedRefs } from '../hooks/use-compose-refs';
-import { createContext } from './create-context';
+import { useComposedRefs } from '@/hooks/use-compose-refs';
 
 type AppShellContextType = {
 	ref: RefObject<HTMLElement | null>;

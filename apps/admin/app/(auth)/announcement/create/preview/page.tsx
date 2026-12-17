@@ -2,8 +2,9 @@
 
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { AppLayout, Button, ChevronLeft } from '@dpm-core/shared';
+import { Button, ChevronLeft } from '@dpm-core/shared';
 
+import { AppLayout } from '@/components/app-layout';
 import { Section } from '@/components/section';
 import { formatDateWithDay } from '@/lib/date';
 

@@ -1,20 +1,20 @@
 'use client';
 
 import { X } from 'lucide-react';
-
-import { IconButton } from '../icon-button';
-import { Button } from '../ui/button';
 import {
+	IconButton,
+	Button,
 	Dialog,
 	DialogContent,
 	DialogDescription,
 	DialogFooter,
 	DialogHeader,
 	DialogTitle,
-} from '../ui/dialog';
-import { ToggleGroup, ToggleGroupItem } from '../ui/toggle-group';
+	ToggleGroup,
+	ToggleGroupItem,
+} from '@dpm-core/shared';
 
-export type SubmissionStatus = 'pending' | 'not_submitted' | 'late' | 'completed';
+import type { SubmissionStatus } from '../../types';
 
 const statusOptions = [
 	{ value: 'pending', label: '확인 전' },
