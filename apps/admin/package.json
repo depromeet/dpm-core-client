@@ -13,6 +13,7 @@
 		"clean": "rm -rf .turbo && rm -rf node_modules && rm -rf .next"
 	},
 	"dependencies": {
+		"@dpm-core/analytics": "workspace:*",
 		"@dpm-core/api": "workspace:*",
 		"@dpm-core/clarity": "workspace:*",
 		"@dpm-core/shared": "workspace:*",

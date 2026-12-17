@@ -1,4 +1,4 @@
-import { GA_ID } from '../../constants/google-analytics';
+import { GA_ID } from './ga-id';
 
 export const getGAScriptSrc = () => `https://www.googletagmanager.com/gtag/js?id=${GA_ID}`;
 

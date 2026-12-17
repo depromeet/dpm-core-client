@@ -39,6 +39,9 @@ importers:
 
   apps/admin:
     dependencies:
+      '@dpm-core/analytics':
+        specifier: workspace:*
+        version: link:../../packages/analytics
       '@dpm-core/api':
         specifier: workspace:*
         version: link:../../packages/api
@@ -163,6 +166,9 @@ importers:
 
   apps/client:
     dependencies:
+      '@dpm-core/analytics':
+        specifier: workspace:*
+        version: link:../../packages/analytics
       '@dpm-core/api':
         specifier: workspace:*
         version: link:../../packages/api
@@ -476,6 +482,25 @@ importers:
         specifier: ^5
         version: 5.9.3
 
+  packages/analytics:
+    dependencies:
+      react:
+        specifier: ^19.0.1
+        version: 19.1.0
+      react-ga4:
+        specifier: ^2.1.0
+        version: 2.1.0
+    devDependencies:
+      '@dpm-core/typescript-config':
+        specifier: workspace:*
+        version: link:../typescript-config
+      '@types/react':
+        specifier: ^19
+        version: 19.1.17
+      typescript:
+        specifier: ^5
+        version: 5.9.3
+
   packages/api:
     dependencies:
       '@dpm-core/shared':
@@ -591,9 +616,6 @@ importers:
       react-dom:
         specifier: ^19.0.1
         version: 19.1.0(react@19.1.0)
-      react-ga4:
-        specifier: ^2.1.0
-        version: 2.1.0
       react-hook-form:
         specifier: ^7.60.0
         version: 7.71.2(react@19.1.0)

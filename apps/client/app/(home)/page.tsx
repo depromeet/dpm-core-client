@@ -5,7 +5,7 @@ import {
 	HydrationBoundary,
 	QueryClient,
 } from '@tanstack/react-query';
-import { GAPageTracker } from '@dpm-core/shared';
+import { GAPageTracker } from '@dpm-core/analytics';
 
 import { LastLoginRecorder } from '@/components/last-login-recorder';
 import { LoginReturnToRedirect } from '@/components/login-return-to-redirect';

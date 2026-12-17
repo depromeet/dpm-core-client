@@ -8,7 +8,6 @@ export * from './components/error-state';
 export * from './components/filter-chip';
 export * from './components/filter-dropdown';
 export * from './components/filter-popover';
-export * from './components/google-analytics';
 export * from './components/icon-button';
 export * from './components/icons';
 export * from './components/image-preview';
@@ -57,13 +56,11 @@ export * from './components/ui/toggle-group';
 export * from './components/ui/tooltip';
 // Constants
 export * from './constants/attendance';
-export * from './constants/google-analytics';
 // Hooks
 export * from './hooks';
 // Layout
 export * from './layout/app-layout';
 // Utils
-export * from './utils/google-analytics';
 export * from './utils/logger';
 // Variants
 export * from './variants';

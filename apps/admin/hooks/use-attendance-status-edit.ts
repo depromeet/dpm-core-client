@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { gaTrackAttendanceOverride } from '@dpm-core/analytics';
 import type { AttendanceStatus } from '@dpm-core/api';
-import { gaTrackAttendanceOverride } from '@dpm-core/shared';
 
 import { toast } from '@/lib/toast';
 import { modifyAttendanceStatusOptions } from '@/remotes/mutations/attendance';
