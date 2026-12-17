@@ -12,9 +12,9 @@ import {
 	DrawerTitle,
 	Input,
 	toast,
-	useAppShell,
 } from '@dpm-core/shared';
 
+import { useAppShell } from '@/components/app-shell-provider';
 import { updateMyProfileMutationOptions } from '@/remotes/mutations/member';
 import { getMyMemberInfoQuery, getMyProfileQuery } from '@/remotes/queries/member';
 

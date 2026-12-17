@@ -1,9 +1,8 @@
 'use client';
 
 import type React from 'react';
+import { Avatar, AvatarFallback, AvatarImage } from '@dpm-core/shared';
 import { cn } from '@dpm-core/utils';
-
-import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 
 export interface MemberProfileProps extends React.HTMLAttributes<HTMLDivElement> {
 	name: string;

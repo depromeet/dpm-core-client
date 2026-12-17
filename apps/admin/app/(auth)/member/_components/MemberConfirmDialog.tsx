@@ -7,9 +7,9 @@ import {
 	DialogDescription,
 	DialogHeader,
 	DialogTitle,
-	type SubjectChip,
-	SubjectChipList,
 } from '@dpm-core/shared';
+
+import { type SubjectChip, SubjectChipList } from './subject-chip-list';
 
 interface DialogAction {
 	label: string;

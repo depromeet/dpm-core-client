@@ -2,9 +2,9 @@
 
 import type React from 'react';
 import { Monitor } from 'lucide-react';
-import { useIsMobile } from '@dpm-core/shared';
 
 import { AppHeader } from '@/components/app-header';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 /**
  * 멤버 관리는 여러 컬럼을 한눈에 보고 고치는 화면이라 데스크톱에서만 쓴다.

@@ -2,8 +2,10 @@
 
 import type React from 'react';
 import { ChevronLeft } from 'lucide-react';
-import { Button, IconButton, type Profile, ProfileStack } from '@dpm-core/shared';
+import { Button, IconButton } from '@dpm-core/shared';
 import { cn } from '@dpm-core/utils';
+
+import { type Profile, ProfileStack } from './profile-stack';
 
 export interface NoticeDetailHeaderProps extends React.HTMLAttributes<HTMLDivElement> {
 	title: string;
