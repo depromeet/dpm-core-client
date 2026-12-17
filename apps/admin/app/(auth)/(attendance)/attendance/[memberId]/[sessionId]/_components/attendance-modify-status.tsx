@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import * as RadioGroup from '@radix-ui/react-radio-group';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { gaTrackAttendanceOverride } from '@dpm-core/analytics';
 import type { AttendanceMember, AttendanceStatus } from '@dpm-core/api';
 import {
 	ATTENDANCE_STATUS_OPTIONS,
@@ -14,7 +15,6 @@ import {
 	DrawerHeader,
 	DrawerTitle,
 	DrawerTrigger,
-	gaTrackAttendanceOverride,
 	toast,
 } from '@dpm-core/shared';
 

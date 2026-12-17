@@ -3,7 +3,8 @@
 import { useEffect } from 'react';
 import { ErrorBoundary, Suspense } from '@suspensive/react';
 import { useSuspenseQuery } from '@tanstack/react-query';
-import { Aesterisk, gaTrackHomeEnter, Skeleton } from '@dpm-core/shared';
+import { gaTrackHomeEnter } from '@dpm-core/analytics';
+import { Aesterisk, Skeleton } from '@dpm-core/shared';
 
 import { Empty, EmptyHeader, EmptyTitle } from '@/components/empty';
 import { showAttendanceBanner } from '@/lib/attendance/banner';

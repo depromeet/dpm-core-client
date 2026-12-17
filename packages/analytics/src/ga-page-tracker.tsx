@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 
-import { gaTrackHomeEnter, gaTrackSessionEnter } from '../../utils/google-analytics';
+import { gaTrackHomeEnter, gaTrackSessionEnter } from './events';
 
 interface GAPageTrackerProps {
 	type: 'home' | 'session' | 'session-detail';
@@ -26,5 +26,5 @@ export const GAPageTracker = ({ type, sessionId }: GAPageTrackerProps) => {
 		}
 	}, [type, sessionId]);
 
-	return null; // 렌더링하지 않는 GA 트래킹 전용 컴포넌트
+	return null;
 };

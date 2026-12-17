@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
-import { gaTrackMyPageEnter } from '@dpm-core/shared';
+import { gaTrackMyPageEnter } from '@dpm-core/analytics';
 
 export const MyPageTracker = () => {
 	useEffect(() => {
