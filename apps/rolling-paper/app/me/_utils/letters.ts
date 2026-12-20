@@ -29,6 +29,7 @@ export interface InboxLetter {
 	message: string;
 	isSecret: boolean;
 	isPending: boolean;
+	giftToken: string | null;
 	isFirstGiftReply: boolean;
 	isNew: boolean;
 	isReply: boolean;
@@ -71,6 +72,7 @@ export function toInboxLetter(letter: ReceivedRollingPaper | SentLetter): InboxL
 	return {
 		id: isPending ? letter.giftId : letter.rollingPaperId,
 		isPending,
+		giftToken: isPending ? letter.token : null,
 		isFirstGiftReply: isReceived && letter.fromGift && !letter.hasReplied,
 		counterpartName: counterpartName ?? '알 수 없는 사용자',
 		authorMemberId: canLinkAuthor ? memberId : null,

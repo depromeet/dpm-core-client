@@ -154,5 +154,6 @@ export interface GiftPreviewResponse {
 
 export interface PendingRollingPaper extends Omit<MyRollingPaperItem, 'rollingPaperId'> {
 	giftId: number;
+	token: string;
 	recipientName: string;
 }

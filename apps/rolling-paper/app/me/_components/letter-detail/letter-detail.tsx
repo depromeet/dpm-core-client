@@ -4,6 +4,7 @@ import { toast, Txt } from '@depromeet/dpm-system';
 
 import { Button } from '@/shared/components/ui';
 import { CLARITY_ACTION_ID } from '@/shared/constants';
+import { isGiftToken, useLetterShare } from '@/shared/invitation';
 import { useClarity } from '@/shared/providers';
 import { LetterDetail, MemberRouteFrom } from '@/shared/rolling-paper';
 
@@ -24,6 +25,22 @@ interface InboxLetterDetailProps {
 	memberName?: string;
 	canViewMemberProfiles: boolean;
 	onCloseComplete: () => void;
+}
+
+function ReshareGiftButton({ token, senderName }: { token: string; senderName: string }) {
+	const { share, isSharing, isAppSessionReady } = useLetterShare();
+
+	return (
+		<Button
+			type="button"
+			variant="gradient"
+			className="pointer-events-auto w-full"
+			disabled={isSharing || !isAppSessionReady}
+			onClick={() => share({ token, senderName })}
+		>
+			링크 다시 공유하기
+		</Button>
+	);
 }
 
 export function InboxLetterDetail({
@@ -93,14 +110,19 @@ export function InboxLetterDetail({
 			}
 		>
 			{letter.isPending ? (
-				<div className="flex flex-col items-center gap-5 text-center text-white motion-safe:transition-opacity motion-safe:duration-60 motion-safe:group-data-[state=closed]:opacity-0">
+				<div className="flex w-full flex-col items-center gap-5 text-center text-white motion-safe:transition-opacity motion-safe:duration-60 motion-safe:group-data-[state=closed]:opacity-0">
 					<div className="flex flex-col gap-0.5">
 						<Txt variant="title2" weight="bold">
 							친구를 기다리고 있어요
 						</Txt>
 						<Txt variant="body2">친구가 링크로 들어오면 바로 도착해요.</Txt>
 					</div>
-					<HidePendingDialog giftId={letter.id} onHide={() => setOpen(false)} />
+					<div className="flex w-full flex-col items-center gap-4">
+						{letter.giftToken && isGiftToken(letter.giftToken) ? (
+							<ReshareGiftButton token={letter.giftToken} senderName={memberName} />
+						) : null}
+						<HidePendingDialog giftId={letter.id} onHide={() => setOpen(false)} />
+					</div>
 				</div>
 			) : null}
 			{isReceived ? (
