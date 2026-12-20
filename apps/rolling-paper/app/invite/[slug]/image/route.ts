@@ -1,5 +1,6 @@
-import { getInvitationPreview } from '../_utils/get-invitation-preview';
-import { createInvitationImage } from './invitation-image';
+import { createInvitationImage } from '@/shared/invitation/server';
+
+import { getInvitationPreview } from '../_utils';
 
 interface RouteContext {
 	params: Promise<{ slug: string }>;

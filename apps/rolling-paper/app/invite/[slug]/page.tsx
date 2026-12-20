@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { cookies, headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 
-import { accessCookieName, refreshCookieName } from '@/shared/api/session-cookie';
+import { accessCookieName, refreshCookieName } from '@/shared/api';
 import { Snowfall } from '@/shared/components';
 import {
 	getInvitationImagePath,
@@ -10,12 +10,12 @@ import {
 	invitationImageSize,
 	invitationShareMessage,
 } from '@/shared/invitation';
+import { getRequestOrigin } from '@/shared/invitation/server';
 import { AppLayout, AppLayoutContent } from '@/shared/layout';
-import { parseDPMAppUserAgent } from '@/shared/webview/browser';
+import { parseDPMAppUserAgent } from '@/shared/webview';
 
-import { getRequestOrigin } from '../request-origin';
 import { InvitationPage, SelfInvitationRedirect } from './_components';
-import { getInvitationPreview } from './_utils/get-invitation-preview';
+import { getInvitationPreview } from './_utils';
 
 interface PageProps {
 	params: Promise<{ slug: string }>;

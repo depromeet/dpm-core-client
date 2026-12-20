@@ -1,6 +1,7 @@
 import { toast } from '@depromeet/dpm-system';
 
 import { env } from '../config';
+import { getGiftTokenFromPath } from '../invitation/paths';
 import { saveSignupSource } from '../rolling-paper';
 
 const returnPathKey = 'rolling-paper:kakao-return-path';
@@ -25,7 +26,7 @@ export function consumeKakaoLoginReturnPath() {
 		const path = sessionStorage.getItem(returnPathKey);
 		sessionStorage.removeItem(returnPathKey);
 
-		if (path === '/') {
+		if (path === '/' || (path && getGiftTokenFromPath(path))) {
 			return path;
 		}
 

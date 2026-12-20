@@ -5,6 +5,8 @@ export const errorScreens = new Map([
 	['/members/[memberId]/write', '편지 작성'],
 	['/me', '내 롤링페이퍼'],
 	['/me/reply/[rollingPaperId]', '답장 작성'],
+	['/invite/write', '편지 작성'],
+	['/gift/[token]', '동봉 초대장'],
 	['/invite/[slug]', '초대장'],
 	['/invite/[slug]/rolling-papers', '롤링페이퍼 목록'],
 	['/invite/[slug]/rolling-papers/write', '편지 작성'],
@@ -14,12 +16,15 @@ export const errorScreens = new Map([
 ]);
 
 export function getErrorRoute(pathname: string) {
-	const route =
-		pathname
-			.replace(/\/+$/, '')
-			.replace(/^\/invite\/[^/]+/, '/invite/[slug]')
-			.replace(/^\/members\/[^/]+/, '/members/[memberId]')
-			.replace(/^\/me\/reply\/[^/]+/, '/me/reply/[rollingPaperId]') || '/';
+	const normalized = pathname.replace(/\/+$/, '') || '/';
+	if (errorScreens.has(normalized)) {
+		return normalized;
+	}
+	const route = normalized
+		.replace(/^\/gift\/[^/]+/, '/gift/[token]')
+		.replace(/^\/invite\/[^/]+/, '/invite/[slug]')
+		.replace(/^\/members\/[^/]+/, '/members/[memberId]')
+		.replace(/^\/me\/reply\/[^/]+/, '/me/reply/[rollingPaperId]');
 
 	return errorScreens.has(route) ? route : undefined;
 }

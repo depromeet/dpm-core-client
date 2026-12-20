@@ -2,20 +2,28 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ImageResponse } from 'next/og';
 
-import { invitationImageSize } from '@/shared/invitation';
+import { invitationImageSize } from '../invitation';
 
 const { width, height } = invitationImageSize;
 const textWidth = 458;
 const titleFontSize = 52;
 const fontFamily = 'Pretendard';
-const fontDirectory = join(process.cwd(), '../client/assets/fonts/pretendard');
-const assets = Promise.all([
-	readFile(join(process.cwd(), 'app/invite/[slug]/image/_assets/invitation-background.png')),
-	readFile(join(fontDirectory, 'Pretendard-Bold.woff')),
-	readFile(join(fontDirectory, 'Pretendard-Medium.woff')),
-]);
 
-export async function createInvitationImage(name: string | null) {
+function loadImageAssets() {
+	return Promise.all([
+		readFile(join(process.cwd(), 'shared/invitation/server/assets/invitation-background.png')),
+		readFile(join(process.cwd(), '../client/assets/fonts/pretendard/Pretendard-Bold.woff')),
+		readFile(join(process.cwd(), '../client/assets/fonts/pretendard/Pretendard-Medium.woff')),
+	]);
+}
+
+let assets: ReturnType<typeof loadImageAssets> | undefined;
+
+export async function createInvitationImage(
+	name: string | null,
+	type: 'invite' | 'gift' = 'invite',
+) {
+	assets ??= loadImageAssets();
 	const [background, bold, medium] = await assets;
 	const title = name ? `${name}님의` : '초대장이 왔어요';
 	const nameFontSize = Math.max(
@@ -84,8 +92,10 @@ export async function createInvitationImage(name: string | null) {
 						lineHeight: '40px',
 					}}
 				>
-					<div>올해가 가기 전 말하지 못한</div>
-					<div>따뜻한 마음을 전해보세요</div>
+					<div>
+						{type === 'gift' ? '가입하면 바로 열어볼 수 있어요' : '올해가 가기 전 말하지 못한'}
+					</div>
+					<div>{type === 'gift' ? '지금 확인해보세요' : '따뜻한 마음을 전해보세요'}</div>
 				</div>
 			</div>
 		</div>,
