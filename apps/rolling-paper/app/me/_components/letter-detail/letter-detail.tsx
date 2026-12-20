@@ -92,13 +92,11 @@ export function InboxLetterDetail({
 			}
 		>
 			{letter.isPending ? (
-				<div className="flex flex-col items-center gap-1 text-center motion-safe:transition-opacity motion-safe:duration-60 motion-safe:group-data-[state=closed]:opacity-0">
-					<Txt variant="body1" weight="semibold">
+				<div className="flex flex-col items-center gap-0.5 text-center text-white motion-safe:transition-opacity motion-safe:duration-60 motion-safe:group-data-[state=closed]:opacity-0">
+					<Txt variant="title2" weight="bold">
 						친구를 기다리고 있어요
 					</Txt>
-					<Txt variant="body2" className="text-rp-label-night-assistive">
-						친구가 링크로 들어오면 바로 도착해요
-					</Txt>
+					<Txt variant="body2">친구가 링크로 들어오면 바로 도착해요.</Txt>
 				</div>
 			) : null}
 			{isReceived ? (
