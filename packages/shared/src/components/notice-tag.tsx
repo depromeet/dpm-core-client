@@ -2,7 +2,7 @@
 
 import type React from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
-import { cn } from '@dpm-core/utils';
+import { cn } from '@dpm-core/utils/cn';
 
 const noticeTagVariants = cva(
 	'inline-flex items-center justify-center overflow-hidden rounded px-[5px] py-[3px] text-caption1 font-semibold',

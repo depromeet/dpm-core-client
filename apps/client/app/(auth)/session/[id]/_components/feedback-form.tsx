@@ -22,7 +22,7 @@ import {
 	DialogTitle,
 	FilterChip,
 } from '@dpm-core/shared';
-import { cn } from '@dpm-core/utils';
+import { cn } from '@dpm-core/utils/cn';
 
 import { SafeAreaAppLayout } from '@/components/app-layout';
 import { CLARITY_ACTION_ID } from '@/constants/clarity';

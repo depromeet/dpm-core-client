@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { AttendanceSession } from '@dpm-core/api';
 import { Calender, Clock } from '@dpm-core/shared';
-import { formatDotFullDate, formatTimeOnly } from '@dpm-core/utils';
+import { formatDotFullDate, formatTimeOnly } from '@dpm-core/utils/date';
 
 import AttendanceStatusLabel from '@/components/attendance/AttendanceStatusLabel';
 

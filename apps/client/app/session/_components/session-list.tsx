@@ -9,7 +9,7 @@ import { HTTPError } from 'ky';
 import { Virtuoso } from 'react-virtuoso';
 import type { SessionListItem } from '@dpm-core/api';
 import { Aesterisk, Button, Calender, Clock } from '@dpm-core/shared';
-import { formatDotFullDate } from '@dpm-core/utils';
+import { formatDotFullDate } from '@dpm-core/utils/date';
 
 import { Empty, EmptyHeader, EmptyTitle } from '@/components/empty';
 import { ErrorBox } from '@/components/error-box';

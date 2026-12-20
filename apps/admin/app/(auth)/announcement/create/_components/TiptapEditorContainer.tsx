@@ -1,6 +1,6 @@
 'use client';
 
-import { cn } from '@dpm-core/utils';
+import { cn } from '@dpm-core/utils/cn';
 
 import { TiptapEditor, useTiptapEditor } from './TiptapEditor';
 import { TiptapEditorSkeleton } from './TiptapEditorSkeleton';

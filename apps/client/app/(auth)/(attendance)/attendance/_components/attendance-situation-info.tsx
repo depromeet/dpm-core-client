@@ -1,7 +1,7 @@
 import { Fragment } from 'react';
 import type { MyAttendanceResponse } from '@dpm-core/api';
 import { Badge, Divider } from '@dpm-core/shared';
-import { cn } from '@dpm-core/utils';
+import { cn } from '@dpm-core/utils/cn';
 
 interface AttendanceMeInfoProps {
 	member: MyAttendanceResponse['member'];

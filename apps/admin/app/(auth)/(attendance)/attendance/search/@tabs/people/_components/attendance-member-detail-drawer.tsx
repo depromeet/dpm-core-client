@@ -27,7 +27,8 @@ import {
 	TooltipTrigger,
 	XCircle,
 } from '@dpm-core/shared';
-import { cn, formatDotFullDate, formatKoreanDate, formatTimeOnly } from '@dpm-core/utils';
+import { cn } from '@dpm-core/utils/cn';
+import { formatDotFullDate, formatKoreanDate, formatTimeOnly } from '@dpm-core/utils/date';
 
 import { AttendanceStatusLabel, EvidencePreview, Profile } from '@/components/attendance';
 import { ErrorBox } from '@/components/error-box';

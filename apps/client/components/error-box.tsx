@@ -2,7 +2,7 @@
 
 import type { ComponentProps } from 'react';
 import type { ErrorBoundaryFallbackProps } from '@suspensive/react';
-import { cn } from '@dpm-core/utils';
+import { cn } from '@dpm-core/utils/cn';
 
 interface ErrorBoxProps extends ComponentProps<'div'> {
 	onReset?: () => void;

@@ -3,7 +3,7 @@
 import type * as React from 'react';
 import * as AccordionPrimitive from '@radix-ui/react-accordion';
 import { motion } from 'motion/react';
-import { cn } from '@dpm-core/utils';
+import { cn } from '@dpm-core/utils/cn';
 
 import { ChevronDown } from '../icons';
 

@@ -2,7 +2,7 @@
 
 import type React from 'react';
 import * as CheckboxPrimitive from '@radix-ui/react-checkbox';
-import { cn } from '@dpm-core/utils';
+import { cn } from '@dpm-core/utils/cn';
 
 export const FilterChip = ({
 	className,

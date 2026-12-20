@@ -13,7 +13,8 @@ import {
 	DropdownMenuTrigger,
 	TableCheckbox,
 } from '@dpm-core/shared';
-import { cn, formatTimeOnly } from '@dpm-core/utils';
+import { cn } from '@dpm-core/utils/cn';
+import { formatTimeOnly } from '@dpm-core/utils/date';
 
 import { AttendanceStatusLabel, EmptyView, Profile } from '@/components/attendance';
 import { toast } from '@/lib/toast';

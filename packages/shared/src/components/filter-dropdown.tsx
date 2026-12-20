@@ -2,7 +2,7 @@
 
 import type React from 'react';
 import { ChevronDown } from 'lucide-react';
-import { cn } from '@dpm-core/utils';
+import { cn } from '@dpm-core/utils/cn';
 
 export interface FilterDropdownProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 	label: string;

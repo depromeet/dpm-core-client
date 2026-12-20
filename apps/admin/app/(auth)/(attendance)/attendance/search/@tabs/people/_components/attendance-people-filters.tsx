@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import type { AttendanceMember, CohortTeam, MemberAttendanceStatus } from '@dpm-core/api';
 import { Checkbox, ChevronDown, Popover, PopoverContent, PopoverTrigger } from '@dpm-core/shared';
-import { cn } from '@dpm-core/utils';
+import { cn } from '@dpm-core/utils/cn';
 
 import { AttendanceFilterPopover, RotateCwIcon } from '@/components/attendance';
 import { DebouncedSearchInput } from '@/components/debounced-search-input';

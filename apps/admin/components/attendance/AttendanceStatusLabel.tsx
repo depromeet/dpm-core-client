@@ -1,6 +1,6 @@
 import type { AttendanceStatus } from '@dpm-core/api';
 import { ATTENDANCE_STATUS_MAP } from '@dpm-core/shared';
-import { cn } from '@dpm-core/utils';
+import { cn } from '@dpm-core/utils/cn';
 
 interface AttendanceLabelProps extends React.ComponentProps<'span'> {
 	status: AttendanceStatus;

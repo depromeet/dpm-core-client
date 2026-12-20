@@ -1,6 +1,6 @@
 'use client';
 
-import { cn } from '@dpm-core/utils';
+import { cn } from '@dpm-core/utils/cn';
 
 import { ToggleGroup, ToggleGroupItem } from './ui/toggle-group';
 

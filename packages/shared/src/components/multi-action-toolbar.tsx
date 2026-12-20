@@ -1,7 +1,7 @@
 'use client';
 
 import type React from 'react';
-import { cn } from '@dpm-core/utils';
+import { cn } from '@dpm-core/utils/cn';
 
 import { Button } from './ui/button';
 

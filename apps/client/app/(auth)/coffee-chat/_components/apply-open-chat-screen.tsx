@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useId } from 'react';
 import { toast } from '@dpm-core/shared';
-import { cn } from '@dpm-core/utils';
+import { cn } from '@dpm-core/utils/cn';
 
 import { isOpenChatUrl } from '../_lib/apply';
 import { COFFEE_CHAT_ROUTES } from '../_lib/coffee-chat-home';

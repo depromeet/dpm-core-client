@@ -1,4 +1,4 @@
-import { cn } from '@dpm-core/utils';
+import { cn } from '@dpm-core/utils/cn';
 
 export const Section = ({ className, children, ...props }: React.ComponentProps<'section'>) => {
 	return (

@@ -1,6 +1,6 @@
 import { type ComponentProps, type ReactNode, useId } from 'react';
 import type { Part } from '@dpm-core/api';
-import { cn } from '@dpm-core/utils';
+import { cn } from '@dpm-core/utils/cn';
 
 export type PartSymbolPart = Exclude<Part, 'ETC'> | 'DPM';
 export type PartSymbolTone = keyof typeof PART_SYMBOL_PALETTES;

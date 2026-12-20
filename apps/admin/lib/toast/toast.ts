@@ -1,5 +1,5 @@
 import { toast as sharedToast } from '@dpm-core/shared';
-import { cn } from '@dpm-core/utils';
+import { cn } from '@dpm-core/utils/cn';
 
 type ToastOptions = NonNullable<Parameters<typeof sharedToast.success>[1]>;
 

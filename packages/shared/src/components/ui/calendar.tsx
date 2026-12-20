@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
 import { type DayButton, DayPicker, getDefaultClassNames } from 'react-day-picker';
-import { cn } from '@dpm-core/utils';
+import { cn } from '@dpm-core/utils/cn';
 
 import { Button, buttonVariants } from './button';
 

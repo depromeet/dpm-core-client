@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Search, X } from 'lucide-react';
 import { Button } from '@dpm-core/shared';
-import { cn } from '@dpm-core/utils';
+import { cn } from '@dpm-core/utils/cn';
 
 interface DebouncedSearchInputProps extends Omit<
 	React.InputHTMLAttributes<HTMLInputElement>,

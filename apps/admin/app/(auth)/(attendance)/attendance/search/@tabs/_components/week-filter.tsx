@@ -1,7 +1,7 @@
 'use client';
 
 import * as ToggleGroup from '@radix-ui/react-toggle-group';
-import { cn } from '@dpm-core/utils';
+import { cn } from '@dpm-core/utils/cn';
 
 import { useCustomSearchParams } from '@/hooks/useCustomSearchParams';
 

@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { CheckIcon } from 'lucide-react';
-import { cn } from '@dpm-core/utils';
+import { cn } from '@dpm-core/utils/cn';
 
 import { toast } from '../../components/ui/toast';
 import { CopyIcon } from '../icons/copy';

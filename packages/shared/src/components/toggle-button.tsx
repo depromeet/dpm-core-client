@@ -2,7 +2,7 @@
 
 import type React from 'react';
 import type * as CheckboxPrimitive from '@radix-ui/react-checkbox';
-import { cn } from '@dpm-core/utils';
+import { cn } from '@dpm-core/utils/cn';
 
 import { TableCheckbox } from './ui/table-checkbox';
 

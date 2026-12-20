@@ -18,7 +18,8 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from '@dpm-core/shared';
-import { cn, formatDateOnly, formatKoreanDate, formatTimeOnly } from '@dpm-core/utils';
+import { cn } from '@dpm-core/utils/cn';
+import { formatDateOnly, formatKoreanDate, formatTimeOnly } from '@dpm-core/utils/date';
 
 import { EmptyView } from '@/components/attendance';
 import { ErrorBox } from '@/components/error-box';

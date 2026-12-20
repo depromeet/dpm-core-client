@@ -27,7 +27,7 @@ import {
 	ToggleGroup,
 	ToggleGroupItem,
 } from '@dpm-core/shared';
-import { cn } from '@dpm-core/utils';
+import { cn } from '@dpm-core/utils/cn';
 
 import type { NoticeSchema } from '@/app/(auth)/announcement/create/_schemas/notice-schema';
 import { Section } from '@/components/section';

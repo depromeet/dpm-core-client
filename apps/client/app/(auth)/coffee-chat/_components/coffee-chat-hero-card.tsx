@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { cn } from '@dpm-core/utils';
+import { cn } from '@dpm-core/utils/cn';
 
 import heroIcedCoffee from '@/assets/images/coffee-chat/hero-iced-coffee.svg';
 import { ChatIcon, ChevronRightSmallIcon, PinIcon } from '@/components/coffee-chat/icons';

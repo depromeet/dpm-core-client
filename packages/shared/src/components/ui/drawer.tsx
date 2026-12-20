@@ -3,7 +3,7 @@
 import type * as React from 'react';
 import { XIcon } from 'lucide-react';
 import { Drawer as DrawerPrimitive } from 'vaul';
-import { cn } from '@dpm-core/utils';
+import { cn } from '@dpm-core/utils/cn';
 
 function Drawer({ ...props }: React.ComponentProps<typeof DrawerPrimitive.Root>) {
 	return <DrawerPrimitive.Root data-slot="drawer" {...props} />;

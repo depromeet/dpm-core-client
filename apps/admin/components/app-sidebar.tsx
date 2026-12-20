@@ -41,7 +41,7 @@ import {
 	TextLogo,
 	useIsTablet,
 } from '@dpm-core/shared';
-import { cn } from '@dpm-core/utils';
+import { cn } from '@dpm-core/utils/cn';
 
 import { VocBanner } from '@/app/(auth)/(home)/_components/voc-banner';
 import { cohort } from '@/constants/cohort';

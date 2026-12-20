@@ -1,5 +1,5 @@
 import { Aesterisk } from '@dpm-core/shared';
-import { cn } from '@dpm-core/utils';
+import { cn } from '@dpm-core/utils/cn';
 
 interface EmptyViewProps {
 	message: string;

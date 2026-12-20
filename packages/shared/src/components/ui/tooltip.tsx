@@ -2,7 +2,7 @@
 
 import type * as React from 'react';
 import * as TooltipPrimitive from '@radix-ui/react-tooltip';
-import { cn } from '@dpm-core/utils';
+import { cn } from '@dpm-core/utils/cn';
 
 function TooltipProvider({
 	delayDuration = 0,

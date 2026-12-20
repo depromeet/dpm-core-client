@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Part } from '@dpm-core/api';
 import { Button, Input } from '@dpm-core/shared';
-import { cn } from '@dpm-core/utils';
+import { cn } from '@dpm-core/utils/cn';
 
 import { PROFILE_FORM_ACTION } from '@/constants/clarity';
 import { isProfileIncomplete } from '@/lib/profile-completion';

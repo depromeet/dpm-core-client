@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from '@dpm-core/shared';
-import { cn } from '@dpm-core/utils';
+import { cn } from '@dpm-core/utils/cn';
 
 import {
 	CALENDAR_WEEKDAY_LABELS,

@@ -3,7 +3,8 @@
 	"version": "0.1.0",
 	"private": true,
 	"exports": {
-		".": "./src/index.ts"
+		"./cn": "./src/cn.ts",
+		"./date": "./src/date.ts"
 	},
 	"scripts": {
 		"format": "oxfmt --config ../../.oxfmtrc.json .",

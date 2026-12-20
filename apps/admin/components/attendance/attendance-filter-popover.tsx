@@ -2,7 +2,7 @@
 
 import { X } from 'lucide-react';
 import { Button, ChipGroup, type FilterPopoverProps, IconButton } from '@dpm-core/shared';
-import { cn } from '@dpm-core/utils';
+import { cn } from '@dpm-core/utils/cn';
 
 import { RotateCwIcon } from './attendance-icons';
 

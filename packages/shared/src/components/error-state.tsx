@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { cn } from '@dpm-core/utils';
+import { cn } from '@dpm-core/utils/cn';
 
 const ERROR_STATE_CONTENT = {
 	notFound: {

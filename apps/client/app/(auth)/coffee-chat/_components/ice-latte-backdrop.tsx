@@ -1,4 +1,4 @@
-import { cn } from '@dpm-core/utils';
+import { cn } from '@dpm-core/utils/cn';
 
 /**
  * 신청 완료 · 받은 신청 화면 뒤의 아이스 라떼 배경이에요.

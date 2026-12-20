@@ -18,7 +18,7 @@ import {
 	Label,
 	useIsMobile,
 } from '@dpm-core/shared';
-import { cn } from '@dpm-core/utils';
+import { cn } from '@dpm-core/utils/cn';
 
 import { EmptyView } from '@/components/attendance/EmptyView';
 import { Section } from '@/components/section';

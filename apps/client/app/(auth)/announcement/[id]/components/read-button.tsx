@@ -1,7 +1,7 @@
 'use client';
 
 import { CircleCheck } from '@dpm-core/shared';
-import { cn } from '@dpm-core/utils';
+import { cn } from '@dpm-core/utils/cn';
 
 interface ReadButtonProps {
 	readCount: number;

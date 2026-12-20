@@ -1,6 +1,6 @@
 import type * as React from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
-import { cn } from '@dpm-core/utils';
+import { cn } from '@dpm-core/utils/cn';
 
 const bedgeVariants = cva(
 	'inline-flex items-center justify-center rounded-sm p-[5px] py-[3px] text-caption1 font-semibold',

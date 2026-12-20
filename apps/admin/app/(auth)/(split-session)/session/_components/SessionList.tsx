@@ -10,7 +10,8 @@ import { Plus } from 'lucide-react';
 import { Virtuoso } from 'react-virtuoso';
 import type { SessionListItem } from '@dpm-core/api';
 import { Button, Calender, ChevronRight, Clock } from '@dpm-core/shared';
-import { cn, formatDotFullDate } from '@dpm-core/utils';
+import { cn } from '@dpm-core/utils/cn';
+import { formatDotFullDate } from '@dpm-core/utils/date';
 
 import { ErrorBox } from '@/components/error-box';
 import { LoadingBox } from '@/components/loading-box';

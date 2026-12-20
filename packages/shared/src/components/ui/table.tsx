@@ -1,7 +1,7 @@
 'use client';
 
 import type * as React from 'react';
-import { cn } from '@dpm-core/utils';
+import { cn } from '@dpm-core/utils/cn';
 
 function Table({ className, ...props }: React.ComponentProps<'table'>) {
 	return (
