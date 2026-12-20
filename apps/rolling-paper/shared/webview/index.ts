@@ -9,3 +9,4 @@ export {
 export { parseDPMAppUserAgent } from './browser';
 export type { DPMAppInfo } from './browser';
 export { useOpenExternalUrl } from './use-open-external-url';
+export { notifyScreenReady } from './notify-screen-ready';

@@ -1,7 +1,6 @@
 import { type NextRequest, NextResponse } from 'next/server';
 
-import { api, toApiError } from '@/shared/api';
-import { accessCookieName } from '@/shared/api/session-cookie';
+import { accessCookieName, api, toApiError } from '@/shared/api';
 
 const headers = { 'Cache-Control': 'no-store' };
 
@@ -13,7 +12,7 @@ export async function getMyRollingPapers(request: NextRequest, mailbox: 'receive
 
 	try {
 		const response = await api
-			.get(`v1/rolling-papers/me/${mailbox}`, {
+			.get(`v2/rolling-papers/me/${mailbox}`, {
 				context: { accessToken },
 				cache: 'no-store',
 				redirect: 'error',

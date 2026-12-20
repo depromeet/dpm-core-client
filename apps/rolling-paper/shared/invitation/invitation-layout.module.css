@@ -13,12 +13,11 @@
 	inset: 0 auto auto 0;
 	width: 100%;
 	height: auto;
-	/* Align the resting envelope inside the slot while letting the entrance play outside it. */
+	/* 등장 중에는 봉투가 영역을 벗어날 수 있도록 하고 정지 위치만 영역 안에 맞춤 */
 	transform: translateY(-25.25%);
 }
 
-/* 봉투가 다 올라온 뒤 글자가 나타나도록, 화면이 열린 뒤 800ms를 기다렸다가 페이드인한다.
-   봉투 이미지 로딩과 상관없이 시간 기준이라 봉투를 못 불러와도 글자는 항상 보인다. */
+/* 봉투 로드 실패 시에도 문구가 노출되도록 이미지 로딩과 무관하게 800ms 후 표시함 */
 @media (prefers-reduced-motion: no-preference) {
 	.delayedText {
 		animation: delayed-text-in 300ms ease-out 800ms both;

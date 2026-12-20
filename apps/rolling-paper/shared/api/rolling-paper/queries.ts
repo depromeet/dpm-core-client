@@ -37,6 +37,13 @@ export const rollingPaperQueries = {
 			queryKey: [...allKey, 'members', memberId, 'rolling-papers'],
 			queryFn: () => rollingPaperService.memberRollingPapers(memberId),
 		}),
+	giftPreview: (token: string) =>
+		queryOptions({
+			queryKey: [...allKey, 'gifts', token],
+			queryFn: () => rollingPaperService.giftPreview(token),
+			retry: false,
+			staleTime: 0,
+		}),
 	invitationPreview: (slug: string) =>
 		queryOptions({
 			queryKey: [...allKey, 'invites', slug, 'preview'],
