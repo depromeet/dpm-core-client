@@ -1,6 +1,10 @@
-import { api, type BaseResponse } from '../instance';
+import { api, type BaseResponse } from '@/shared/api';
+
 import type {
 	CreateInviteResponse,
+	CreateGiftRequest,
+	CreateGiftResponse,
+	GiftPreviewResponse,
 	EventResponse,
 	InvitationPreviewResponse,
 	MyInfoResponse,
@@ -32,13 +36,13 @@ export const rollingPaperService = {
 	},
 	received: async () => {
 		const { data } = await api
-			.get<BaseResponse<ReceivedRollingPapersResponse>>('v1/rolling-papers/me/received')
+			.get<BaseResponse<ReceivedRollingPapersResponse>>('v2/rolling-papers/me/received')
 			.json();
 		return data;
 	},
 	sent: async () => {
 		const { data } = await api
-			.get<BaseResponse<SentRollingPapersResponse>>('v1/rolling-papers/me/sent')
+			.get<BaseResponse<SentRollingPapersResponse>>('v2/rolling-papers/me/sent')
 			.json();
 		return data;
 	},
@@ -57,6 +61,32 @@ export const rollingPaperService = {
 	memberRollingPapers: async (memberId: number) => {
 		const { data } = await api
 			.get<BaseResponse<RollingPaperPageResponse>>(`v1/members/${memberId}/rolling-papers`)
+			.json();
+		return data;
+	},
+	createGift: async (body: CreateGiftRequest) => {
+		const { data } = await api
+			.post<BaseResponse<CreateGiftResponse>>('v1/rolling-papers/gifts', { json: body })
+			.json();
+		return data;
+	},
+	giftPreview: async (token: string) => {
+		const { data } = await api
+			.get<BaseResponse<GiftPreviewResponse>>(
+				`v1/rolling-papers/gifts/${encodeURIComponent(token)}`,
+				{ cache: 'no-store', redirect: 'error' },
+			)
+			.json();
+		return data;
+	},
+	confirmGift: async (token: string) => {
+		await api.patch(`v1/rolling-papers/gifts/${encodeURIComponent(token)}/confirm`);
+	},
+	claimGift: async (token: string) => {
+		const { data } = await api
+			.post<BaseResponse<WriteRollingPaperResponse>>(
+				`v1/rolling-papers/gifts/${encodeURIComponent(token)}/claim`,
+			)
 			.json();
 		return data;
 	},
