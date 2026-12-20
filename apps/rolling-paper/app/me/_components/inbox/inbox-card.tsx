@@ -2,7 +2,7 @@ import Image from 'next/image';
 import { type MouseEventHandler, useId, useState } from 'react';
 import { Txt } from '@depromeet/dpm-system';
 
-import { Lock } from '@/shared/components/icons';
+import { Lock, PaperPlane } from '@/shared/components/icons';
 import { letterCardImages } from '@/shared/rolling-paper';
 import { cn } from '@/shared/utils';
 
@@ -15,6 +15,8 @@ interface InboxCardProps {
 	prioritizeImage: boolean;
 	onClick: MouseEventHandler<HTMLButtonElement>;
 }
+
+const pendingLabel = '초대장 보내는 중';
 
 export function InboxCard({ letter, isReceived, prioritizeImage, onClick }: InboxCardProps) {
 	const [angle] = useState(() => Math.floor(Math.random() * 7) - 3);
@@ -64,7 +66,7 @@ export function InboxCard({ letter, isReceived, prioritizeImage, onClick }: Inbo
 						isNew ? '읽지 않은 롤링페이퍼' : null,
 						isReply ? '답장' : null,
 						isSecret ? '비밀 메시지' : null,
-						isPending ? '친구를 기다리는 중' : null,
+						isPending ? pendingLabel : null,
 					]
 						.filter(Boolean)
 						.join(', ')}
@@ -79,10 +81,11 @@ export function InboxCard({ letter, isReceived, prioritizeImage, onClick }: Inbo
 			{isPending ? (
 				<span
 					aria-hidden="true"
-					className="absolute inset-0 flex items-center justify-center bg-black/60"
+					className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 bg-black/60 text-white"
 				>
-					<Txt as="span" variant="body2" weight="semibold">
-						친구를 기다리는 중
+					<PaperPlane className="text-[#e8e6ef]" />
+					<Txt as="span" variant="body1" weight="medium">
+						{pendingLabel}
 					</Txt>
 				</span>
 			) : null}
