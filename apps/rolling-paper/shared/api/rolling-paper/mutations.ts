@@ -38,6 +38,7 @@ export const rollingPaperMutations = {
 	withdraw: mutationOptions({
 		mutationFn: rollingPaperService.withdraw,
 	}),
+	hidePendingGift: writeMutationOptions(rollingPaperService.hidePendingGift),
 	markAsRead: mutationOptions({
 		mutationFn: rollingPaperService.markAsRead,
 	}),

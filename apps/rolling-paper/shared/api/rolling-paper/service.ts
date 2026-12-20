@@ -46,6 +46,9 @@ export const rollingPaperService = {
 			.json();
 		return data;
 	},
+	hidePendingGift: async (giftId: number) => {
+		await api.delete(`v1/rolling-papers/me/sent/pending/${giftId}`);
+	},
 	markAsRead: async (rollingPaperId: number) => {
 		await api.patch(`v1/rolling-papers/${rollingPaperId}/read`);
 	},
