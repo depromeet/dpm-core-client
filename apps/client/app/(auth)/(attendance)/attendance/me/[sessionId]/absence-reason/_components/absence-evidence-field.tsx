@@ -26,7 +26,10 @@ export function AbsenceEvidenceField({
 
 	return (
 		<div className="flex flex-col gap-2">
-			<Label htmlFor="absence-evidence">증빙 자료</Label>
+			<Label htmlFor="absence-evidence" className="items-start gap-0.5">
+				증빙 자료
+				<span aria-hidden="true" className="mt-0.5 size-1 rounded-full bg-red-400" />
+			</Label>
 			<input
 				id="absence-evidence"
 				ref={input}
@@ -75,6 +78,7 @@ export function AbsenceEvidenceField({
 										variant="text"
 										size="sm"
 										disabled={disabled}
+										aria-label={`첨부 이미지 ${index + 1} 다시 업로드`}
 										onClick={() => onRetry(item.id)}
 									>
 										<RotateCw className="size-3.5" />
@@ -88,6 +92,7 @@ export function AbsenceEvidenceField({
 							variant="text"
 							size="sm"
 							disabled={disabled}
+							aria-label={`첨부 이미지 ${index + 1} 삭제`}
 							onClick={() => onRemove(item.id)}
 						>
 							<XIcon className="size-2.5" />

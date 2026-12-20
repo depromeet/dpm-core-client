@@ -13,6 +13,7 @@ import {
 	XIcon,
 } from '@dpm-core/shared';
 
+import { handleAttendanceStatusError } from '@/lib/attendance-status-error';
 import { toast } from '@/lib/toast';
 import { ATTENDANCE_QUERY_KEY } from '@/remotes/queries/attendance';
 import { invalidateMemberManagement } from '@/remotes/queries/member';
@@ -53,7 +54,7 @@ export function AttendanceSelectionBar({
 			toast.success(`${selectedIds.length}명을 ${label}으로 변경했어요.`);
 			onClear();
 		},
-		onError: () => toast.error('출석 정보 수정에 실패했습니다.'),
+		onError: handleAttendanceStatusError,
 	});
 
 	return (
