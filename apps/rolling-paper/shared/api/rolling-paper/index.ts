@@ -1,4 +1,4 @@
-export { GiftClaimError, OfflineWriteError, rollingPaperMutations } from './mutations';
+export { OfflineWriteError, rollingPaperMutations } from './mutations';
 export { rollingPaperQueries } from './queries';
 export { rollingPaperService } from './service';
 export type {
