@@ -3,8 +3,8 @@
 }
 
 @supports (-webkit-touch-callout: none) {
-	/* Portal 순서에서 가장 위에 열린 모달의 색만 Safari에 전달함 */
-	.edges:not(:has(~ .edges)) {
+	/* 닫히는 오버레이가 사라질 때까지 아래 모달의 Safari 보정 색상을 숨긴다 */
+	.edges:not(:has(~ .edges, ~ [data-slot='dialog-overlay'])) {
 		display: contents;
 
 		& > span {
