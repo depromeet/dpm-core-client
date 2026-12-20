@@ -6,7 +6,6 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { gaTrackAttendanceOverride } from '@dpm-core/analytics';
 import type { AttendanceMember, AttendanceStatus } from '@dpm-core/api';
 import {
-	ATTENDANCE_STATUS_OPTIONS,
 	Button,
 	Drawer,
 	DrawerClose,
@@ -19,6 +18,7 @@ import {
 } from '@dpm-core/shared';
 
 import { Profile } from '@/components/attendance/profile';
+import { ATTENDANCE_STATUS_OPTIONS } from '@/constants/attendance';
 import { modifyAttendanceStatusOptions } from '@/remotes/mutations/attendance';
 import { invalidateMemberManagement } from '@/remotes/queries/member';
 

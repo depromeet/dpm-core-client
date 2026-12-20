@@ -1,13 +1,17 @@
 import type { AttendanceStatus } from '@dpm-core/api';
-import { ATTENDANCE_STATUS_MAP } from '@dpm-core/shared';
 import { cn } from '@dpm-core/utils/cn';
+
+import { ATTENDANCE_LABEL_MAP } from '@/constants/attendance';
+
+import { ATTENDANCE_STATUS_ICONS } from './attendance-icons';
 
 interface AttendanceLabelProps extends React.ComponentProps<'span'> {
 	status: AttendanceStatus;
 }
 
 const AttendanceStatusLabel = ({ status, className, ...props }: AttendanceLabelProps) => {
-	const { icon, label } = ATTENDANCE_STATUS_MAP[status];
+	const icon = ATTENDANCE_STATUS_ICONS[status];
+	const label = ATTENDANCE_LABEL_MAP[status];
 
 	return (
 		<span className={cn('flex items-center space-x-1', className)} {...props}>
