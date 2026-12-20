@@ -1,13 +1,13 @@
 import { memo } from 'react';
 
-import type { ReceivedRollingPaper, SentRollingPaper } from '@/shared/api/rolling-paper';
+import type { ReceivedRollingPaper } from '@/shared/api/rolling-paper';
 
-import { type InboxLetter, toInboxLetter } from '../../_utils/letters';
+import { type InboxLetter, type SentLetter, toInboxLetter } from '../../_utils';
 import { InboxCard } from './inbox-card';
 import { InboxEmptyState } from './inbox-empty-state';
 
 interface InboxLetterListProps {
-	letters: ReceivedRollingPaper[] | SentRollingPaper[];
+	letters: ReceivedRollingPaper[] | SentLetter[];
 	isDeeper: boolean;
 	isReceived: boolean;
 	memberName?: string;
@@ -30,7 +30,7 @@ export const InboxLetterList = memo(function InboxLetterList({
 			{letters.map((item, index) => {
 				const letter = toInboxLetter(item);
 				return (
-					<li key={letter.id}>
+					<li key={letter.isPending ? `gift-${letter.id}` : letter.id}>
 						<InboxCard
 							letter={letter}
 							isReceived={isReceived}

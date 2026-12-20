@@ -6,7 +6,7 @@ import { Lock } from '@/shared/components/icons';
 import { letterCardImages } from '@/shared/rolling-paper';
 import { cn } from '@/shared/utils';
 
-import { formatLetterDate, type InboxLetter } from '../../_utils/letters';
+import { formatLetterDate, type InboxLetter } from '../../_utils';
 import styles from './inbox-card.module.css';
 
 interface InboxCardProps {
@@ -20,14 +20,15 @@ export function InboxCard({ letter, isReceived, prioritizeImage, onClick }: Inbo
 	const [angle] = useState(() => Math.floor(Math.random() * 7) - 3);
 	const statusId = useId();
 
-	const { counterpartName, message, paper, sentAt, isNew, isReply, isSecret } = letter;
+	const { counterpartName, message, paper, sentAt, isNew, isReply, isSecret, isPending } = letter;
+	const hasStatus = isNew || isReply || isSecret || isPending;
 	const heading = isReceived ? `From. ${counterpartName}` : `To. ${counterpartName}님`;
 
 	return (
 		<button
 			type="button"
 			aria-label={heading}
-			aria-describedby={isNew || isReply || isSecret ? statusId : undefined}
+			aria-describedby={hasStatus ? statusId : undefined}
 			aria-haspopup="dialog"
 			onClick={onClick}
 			className={cn(
@@ -57,12 +58,13 @@ export function InboxCard({ letter, isReceived, prioritizeImage, onClick }: Inbo
 			<Txt as="span" variant="body2" className="line-clamp-3 min-h-0 wrap-break-word">
 				{message}
 			</Txt>
-			{isNew || isReply || isSecret ? (
+			{hasStatus ? (
 				<span id={statusId} className="sr-only">
 					{[
 						isNew ? '읽지 않은 롤링페이퍼' : null,
 						isReply ? '답장' : null,
 						isSecret ? '비밀 메시지' : null,
+						isPending ? '친구를 기다리는 중' : null,
 					]
 						.filter(Boolean)
 						.join(', ')}
@@ -74,6 +76,16 @@ export function InboxCard({ letter, isReceived, prioritizeImage, onClick }: Inbo
 					{formatLetterDate(sentAt)}
 				</time>
 			</span>
+			{isPending ? (
+				<span
+					aria-hidden="true"
+					className="absolute inset-0 flex items-center justify-center bg-black/60"
+				>
+					<Txt as="span" variant="body2" weight="semibold">
+						친구를 기다리는 중
+					</Txt>
+				</span>
+			) : null}
 		</button>
 	);
 }
