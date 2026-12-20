@@ -1,6 +1,6 @@
 import type { PropsWithChildren } from 'react';
 import type { HTMLMotionProps } from 'motion/react';
-import { AppLayout } from '@dpm-core/shared';
+import * as motion from 'motion/react-client';
 import { cn } from '@dpm-core/utils/cn';
 
 type AppLayoutProps = HTMLMotionProps<'div'> & {
@@ -15,12 +15,15 @@ export const SafeAreaAppLayout = ({
 	...props
 }: PropsWithChildren<AppLayoutProps>) => {
 	return (
-		<AppLayout
+		<motion.div
 			className={cn(
-				'pt-safe-area',
+				'pt-safe-area flex min-h-[inherit] w-full flex-col bg-background-subtle',
 				!hasBottomTabBar && hasBottomSafeArea && 'pb-safe-area',
 				className,
 			)}
+			initial="initial"
+			animate="animate"
+			transition={{ staggerChildren: 0.2 }}
 			{...props}
 		/>
 	);

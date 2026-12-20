@@ -14,14 +14,14 @@ import {
 	DialogFooter,
 	DialogHeader,
 	DialogTitle,
-	type Profile,
-	SidebarInset,
 	toast,
 } from '@dpm-core/shared';
 
 import { ErrorBox } from '@/components/error-box';
 import { LoadingBox } from '@/components/loading-box';
+import { type Profile } from '@/components/notice';
 import { NoticeDetailHeader } from '@/components/notice/notice-detail-header';
+import { SidebarInset } from '@/components/sidebar';
 import { formatISOStringToDate } from '@/lib/date';
 import {
 	deleteAnnouncementMutationOptions,
@@ -187,7 +187,9 @@ interface NoticeDetailPageProps {
 	params: Promise<{ id: string }>;
 }
 
-const AnnouncementErrorFallback = (props: ErrorBoundaryFallbackProps) => <ErrorBox onReset={() => props.reset()} />;
+const AnnouncementErrorFallback = (props: ErrorBoundaryFallbackProps) => (
+	<ErrorBox onReset={() => props.reset()} />
+);
 
 const NoticeDetailPage = ({ params: paramsPromise }: NoticeDetailPageProps) => {
 	const params = use(paramsPromise);

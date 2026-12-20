@@ -13,7 +13,6 @@ import {
 	DialogHeader,
 	DialogTitle,
 	SearchInputOutlined,
-	StatusBadge,
 	Table,
 	TableBody,
 	TableCell,
@@ -25,6 +24,8 @@ import {
 
 import { hardDeleteMemberMutationOptions } from '@/remotes/mutations/member';
 import { getMembersOverviewQuery } from '@/remotes/queries/member';
+
+import { StatusBadge } from './status-badge';
 
 const statusBadgeStatus = (status: string) => {
 	switch (status) {

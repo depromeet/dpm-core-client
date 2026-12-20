@@ -2,8 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { expect, type UserEventObject, waitFor, within } from 'storybook/test';
 import type { MemberProfileUpdateRequest } from '@dpm-core/api';
-import { useAppShell } from '@dpm-core/shared';
 
+import { useAppShell } from '@/components/app-shell-provider';
 import { showKakaoLoginToast } from '@/components/last-login-recorder';
 
 import preview from '../../../.storybook/preview';

@@ -21,7 +21,6 @@ import {
 	SelectTrigger,
 	SelectValue,
 	Skeleton,
-	StatusBadge,
 	Table,
 	TableBody,
 	TableCell,
@@ -38,6 +37,8 @@ import {
 } from '@/remotes/mutations/member';
 import { getCohortListQuery } from '@/remotes/queries/cohort';
 import { getMembersOverviewQuery, getMembersRolesQuery } from '@/remotes/queries/member';
+
+import { StatusBadge } from './status-badge';
 
 type ActionType = 'role' | 'status' | 'add-cohort';
 
