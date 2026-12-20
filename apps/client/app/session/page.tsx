@@ -1,4 +1,4 @@
-import { GAPageTracker } from '@dpm-core/shared';
+import { GAPageTracker } from '@dpm-core/analytics';
 
 import { AppHeader } from '@/components/app-header';
 import { SafeAreaAppLayout } from '@/components/app-layout';

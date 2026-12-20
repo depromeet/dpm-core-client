@@ -16,6 +16,7 @@
 		"build-storybook:deploy": "node scripts/build-storybook-for-deploy.mjs"
 	},
 	"dependencies": {
+		"@dpm-core/analytics": "workspace:*",
 		"@dpm-core/api": "workspace:*",
 		"@dpm-core/clarity": "workspace:*",
 		"@dpm-core/native": "workspace:*",

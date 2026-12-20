@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 
-import { gaInit } from '../../utils/google-analytics';
+import { gaInit } from './events';
 
 export const GAInitializer = () => {
 	useEffect(() => {
