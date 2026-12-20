@@ -13,7 +13,7 @@
 	"iconLibrary": "lucide",
 	"aliases": {
 		"components": "@dpm-core/shared/components",
-		"utils": "@dpm-core/shared/utils",
+		"utils": "@dpm-core/utils/cn",
 		"ui": "@dpm-core/shared/components/ui",
 		"lib": "@dpm-core/shared/",
 		"hooks": "@dpm-core/shared/hooks"

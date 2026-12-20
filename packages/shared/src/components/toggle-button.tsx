@@ -2,8 +2,8 @@
 
 import type React from 'react';
 import type * as CheckboxPrimitive from '@radix-ui/react-checkbox';
+import { cn } from '@dpm-core/utils/cn';
 
-import { cn } from '../utils/cn';
 import { TableCheckbox } from './ui/table-checkbox';
 
 export interface ToggleButtonProps extends React.ComponentProps<typeof CheckboxPrimitive.Root> {

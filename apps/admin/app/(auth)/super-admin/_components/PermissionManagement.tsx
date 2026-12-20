@@ -7,7 +7,6 @@ import { ArrowDownAZ, ArrowUpAZ, Plus } from 'lucide-react';
 import { type MemberOverviewItem, member } from '@dpm-core/api';
 import {
 	Button,
-	cn,
 	Dialog,
 	DialogClose,
 	DialogContent,
@@ -31,6 +30,7 @@ import {
 	TableRow,
 	toast,
 } from '@dpm-core/shared';
+import { cn } from '@dpm-core/utils/cn';
 
 import {
 	updateMemberRoleMutationOptions,

@@ -1,8 +1,8 @@
 'use client';
 
 import type React from 'react';
+import { cn } from '@dpm-core/utils/cn';
 
-import { cn } from '../utils/cn';
 import { Notification } from './icons';
 
 export interface ReminderCalloutProps extends React.HTMLAttributes<HTMLDivElement> {

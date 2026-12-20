@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ChevronLeft, cn } from '@dpm-core/shared';
+import { ChevronLeft } from '@dpm-core/shared';
+import { cn } from '@dpm-core/utils/cn';
 
 interface AppHeaderProps {
 	title: string;

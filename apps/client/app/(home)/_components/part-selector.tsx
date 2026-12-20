@@ -1,7 +1,7 @@
 'use client';
 
 import type { Part } from '@dpm-core/api';
-import { cn } from '@dpm-core/shared';
+import { cn } from '@dpm-core/utils/cn';
 
 /** 디자인 표기에 맞춘 직군 옵션 (순서: Android · IOS · Web · Server · Design) */
 const PART_OPTIONS: { value: Part; label: string }[] = [

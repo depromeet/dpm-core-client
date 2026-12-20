@@ -10,8 +10,7 @@ import {
 	CircleX,
 	type LucideIcon,
 } from 'lucide-react';
-
-import { cn } from '../utils/cn';
+import { cn } from '@dpm-core/utils/cn';
 
 const statusBadgeVariants = cva('inline-flex items-center gap-1 text-body2 font-semibold', {
 	variants: {

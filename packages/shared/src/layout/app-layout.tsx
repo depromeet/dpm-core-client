@@ -1,8 +1,7 @@
 import type { PropsWithChildren } from 'react';
 import type { HTMLMotionProps } from 'motion/react';
 import * as motion from 'motion/react-client';
-
-import { cn } from '../utils/cn';
+import { cn } from '@dpm-core/utils/cn';
 
 type AppLayoutProps = HTMLMotionProps<'div'>;
 

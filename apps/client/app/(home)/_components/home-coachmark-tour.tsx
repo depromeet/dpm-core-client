@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
-import { Button, cn, IconButton, useAppShell, XIcon } from '@dpm-core/shared';
+import { Button, IconButton, useAppShell, XIcon } from '@dpm-core/shared';
+import { cn } from '@dpm-core/utils/cn';
 
 const STEPS = [
 	{

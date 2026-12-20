@@ -1,6 +1,6 @@
 import type React from 'react';
+import { cn } from '@dpm-core/utils/cn';
 
-import { cn } from '../utils/cn';
 import { SubmitCompleted, SubmitLate, SubmitNotSubmitted, SubmitPending } from './icons';
 
 export type SubmitStatus = 'pending' | 'completed' | 'late' | 'not-submitted';

@@ -13,7 +13,6 @@ import type {
 import {
 	AppleLogo,
 	Button,
-	cn,
 	Dialog,
 	DialogContent,
 	DialogFooter,
@@ -22,6 +21,7 @@ import {
 	KakaoLogo,
 	toast,
 } from '@dpm-core/shared';
+import { cn } from '@dpm-core/utils/cn';
 
 import { CLARITY_ACTION_ID } from '@/constants/clarity';
 import { getAccountLinkRedirectUri } from '@/lib/env';
