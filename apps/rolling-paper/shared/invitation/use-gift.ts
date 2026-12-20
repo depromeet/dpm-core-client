@@ -1,11 +1,10 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { getApiErrorStatus } from '@/shared/api';
+import { getApiErrorStatus, toApiError } from '@/shared/api';
 import {
-	GiftClaimError,
 	type GiftPreviewResponse,
 	rollingPaperMutations,
 	rollingPaperQueries,
@@ -21,7 +20,29 @@ interface UseGiftOptions {
 	gift?: GiftPreviewResponse;
 }
 
+function getGiftErrorStatus(status: number | null, code?: string): GiftStatus {
+	if (status === 401) {
+		return 'LOGIN';
+	}
+	if (status === 404) {
+		return 'MISSING';
+	}
+
+	// 미리보기 이후 수령 요청 시점에 서버 상태가 바뀔 수 있음
+	switch (code) {
+		case 'ROLLING_PAPER-409-04':
+			return 'CLAIMED_BY_OTHER';
+		case 'ROLLING_PAPER-400-03':
+			return 'EVENT_CLOSED';
+		case 'ROLLING_PAPER-403-04':
+			return 'MINE';
+		default:
+			return 'ERROR';
+	}
+}
+
 export function useGift({ token, initialGuest = false, gift }: UseGiftOptions) {
+	const [claimErrorStatus, setClaimErrorStatus] = useState<GiftStatus>('ERROR');
 	const hasStartedClaim = useRef(false);
 
 	const isAppSessionReady = useAppSessionReady();
@@ -49,6 +70,10 @@ export function useGift({ token, initialGuest = false, gift }: UseGiftOptions) {
 					refetchType: 'none',
 				}),
 			]),
+		onError: async (error) => {
+			const { status, code } = await toApiError(error);
+			setClaimErrorStatus(getGiftErrorStatus(status, code));
+		},
 	});
 	const { mutate } = claim;
 	const canClaim =
@@ -79,27 +104,11 @@ export function useGift({ token, initialGuest = false, gift }: UseGiftOptions) {
 		if (preview.isSuccess && preview.data.state !== 'CLAIMABLE') {
 			return preview.data.state;
 		}
-		if (preview.isError || claim.isError) {
-			const failure = claim.error instanceof GiftClaimError ? claim.error : null;
-			const status = getApiErrorStatus(preview.error ?? failure?.cause);
-
-			if (status === 401) {
-				return 'LOGIN';
-			}
-			if (status === 404) {
-				return 'MISSING';
-			}
-			// 미리보기 이후 수령 요청 시점에 서버 상태가 바뀔 수 있음
-			switch (failure?.code) {
-				case 'ROLLING_PAPER-409-04':
-					return 'CLAIMED_BY_OTHER';
-				case 'ROLLING_PAPER-400-03':
-					return 'EVENT_CLOSED';
-				case 'ROLLING_PAPER-403-04':
-					return 'MINE';
-				default:
-					return 'ERROR';
-			}
+		if (preview.isError) {
+			return getGiftErrorStatus(getApiErrorStatus(preview.error));
+		}
+		if (claim.isError) {
+			return claimErrorStatus;
 		}
 		return 'CHECKING';
 	};

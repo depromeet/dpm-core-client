@@ -1,17 +1,6 @@
 import { mutationOptions, onlineManager } from '@tanstack/react-query';
 
-import { toApiError } from '@/shared/api';
-
 import { rollingPaperService } from './service';
-
-export class GiftClaimError extends Error {
-	constructor(
-		readonly code: string,
-		cause: unknown,
-	) {
-		super(code, { cause });
-	}
-}
 
 export class OfflineWriteError extends Error {}
 
@@ -50,14 +39,7 @@ export const rollingPaperMutations = {
 	writeReply: writeMutationOptions(rollingPaperService.writeReply),
 	createGift: writeMutationOptions(rollingPaperService.createGift),
 	confirmGift: writeMutationOptions(rollingPaperService.confirmGift),
-	claimGift: writeMutationOptions(async (token: string) => {
-		try {
-			return await rollingPaperService.claimGift(token);
-		} catch (error) {
-			const { code } = await toApiError(error);
-			throw new GiftClaimError(code, error);
-		}
-	}),
+	claimGift: writeMutationOptions(rollingPaperService.claimGift),
 	createInvite: mutationOptions({
 		mutationFn: rollingPaperService.createInvite,
 	}),
