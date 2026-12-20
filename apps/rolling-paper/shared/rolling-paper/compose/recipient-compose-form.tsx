@@ -9,10 +9,10 @@ import { getApiErrorStatus } from '@/shared/api';
 import { rollingPaperQueries } from '@/shared/api/rolling-paper';
 import { RouteError } from '@/shared/components';
 import { Button, Skeleton } from '@/shared/components/ui';
-import { getInvitationPath } from '@/shared/invitation';
+import { getInvitationPath } from '@/shared/invitation/paths';
 import { AppLayout } from '@/shared/layout';
+import type { RecipientTarget } from '@/shared/rolling-paper';
 
-import type { RecipientTarget } from '../recipient-target';
 import { ComposeForm, type ComposeTarget } from './compose-form';
 
 interface RecipientComposeFormProps {
@@ -106,7 +106,7 @@ function ReturnToInbox() {
 	return null;
 }
 
-function RecipientComposeFormSkeleton() {
+export function RecipientComposeFormSkeleton() {
 	return (
 		<div aria-busy="true" className="relative z-10 flex min-h-0 flex-1 flex-col">
 			<AppLayout.Header className="bg-rp-night-950" aria-hidden="true">

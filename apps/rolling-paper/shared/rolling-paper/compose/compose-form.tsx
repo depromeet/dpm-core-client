@@ -7,8 +7,11 @@ import type {
 	ChangeEvent,
 	CompositionEvent,
 	FormEvent,
+	KeyboardEvent,
 	MouseEvent,
+	ReactNode,
 	Ref,
+	RefObject,
 } from 'react';
 import { memo, useEffect, useRef, useState } from 'react';
 import { Textarea, Txt, toast } from '@depromeet/dpm-system';
@@ -22,16 +25,21 @@ import {
 } from '@/shared/api/rolling-paper';
 import { ChevronLeft, CircleAlert } from '@/shared/components/icons';
 import { Button, Dialog, DialogClose, DialogTitle, DialogTrigger } from '@/shared/components/ui';
-import { CLARITY_ACTION_ID } from '@/shared/constants/clarity';
-import { getInvitationRollingPapersPath } from '@/shared/invitation';
+import { CLARITY_ACTION_ID } from '@/shared/constants';
+import { getInvitationRollingPapersPath } from '@/shared/invitation/paths';
 import { AppLayout } from '@/shared/layout';
-import { useClarity } from '@/shared/providers/clarity';
-import { LetterDialogContent, LetterPaperCard, type LetterPaper } from '@/shared/rolling-paper';
+import { useClarity } from '@/shared/providers';
+import {
+	getProfileImage,
+	letterCardImages,
+	letterCardSizes,
+	LetterDialogContent,
+	type LetterPaper,
+	LetterPaperCard,
+	type RecipientTarget,
+} from '@/shared/rolling-paper';
 import { cn } from '@/shared/utils';
 
-import { letterCardImages, letterCardSizes } from '../letter-images';
-import { getProfileImage } from '../profile-image';
-import type { RecipientTarget } from '../recipient-target';
 import { ComposeConfirmation } from './compose-confirmation';
 import { ComposeOptions } from './compose-options';
 import motion from './editor-motion.module.css';
@@ -39,6 +47,8 @@ import toastStyles from './send-toast.module.css';
 import { getWriteError } from './write-error';
 
 const maxCharacters = 200;
+const recipientPlaceholder = '받는 사람(최대 10자)';
+const maxRecipientLength = 10;
 const stationeryByPaper = {
 	holly: 'HOLLY',
 	bells: 'BELL',
@@ -70,9 +80,50 @@ function canReturnToRecipient(recipientHref: string) {
 	return previousUrl ? new URL(previousUrl).pathname === recipientHref : false;
 }
 
+// 서버의 RollingPaperRecipientName과 같은 기준으로 검사하고, 합성 이모지의 연결 문자는 보존함
+function normalizeRecipientName(value: string) {
+	const name = value.replace(
+		// oxlint-disable-next-line no-control-regex -- Kotlin Char.isWhitespace의 제어문자 범위도 양끝에서 제거함
+		/^[\p{Z}\u0009-\u000d\u001c-\u001f]+|[\p{Z}\u0009-\u000d\u001c-\u001f]+$/gu,
+		'',
+	);
+	const hasInvalidCharacters = /[\p{Cc}\u2028\u2029]/u.test(name);
+	const hasVisibleCharacters = /[^\p{Z}\u200b-\u200d\u2060\ufeff\u3164\u115f\u2800]/u.test(name);
+	if (
+		hasInvalidCharacters ||
+		!hasVisibleCharacters ||
+		Array.from(name).length > maxRecipientLength
+	) {
+		return null;
+	}
+	return name;
+}
+
+function handleRecipientChange(event: ChangeEvent<HTMLInputElement>) {
+	const input = event.currentTarget;
+	const characters = Array.from(input.value);
+	if (characters.length > maxRecipientLength) {
+		input.value = characters.slice(0, maxRecipientLength).join('');
+	}
+}
+
+function handleRecipientKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+	if (event.key !== 'Enter' || event.nativeEvent.isComposing) {
+		return;
+	}
+	event.preventDefault();
+	event.currentTarget.form?.querySelector('textarea')?.focus();
+}
+
 function handleOpenAutoFocus(event: Event) {
 	const dialog = event.target;
 	if (!(dialog instanceof HTMLFormElement)) {
+		return;
+	}
+	const name = dialog.elements.namedItem('receiverName');
+	if (name instanceof HTMLInputElement && !normalizeRecipientName(name.value)) {
+		event.preventDefault();
+		name.focus({ preventScroll: true });
 		return;
 	}
 	const input = dialog.elements.namedItem('message');
@@ -133,7 +184,7 @@ async function preloadListImages(recipientName: string | null) {
 }
 
 function handleEditorSurfaceMouseDown(event: MouseEvent<HTMLElement>) {
-	if (!(event.target instanceof HTMLTextAreaElement)) {
+	if (!(event.target instanceof HTMLTextAreaElement || event.target instanceof HTMLInputElement)) {
 		event.preventDefault();
 	}
 }
@@ -161,6 +212,23 @@ const syncEditorViewport = (dialog: HTMLFormElement | null) => {
 
 export type ComposeTarget = RecipientTarget | { rollingPaperId: number };
 
+type LetterDraft = Omit<WriteRollingPaperRequest['body'], 'requestKey'>;
+
+interface ComposeEditorProps {
+	senderName: string;
+	isPending: boolean;
+	onBack: () => void;
+	delivery:
+		| {
+				kind: 'direct';
+				sceneRef: RefObject<HTMLDivElement | null>;
+				recipientName: string;
+				onConfirm: (letter: LetterDraft) => void;
+				onOpen?: () => void;
+		  }
+		| { kind: 'attachment'; onShare: (letter: LetterDraft & { recipientName: string }) => void };
+}
+
 interface ComposeFormProps {
 	target: ComposeTarget;
 	recipientName: string;
@@ -168,16 +236,8 @@ interface ComposeFormProps {
 }
 
 export function ComposeForm({ target, recipientName, senderName }: ComposeFormProps) {
-	const [message, setMessage] = useState('');
-	const [paper, setPaper] = useState<LetterPaper>('holly');
-	const [isSecret, setIsSecret] = useState(false);
-	const [isEditorOpen, setIsEditorOpen] = useState(false);
-	const [shouldFadeMessage, setShouldFadeMessage] = useState(false);
-	const [paperScroll, setPaperScroll] = useState({ preview: 0, editor: 0 });
 	const [sendComplete, setSendComplete] = useState<SendCompleteProps | null>(null);
 
-	const previewScrollerRef = useRef<HTMLDivElement>(null);
-	const editorScrollerRef = useRef<HTMLDivElement>(null);
 	const requestKey = useRef<string | null>(null);
 	const lastTrackedPathname = useRef<string | null>(null);
 	const lastTrackedSuccessKey = useRef<string | null>(null);
@@ -225,39 +285,6 @@ export function ComposeForm({ target, recipientName, senderName }: ComposeFormPr
 		return { write: memberWrite, recipientHref: `/members/${target.memberId}` };
 	})();
 	const { isPending } = write;
-
-	const content = message.trim();
-	const canSend = content.length > 0 && !isPending;
-
-	const handleEditorOpenChange = (open: boolean, previewMessage = message) => {
-		const input = editorScrollerRef.current?.querySelector('textarea');
-		const hasDifferentContent = input && (input.scrollTop !== 0 || input.value !== previewMessage);
-		setShouldFadeMessage(!open && Boolean(hasDifferentContent));
-		setPaperScroll({
-			preview: previewScrollerRef.current?.scrollTop ?? 0,
-			editor: editorScrollerRef.current?.scrollTop ?? 0,
-		});
-		setIsEditorOpen(open);
-	};
-
-	const handleFinishEditing = (event: FormEvent<HTMLFormElement>) => {
-		event.preventDefault();
-		const value = new FormData(event.currentTarget).get('message');
-		const nextMessage = Array.from(String(value ?? ''))
-			.slice(0, maxCharacters)
-			.join('');
-		setMessage(nextMessage);
-		handleEditorOpenChange(false, nextMessage);
-	};
-
-	const handleBack = (event: MouseEvent<HTMLButtonElement>) => {
-		if (message.trim()) {
-			return;
-		}
-
-		event.preventDefault();
-		router.replace(recipientHref);
-	};
 
 	const isCurrentComposePage = () =>
 		sendSceneRef.current?.isConnected && window.location.pathname === pathname;
@@ -421,9 +448,9 @@ export function ComposeForm({ target, recipientName, senderName }: ComposeFormPr
 		});
 	};
 
-	const handleSend = () => {
+	const handleSend = (letter: LetterDraft) => {
 		const scene = sendSceneRef.current;
-		if (!scene || scene.inert || !canSend) {
+		if (!scene || scene.inert || isPending) {
 			return;
 		}
 
@@ -432,9 +459,7 @@ export function ComposeForm({ target, recipientName, senderName }: ComposeFormPr
 		track(composeAction.SEND_CONFIRM);
 		requestKey.current ??= crypto.randomUUID();
 		const body: WriteRollingPaperRequest['body'] = {
-			content,
-			stationery: stationeryByPaper[paper],
-			visibility: isSecret ? 'PRIVATE' : 'PUBLIC',
+			...letter,
 			requestKey: requestKey.current,
 		};
 
@@ -460,13 +485,107 @@ export function ComposeForm({ target, recipientName, senderName }: ComposeFormPr
 	}, [isReply, pathname, track]);
 
 	return (
+		<>
+			<ComposeEditor
+				delivery={{
+					kind: 'direct',
+					sceneRef: sendSceneRef,
+					recipientName,
+					onConfirm: handleSend,
+					onOpen: handleOpenSendConfirmation,
+				}}
+				senderName={senderName}
+				isPending={isPending}
+				onBack={() => router.replace(recipientHref)}
+			/>
+			{sendComplete ? <SendComplete gifSrc={sendComplete.gifSrc} /> : null}
+		</>
+	);
+}
+
+export function ComposeEditor({ delivery, senderName, isPending, onBack }: ComposeEditorProps) {
+	const [receiverName, setReceiverName] = useState('');
+	const [message, setMessage] = useState('');
+	const [paper, setPaper] = useState<LetterPaper>('holly');
+	const [isSecret, setIsSecret] = useState(false);
+	const [isEditorOpen, setIsEditorOpen] = useState(false);
+	const [shouldFadeMessage, setShouldFadeMessage] = useState(false);
+	const [paperScroll, setPaperScroll] = useState({ preview: 0, editor: 0 });
+
+	const previewScrollerRef = useRef<HTMLDivElement>(null);
+	const editorScrollerRef = useRef<HTMLDivElement>(null);
+
+	const content = message.trim();
+	const isAttachment = delivery.kind === 'attachment';
+	const recipientName = isAttachment ? receiverName : delivery.recipientName;
+	const title = recipientName ? `${recipientName}님에게 롤페 쓰기` : '롤페 쓰기';
+	const canSend = content.length > 0 && (!isAttachment || Boolean(receiverName)) && !isPending;
+	const letter: LetterDraft = {
+		content,
+		stationery: stationeryByPaper[paper],
+		visibility: isSecret ? 'PRIVATE' : 'PUBLIC',
+	};
+
+	const handleEditorOpenChange = (open: boolean, previewMessage = message) => {
+		const input = editorScrollerRef.current?.querySelector('textarea');
+		const hasDifferentContent = input && (input.scrollTop !== 0 || input.value !== previewMessage);
+		setShouldFadeMessage(!open && Boolean(hasDifferentContent));
+		setPaperScroll({
+			preview: previewScrollerRef.current?.scrollTop ?? 0,
+			editor: editorScrollerRef.current?.scrollTop ?? 0,
+		});
+		setIsEditorOpen(open);
+	};
+
+	const handleFinishEditing = (event: FormEvent<HTMLFormElement>) => {
+		event.preventDefault();
+		const form = new FormData(event.currentTarget);
+		if (isAttachment) {
+			const name = normalizeRecipientName(String(form.get('receiverName') ?? ''));
+			if (!name) {
+				const input = event.currentTarget.elements.namedItem('receiverName');
+				if (input instanceof HTMLInputElement) {
+					input.focus({ preventScroll: true });
+					if (window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+						input.animate({ translate: ['0', '-4px', '4px', '-2px', '0'] }, { duration: 220 });
+					}
+				}
+				toast.error('받는 사람의 이름을 작성해주세요!', {
+					position: 'top-center',
+					className: toastStyles.error,
+				});
+				return;
+			}
+			setReceiverName(name);
+		}
+		const value = form.get('message');
+		const nextMessage = Array.from(String(value ?? ''))
+			.slice(0, maxCharacters)
+			.join('');
+		setMessage(nextMessage);
+		handleEditorOpenChange(false, nextMessage);
+	};
+
+	const handleBack = (event: MouseEvent<HTMLButtonElement>) => {
+		if (content || receiverName) {
+			return;
+		}
+
+		event.preventDefault();
+		onBack();
+	};
+
+	return (
 		<Dialog open={isEditorOpen} onOpenChange={handleEditorOpenChange}>
-			<div ref={sendSceneRef} className="relative z-10 flex min-h-0 flex-1 flex-col">
+			<div
+				ref={isAttachment ? null : delivery.sceneRef}
+				className="relative z-10 flex min-h-0 flex-1 flex-col"
+			>
 				<AppLayout.Header
 					data-send-chrome=""
 					className="bg-rp-night-950"
 					leftAddon={
-						<ComposeConfirmation kind="discard" onConfirm={() => router.replace(recipientHref)}>
+						<ComposeConfirmation kind="discard" onConfirm={onBack}>
 							<button
 								type="button"
 								onClick={handleBack}
@@ -480,7 +599,7 @@ export function ComposeForm({ target, recipientName, senderName }: ComposeFormPr
 					}
 				>
 					<AppLayout.Header.Title className="max-w-[calc(100%-6rem)] truncate">
-						{recipientName}님에게 롤페 쓰기
+						{title}
 					</AppLayout.Header.Title>
 				</AppLayout.Header>
 				<div
@@ -490,7 +609,13 @@ export function ComposeForm({ target, recipientName, senderName }: ComposeFormPr
 				>
 					<fieldset disabled={isPending} className="contents">
 						<ComposePreview
-							recipientName={recipientName}
+							recipientName={
+								isAttachment && !recipientName ? (
+									<span className="text-rp-label-night/60">{recipientPlaceholder}</span>
+								) : (
+									recipientName
+								)
+							}
 							senderName={senderName}
 							paper={paper}
 							message={message}
@@ -506,17 +631,33 @@ export function ComposeForm({ target, recipientName, senderName }: ComposeFormPr
 						</div>
 					</fieldset>
 					<AppLayout.Footer data-send-chrome="" className="pt-3">
-						<ComposeConfirmation kind="send" onConfirm={handleSend} isPending={isPending}>
+						{delivery.kind === 'attachment' ? (
 							<Button
 								variant="gradient"
 								type="button"
-								className="focus-visible:outline-rp-sora w-full focus-visible:outline-2 focus-visible:outline-offset-2 in-[body:has([data-rp-compose-confirmation])]:rounded-2xl"
-								onClick={handleOpenSendConfirmation}
+								className="w-full"
 								disabled={!canSend}
+								onClick={() => delivery.onShare({ ...letter, recipientName })}
 							>
 								보내기
 							</Button>
-						</ComposeConfirmation>
+						) : (
+							<ComposeConfirmation
+								kind="send"
+								onConfirm={() => delivery.onConfirm(letter)}
+								isPending={isPending}
+							>
+								<Button
+									variant="gradient"
+									type="button"
+									className="focus-visible:outline-rp-sora w-full focus-visible:outline-2 focus-visible:outline-offset-2 in-[body:has([data-rp-compose-confirmation])]:rounded-2xl"
+									onClick={delivery.onOpen}
+									disabled={!canSend}
+								>
+									보내기
+								</Button>
+							</ComposeConfirmation>
+						)}
 					</AppLayout.Footer>
 				</div>
 			</div>
@@ -544,7 +685,7 @@ export function ComposeForm({ target, recipientName, senderName }: ComposeFormPr
 						} as CSSProperties
 					}
 				>
-					<DialogTitle className="sr-only">{recipientName}님에게 롤페 쓰기</DialogTitle>
+					<DialogTitle className="sr-only">{title}</DialogTitle>
 					<AppLayout.Header
 						className={motion.fade}
 						leftAddon={
@@ -568,19 +709,34 @@ export function ComposeForm({ target, recipientName, senderName }: ComposeFormPr
 						ref={editorScrollerRef}
 						initialMessage={message}
 						shouldFadeMessage={shouldFadeMessage}
-						recipient={recipientName}
+						recipient={
+							isAttachment ? (
+								<input
+									name="receiverName"
+									type="text"
+									autoComplete="off"
+									enterKeyHint="next"
+									className="placeholder:text-rp-label-night/60 w-[calc(100%-3rem)] bg-transparent focus:outline-none"
+									placeholder={recipientPlaceholder}
+									onChange={handleRecipientChange}
+									defaultValue={receiverName}
+									onKeyDown={handleRecipientKeyDown}
+								/>
+							) : (
+								recipientName
+							)
+						}
 						senderName={senderName}
 						paper={paper}
 					/>
 				</form>
 			</LetterDialogContent>
-			{sendComplete ? <SendComplete gifSrc={sendComplete.gifSrc} /> : null}
 		</Dialog>
 	);
 }
 
 interface ComposePreviewProps {
-	recipientName: string;
+	recipientName: ReactNode;
 	senderName: string;
 	paper: LetterPaper;
 	message: string;
@@ -627,7 +783,7 @@ interface ComposeEditorMessageProps {
 	ref: Ref<HTMLDivElement>;
 	initialMessage: string;
 	shouldFadeMessage: boolean;
-	recipient: string;
+	recipient: ReactNode;
 	senderName: string;
 	paper: LetterPaper;
 }
