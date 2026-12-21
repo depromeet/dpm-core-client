@@ -1,0 +1,17 @@
+@media (prefers-reduced-motion: no-preference) {
+	.actions {
+		animation: reveal-actions 300ms ease-out 500ms backwards;
+	}
+}
+
+@keyframes reveal-actions {
+	from {
+		visibility: hidden;
+		opacity: 0;
+	}
+
+	to {
+		visibility: visible;
+		opacity: 1;
+	}
+}

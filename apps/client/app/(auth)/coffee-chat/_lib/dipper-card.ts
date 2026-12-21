@@ -8,7 +8,7 @@ import type { Part } from '@dpm-core/api';
 export const WEEKDAYS = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'] as const;
 export type Weekday = (typeof WEEKDAYS)[number];
 
-const WEEKDAY_LABELS = {
+export const WEEKDAY_LABELS = {
 	MON: '월',
 	TUE: '화',
 	WED: '수',

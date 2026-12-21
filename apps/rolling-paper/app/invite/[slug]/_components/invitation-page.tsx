@@ -44,12 +44,12 @@ export function InvitationPage({ slug, invitation, initialGuest }: InvitationPag
 
 	const previewStatus = canCheckInvitation ? getApiErrorStatus(preview.error) : null;
 	const isInvalidInvitation = previewStatus === 400 || previewStatus === 404;
+	const hasMemberError = member.isError && !member.isGuest;
 	const hasPreviewError = canCheckInvitation && preview.isError && previewStatus !== 401;
 	const isCheckingMember = !isAppSessionReady || member.isPending || member.isFetching;
 	const isChecking = isCheckingMember || preview.isFetching;
-	const shouldShowRetry = !isChecking && hasPreviewError;
-	const shouldShowLogin =
-		!isChecking && (member.isGuest || member.isError || previewStatus === 401);
+	const shouldShowRetry = !isChecking && (hasMemberError || hasPreviewError);
+	const shouldShowLogin = !isChecking && (member.isGuest || previewStatus === 401);
 	const canOpenRollingPaper = !isChecking && canCheckInvitation && preview.isSuccess;
 
 	if (isInvalidInvitation) {
@@ -92,7 +92,11 @@ export function InvitationPage({ slug, invitation, initialGuest }: InvitationPag
 					<Txt as="p" variant="body2" className="text-rp-navy mb-2 text-center">
 						초대장을 확인하지 못했어요
 					</Txt>
-					<Button type="button" variant="navy" onClick={() => preview.refetch()}>
+					<Button
+						type="button"
+						variant="navy"
+						onClick={() => (hasMemberError ? member.refetch() : preview.refetch())}
+					>
 						다시 시도
 					</Button>
 				</>
