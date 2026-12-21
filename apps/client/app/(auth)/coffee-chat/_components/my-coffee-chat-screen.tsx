@@ -49,7 +49,7 @@ export const MyCoffeeChatScreen = ({
 		nextDirection: MyCoffeeChatDirectionFilter,
 	) => {
 		const params = new URLSearchParams({ tab: nextTab });
-		if (nextTab === 'requests' && nextDirection !== 'all') params.set('direction', nextDirection);
+		if (nextDirection !== 'all') params.set('direction', nextDirection);
 		router.replace(`${pathname}?${params.toString()}`, { scroll: false });
 	};
 
