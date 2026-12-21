@@ -1,6 +1,5 @@
-import { SidebarProvider } from '@dpm-core/shared';
-
 import { AppSidebar } from '@/components/app-sidebar';
+import { SidebarProvider } from '@/components/sidebar';
 import { AdminClarityAdapter } from '@/providers/admin-clarity-adapter';
 import { AuthProvider } from '@/providers/auth-provider';
 

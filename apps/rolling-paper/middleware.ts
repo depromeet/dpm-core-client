@@ -1,7 +1,7 @@
 import { type NextRequest, NextResponse } from 'next/server';
 
-import { copyRollingPaperAcquisition } from '@/shared/analytics/acquisition';
-import { rollingPaperService } from '@/shared/api/rolling-paper/service';
+import { copyRollingPaperAcquisition } from '@/shared/analytics';
+import { rollingPaperService } from '@/shared/api/rolling-paper';
 
 // 이벤트 기간이 아닐 때에는 홈 이외에 다른 경로의 접근을 middleware를 통해 막음
 export async function middleware(request: NextRequest) {
@@ -23,6 +23,7 @@ export const config = {
 		'/me/reply/:path*',
 		'/mypage',
 		'/invite/:slug',
+		'/gift/:token',
 		'/invite/:slug/rolling-papers/:path*',
 		'/signup/complete',
 	],

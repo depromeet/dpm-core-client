@@ -1,6 +1,6 @@
 'use client';
 
-import { NoticeInfo } from '@dpm-core/shared';
+import { NoticeInfo } from '@/components/notice';
 
 import type { NoticeTag } from '../../types';
 

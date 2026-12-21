@@ -1,6 +1,7 @@
-import { AppLayout, Button } from '@dpm-core/shared';
+import { Button } from '@dpm-core/shared';
 
 import { AppHeader } from '@/components/app-header';
+import { AppLayout } from '@/components/app-layout';
 import { Section } from '@/components/section';
 
 import { CreateSessionContainer } from './_components/CreateSessionContainer';

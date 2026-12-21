@@ -1,8 +1,7 @@
 'use client';
 
 import type React from 'react';
-
-import { cn } from '../utils/cn';
+import { cn } from '@dpm-core/utils/cn';
 
 export interface ChipGroupProps extends React.FieldsetHTMLAttributes<HTMLFieldSetElement> {
 	label?: string;

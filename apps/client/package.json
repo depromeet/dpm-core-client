@@ -16,10 +16,12 @@
 		"build-storybook:deploy": "node scripts/build-storybook-for-deploy.mjs"
 	},
 	"dependencies": {
+		"@dpm-core/analytics": "workspace:*",
 		"@dpm-core/api": "workspace:*",
 		"@dpm-core/clarity": "workspace:*",
 		"@dpm-core/native": "workspace:*",
 		"@dpm-core/shared": "workspace:*",
+		"@dpm-core/utils": "workspace:*",
 		"@dpm-core/webview": "workspace:*",
 		"@hookform/resolvers": "^5.4.2",
 		"@radix-ui/react-dialog": "^1.1.14",
@@ -30,6 +32,7 @@
 		"@tanstack/react-query-devtools": "^5.83.0",
 		"@webview-bridge/react": "^1.7.8",
 		"@webview-bridge/web": "^1.7.8",
+		"class-variance-authority": "^0.7.1",
 		"dayjs": "^1.11.13",
 		"js-cookie": "^3.0.5",
 		"ky": "^1.8.2",

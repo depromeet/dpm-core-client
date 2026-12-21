@@ -5,18 +5,18 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ChevronDown } from 'lucide-react';
 import { type AttendanceBySessionMember, type AttendanceStatus, attendance } from '@dpm-core/api';
 import {
-	ATTENDANCE_STATUS_OPTIONS,
 	Button,
-	cn,
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
 	DropdownMenuTrigger,
-	formatTimeOnly,
 	TableCheckbox,
 } from '@dpm-core/shared';
+import { cn } from '@dpm-core/utils/cn';
+import { formatTimeOnly } from '@dpm-core/utils/date';
 
 import { AttendanceStatusLabel, EmptyView, Profile } from '@/components/attendance';
+import { ATTENDANCE_STATUS_OPTIONS } from '@/constants/attendance';
 import { toast } from '@/lib/toast';
 import { ATTENDANCE_QUERY_KEY } from '@/remotes/queries/attendance';
 import { invalidateMemberManagement } from '@/remotes/queries/member';

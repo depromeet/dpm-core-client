@@ -1,7 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { cn } from '@dpm-core/shared';
+import { cn } from '@dpm-core/utils/cn';
 
 import { CalendarIcon, ChevronDownSmallIcon, ClockIcon } from '@/components/coffee-chat/icons';
 

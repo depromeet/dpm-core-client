@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { ko as koLocale } from 'date-fns/locale';
 import dayjs from 'dayjs';
 import { REGEXP_ONLY_DIGITS } from 'input-otp';
 import { CalendarIcon } from 'lucide-react';
@@ -17,7 +18,6 @@ import {
 	InputOTP,
 	InputOTPGroup,
 	InputOTPSlot,
-	koLocale,
 	Label,
 	Popover,
 	PopoverContent,

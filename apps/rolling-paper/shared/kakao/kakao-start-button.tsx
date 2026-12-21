@@ -10,9 +10,14 @@ import { startKakaoLogin } from './kakao-login';
 interface KakaoStartButtonProps {
 	invitationPath?: string;
 	disabled?: boolean;
+	label?: string;
 }
 
-export function KakaoStartButton({ invitationPath, disabled }: KakaoStartButtonProps) {
+export function KakaoStartButton({
+	invitationPath,
+	disabled,
+	label = '카카오로 시작하기',
+}: KakaoStartButtonProps) {
 	return (
 		<Button
 			type="button"
@@ -23,7 +28,7 @@ export function KakaoStartButton({ invitationPath, disabled }: KakaoStartButtonP
 			onClick={() => startKakaoLogin(invitationPath)}
 		>
 			<Image src={kakaoLogin} alt="" width={24} height={24} />
-			카카오로 시작하기
+			{label}
 		</Button>
 	);
 }

@@ -3,16 +3,11 @@ import type { Metadata, Viewport } from 'next';
 import { headers } from 'next/headers';
 import NextScript from 'next/script';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
-import {
-	AppShell,
-	GAInitializer,
-	getGAConfigScript,
-	getGAScriptSrc,
-	parseAppPlatform,
-	parseSafeAreaInsets,
-	Toaster,
-} from '@dpm-core/shared';
+import { GAInitializer, getGAConfigScript, getGAScriptSrc } from '@dpm-core/analytics';
+import { Toaster } from '@dpm-core/shared';
+import { parseAppPlatform, parseSafeAreaInsets } from '@dpm-core/webview';
 
+import { AppShell } from '@/components/app-shell-provider';
 import { NotificationNavigation } from '@/components/notification-navigation';
 import { configureApiTokenProvider } from '@/lib/api-setup';
 import { AppConfigProvider } from '@/providers/app-config-provider';

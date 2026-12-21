@@ -14,21 +14,18 @@ import {
 import { getApiErrorStatus } from '@/shared/api';
 import {
 	type ReceivedRollingPaper,
-	type SentRollingPaper,
 	rollingPaperMutations,
 	rollingPaperQueries,
 } from '@/shared/api/rolling-paper';
-import { RouteError } from '@/shared/components';
-import { ErrorNotice } from '@/shared/components/error-notice';
+import { ErrorNotice, RouteError } from '@/shared/components';
 import { Button, Skeleton } from '@/shared/components/ui';
-import { CLARITY_ACTION_ID } from '@/shared/constants/clarity';
+import { CLARITY_ACTION_ID } from '@/shared/constants';
 import { useMyInfo } from '@/shared/hooks';
 import { AppLayout } from '@/shared/layout';
-import { useClarity } from '@/shared/providers/clarity';
-import { useAppSessionReady } from '@/shared/webview';
-import { notifyScreenReady } from '@/shared/webview/notify-screen-ready';
+import { useClarity } from '@/shared/providers';
+import { notifyScreenReady, useAppSessionReady } from '@/shared/webview';
 
-import { type InboxLetter, toInboxLetter } from '../../_utils/letters';
+import { getSentLetters, type InboxLetter, type SentLetter, toInboxLetter } from '../../_utils';
 import { InboxLetterDetail, type LetterSelection } from '../letter-detail';
 import { InboxAction } from './inbox-action';
 import { InboxHeader } from './inbox-header';
@@ -66,6 +63,7 @@ function InboxContent({ receivedLetterId }: InboxProps) {
 	});
 	const sent = useQuery({
 		...rollingPaperQueries.sent,
+		select: getSentLetters,
 		enabled: isAppSessionReady,
 		throwOnError: false,
 	});
@@ -166,7 +164,7 @@ function InboxContent({ receivedLetterId }: InboxProps) {
 				memberName={member?.name}
 				isDeeper={member?.isDeeper === true}
 				receivedLetters={received.data?.rollingPapers}
-				sentLetters={sent.data?.rollingPapers}
+				sentLetters={sent.data}
 				retryMember={myInfo.isMemberError ? myInfo.refetch : undefined}
 				retryReceived={received.isLoadingError ? received.refetch : undefined}
 				retrySent={sent.isLoadingError ? sent.refetch : undefined}
@@ -190,7 +188,7 @@ interface InboxTabsProps {
 	isDeeper: boolean;
 	memberName?: string;
 	receivedLetters?: ReceivedRollingPaper[];
-	sentLetters?: SentRollingPaper[];
+	sentLetters?: SentLetter[];
 	retryMember?: () => void;
 	retryReceived?: () => void;
 	retrySent?: () => void;

@@ -4,7 +4,7 @@ import Image from 'next/image';
 import { forwardRef } from 'react';
 import { ChevronDown } from 'lucide-react';
 import type { ManagedMemberPart } from '@dpm-core/api';
-import { cn } from '@dpm-core/shared';
+import { cn } from '@dpm-core/utils/cn';
 
 import { PART_CHIP_CLASS, PART_ICON, PART_LABEL } from '../_constants';
 

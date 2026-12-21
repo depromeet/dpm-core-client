@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { cn, Drawer, DrawerContent, DrawerDescription, DrawerTitle } from '@dpm-core/shared';
+import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from '@dpm-core/shared';
+import { cn } from '@dpm-core/utils/cn';
 
 import {
 	CALENDAR_WEEKDAY_LABELS,

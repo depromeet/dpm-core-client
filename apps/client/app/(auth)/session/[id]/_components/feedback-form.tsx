@@ -14,7 +14,6 @@ import type {
 } from '@dpm-core/api';
 import {
 	Button,
-	cn,
 	Dialog,
 	DialogContent,
 	DialogDescription,
@@ -23,6 +22,7 @@ import {
 	DialogTitle,
 	FilterChip,
 } from '@dpm-core/shared';
+import { cn } from '@dpm-core/utils/cn';
 
 import { SafeAreaAppLayout } from '@/components/app-layout';
 import { CLARITY_ACTION_ID } from '@/constants/clarity';

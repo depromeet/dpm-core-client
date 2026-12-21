@@ -1,7 +1,7 @@
 'use client';
 
 import type { MemberApprovalStatus } from '@dpm-core/api';
-import { cn } from '@dpm-core/shared';
+import { cn } from '@dpm-core/utils/cn';
 
 import { APPROVAL_TABS } from '../_constants';
 

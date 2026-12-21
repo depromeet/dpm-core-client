@@ -3,8 +3,8 @@
 import type * as React from 'react';
 import * as AccordionPrimitive from '@radix-ui/react-accordion';
 import { motion } from 'motion/react';
+import { cn } from '@dpm-core/utils/cn';
 
-import { cn } from '../../utils/cn';
 import { ChevronDown } from '../icons';
 
 function Accordion({ ...props }: React.ComponentProps<typeof AccordionPrimitive.Root>) {

@@ -1,0 +1,24 @@
+{
+	"name": "@dpm-core/utils",
+	"version": "0.1.0",
+	"private": true,
+	"exports": {
+		"./cn": "./src/cn.ts",
+		"./date": "./src/date.ts"
+	},
+	"scripts": {
+		"format": "oxfmt --config ../../.oxfmtrc.json .",
+		"lint": "oxlint --config ../../.oxlintrc.json --fix .",
+		"check-types": "tsc --noEmit",
+		"clean": "rm -rf .turbo && rm -rf node_modules"
+	},
+	"dependencies": {
+		"clsx": "^2.1.1",
+		"dayjs": "^1.11.13",
+		"tailwind-merge": "^3.5.0"
+	},
+	"devDependencies": {
+		"@dpm-core/typescript-config": "workspace:*",
+		"typescript": "^5"
+	}
+}

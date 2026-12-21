@@ -1,4 +1,4 @@
-import { AppLayout } from '@dpm-core/shared';
+import { AppLayout } from '@/components/app-layout';
 
 import { MemberDesktopOnlyGuard } from './_components/MemberDesktopOnlyGuard';
 import { MemberManagement } from './_components/MemberManagement';

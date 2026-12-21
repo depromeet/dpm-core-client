@@ -2,8 +2,7 @@
 
 import * as React from 'react';
 import { SearchIcon } from 'lucide-react';
-
-import { cn } from '../utils/cn';
+import { cn } from '@dpm-core/utils/cn';
 
 export interface SearchInputOutlinedProps extends Omit<React.ComponentProps<'input'>, 'type'> {
 	/**

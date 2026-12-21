@@ -1,13 +1,15 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import { toast } from '@depromeet/dpm-system';
+import { toast, Txt } from '@depromeet/dpm-system';
 
 import { Button } from '@/shared/components/ui';
-import { CLARITY_ACTION_ID } from '@/shared/constants/clarity';
-import { useClarity } from '@/shared/providers/clarity';
+import { CLARITY_ACTION_ID } from '@/shared/constants';
+import { isGiftToken, useLetterShare } from '@/shared/invitation';
+import { useClarity } from '@/shared/providers';
 import { LetterDetail, MemberRouteFrom } from '@/shared/rolling-paper';
 
-import type { InboxLetter } from '../../_utils/letters';
+import type { InboxLetter } from '../../_utils';
+import { HidePendingDialog } from './hide-pending-dialog';
 import { ReportSheet } from './report-sheet';
 
 const inboxAction = CLARITY_ACTION_ID.RP_INBOX;
@@ -23,6 +25,22 @@ interface InboxLetterDetailProps {
 	memberName?: string;
 	canViewMemberProfiles: boolean;
 	onCloseComplete: () => void;
+}
+
+function ReshareGiftButton({ token, senderName }: { token: string; senderName: string }) {
+	const { share, isSharing, isAppSessionReady } = useLetterShare();
+
+	return (
+		<Button
+			type="button"
+			variant="gradient"
+			className="pointer-events-auto w-full"
+			disabled={isSharing || !isAppSessionReady}
+			onClick={() => share({ token, senderName })}
+		>
+			링크 다시 공유하기
+		</Button>
+	);
 }
 
 export function InboxLetterDetail({
@@ -91,6 +109,22 @@ export function InboxLetterDetail({
 				)
 			}
 		>
+			{letter.isPending ? (
+				<div className="flex w-full flex-col items-center gap-5 text-center text-white motion-safe:transition-opacity motion-safe:duration-60 motion-safe:group-data-[state=closed]:opacity-0">
+					<div className="flex flex-col gap-0.5">
+						<Txt variant="title2" weight="bold">
+							친구를 기다리고 있어요
+						</Txt>
+						<Txt variant="body2">친구가 링크로 들어오면 바로 도착해요.</Txt>
+					</div>
+					<div className="flex w-full flex-col items-center gap-4">
+						{letter.giftToken && isGiftToken(letter.giftToken) ? (
+							<ReshareGiftButton token={letter.giftToken} senderName={memberName} />
+						) : null}
+						<HidePendingDialog giftId={letter.id} onHide={() => setOpen(false)} />
+					</div>
+				</div>
+			) : null}
 			{isReceived ? (
 				<div className="flex w-full flex-col items-center gap-4 motion-safe:transition-opacity motion-safe:duration-60 motion-safe:group-data-[state=closed]:opacity-0">
 					{letter.canReply ? (
@@ -100,7 +134,7 @@ export function InboxLetterDetail({
 								className="pointer-events-auto w-full"
 								onClick={() => track(inboxAction.REPLY_CLICK)}
 							>
-								{sender}님에게 이어서 답장하기
+								{sender}님에게 {letter.isFirstGiftReply ? '답장하기' : '이어서 답장하기'}
 							</Link>
 						</Button>
 					) : null}

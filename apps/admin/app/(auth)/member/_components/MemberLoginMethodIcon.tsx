@@ -1,6 +1,7 @@
 import { MailIcon } from 'lucide-react';
 import type { LoginMethod } from '@dpm-core/api';
-import { AppleLogo, cn, KakaoLogo } from '@dpm-core/shared';
+import { AppleLogo, KakaoLogo } from '@dpm-core/shared';
+import { cn } from '@dpm-core/utils/cn';
 
 const LOGIN_METHOD_ICON: Record<LoginMethod, { icon: React.ReactNode; background: string }> = {
 	KAKAO: { icon: <KakaoLogo className="h-2.5 w-3" />, background: 'bg-[#FEE500]' },

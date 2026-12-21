@@ -1,1 +1,2 @@
-export { RecipientComposeForm } from './recipient-compose-form';
+export { ComposeEditor } from './compose-form';
+export { RecipientComposeForm, RecipientComposeFormSkeleton } from './recipient-compose-form';
