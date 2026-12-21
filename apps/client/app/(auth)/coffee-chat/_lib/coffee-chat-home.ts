@@ -20,6 +20,7 @@ export const COFFEE_CHAT_ROUTES = {
 	myReceivedRequests: '/coffee-chat/my?tab=requests&direction=received',
 	notifications: '/coffee-chat/notifications',
 	settings: '/coffee-chat/settings',
+	settingsPreview: '/coffee-chat/settings/preview',
 	request: (coffeeChatId: number) => `/coffee-chat/requests/${coffeeChatId}`,
 	requestCounter: (coffeeChatId: number) => `/coffee-chat/requests/${coffeeChatId}/counter`,
 	review: (coffeeChatId: number) => `/coffee-chat/${coffeeChatId}/review`,
