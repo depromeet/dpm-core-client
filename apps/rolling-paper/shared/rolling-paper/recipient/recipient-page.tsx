@@ -36,7 +36,7 @@ export function RecipientPage({ target, backHref, writeHref }: RecipientPageProp
 				{({ reset }) => (
 					<ErrorBoundary
 						onReset={reset}
-						fallback={<RecipientPageError errorRedirect={errorRedirect} isInvite={isInvite} />}
+						fallback={<RecipientPageError errorRedirect={errorRedirect} />}
 					>
 						<Suspense clientOnly fallback={<RecipientPageSkeleton backHref={backHref} />}>
 							<RecipientPageContent target={target} backHref={backHref} />
@@ -100,17 +100,14 @@ function RecipientViewTracker() {
 
 interface RecipientPageErrorProps {
 	errorRedirect: string;
-	isInvite: boolean;
 }
 
-function RecipientPageError({ errorRedirect, isInvite }: RecipientPageErrorProps) {
+function RecipientPageError({ errorRedirect }: RecipientPageErrorProps) {
 	const { error, reset } = useErrorBoundaryFallbackProps();
 	const status = getApiErrorStatus(error);
 	const isInvalidRecipient = status === 400 || status === 404;
-	const isUnauthenticatedInvite = isInvite && status === 401;
-	const shouldRedirect = isInvalidRecipient || isUnauthenticatedInvite;
 
-	if (shouldRedirect) {
+	if (isInvalidRecipient) {
 		redirect(errorRedirect);
 	}
 

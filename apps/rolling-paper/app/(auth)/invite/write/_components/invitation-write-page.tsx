@@ -6,41 +6,40 @@ import { toast } from '@depromeet/dpm-system';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { preload } from 'react-dom';
 
+import { getApiErrorStatus } from '@/shared/api';
 import {
 	rollingPaperQueries,
 	rollingPaperMutations,
 	type CreateGiftRequest,
 } from '@/shared/api/rolling-paper';
 import { RouteError } from '@/shared/components';
-import { useHasMounted, useMyInfo } from '@/shared/hooks';
-import { isGiftToken, useLetterShare } from '@/shared/invitation';
+import { useHasMounted } from '@/shared/hooks';
+import { useLetterShare } from '@/shared/invitation';
+import { getWaitingToken, restoreWaitingGift } from '@/shared/invitation/waiting-gift';
 import { ComposeEditor, RecipientComposeFormSkeleton } from '@/shared/rolling-paper/compose';
 
+import { useAuthMember } from '../../../_auth-member';
 import { GiftWaiting, inviteFlySrc } from './gift-waiting';
-
-function getWaitingToken() {
-	const token: unknown = history.state?.giftWaiting;
-	return typeof token === 'string' && isGiftToken(token) ? token : null;
-}
 
 export function InvitationWritePage() {
 	const request = useRef<CreateGiftRequest | null>(null);
 
+	useEffect(restoreWaitingGift, []);
 	const mounted = useHasMounted();
 	const router = useRouter();
 	const { share, ensureGiftShareSupported, isSharing, isAppSessionReady } = useLetterShare();
-	const member = useMyInfo({ enabled: isAppSessionReady });
+	const member = useAuthMember();
 	const gift = useMutation({
 		...rollingPaperMutations.createGift,
 		onSuccess: ({ token }, body) => {
-			if (request.current !== body || !member.data) {
+			if (request.current !== body || !member) {
 				return;
 			}
 			history.pushState({ giftWaiting: token }, '');
-			void share({ token, senderName: member.data.name });
+			void share({ token, senderName: member.name });
 		},
-		onError: (_, body) => {
-			if (request.current === body) {
+		onError: (error, body) => {
+			if (request.current === body && getApiErrorStatus(error) !== 401) {
 				toast.error('초대장을 만들지 못했어요. 다시 시도해 주세요.');
 			}
 		},
@@ -48,7 +47,7 @@ export function InvitationWritePage() {
 	const restoredToken = mounted && !gift.data ? getWaitingToken() : null;
 	const preview = useQuery({
 		...rollingPaperQueries.giftPreview(restoredToken ?? ''),
-		enabled: Boolean(restoredToken && isAppSessionReady && member.data),
+		enabled: Boolean(restoredToken && isAppSessionReady && member),
 		refetchOnMount: 'always',
 		throwOnError: false,
 	});
@@ -60,7 +59,7 @@ export function InvitationWritePage() {
 	}, []);
 
 	const handleShare = (letter: Omit<CreateGiftRequest, 'requestKey'>) => {
-		if (!member.data || gift.isPending || !ensureGiftShareSupported()) {
+		if (!member || gift.isPending || !ensureGiftShareSupported()) {
 			return;
 		}
 		const previous = request.current;
@@ -81,14 +80,8 @@ export function InvitationWritePage() {
 		gift.mutate(body);
 	};
 
-	if (!mounted || !isAppSessionReady || member.isPending) {
+	if (!mounted || !member) {
 		return <RecipientComposeFormSkeleton />;
-	}
-	if (member.isGuest) {
-		redirect('/');
-	}
-	if (member.isMemberError || !member.data) {
-		return <RouteError onRetry={() => member.refetch()} />;
 	}
 	if (history.state?.giftFinished) {
 		redirect('/me?tab=sent');
@@ -105,7 +98,7 @@ export function InvitationWritePage() {
 		}
 	}
 
-	const senderName = member.data.name;
+	const senderName = member.name;
 	const token = gift.data?.token ?? restoredToken;
 	if (token) {
 		return (

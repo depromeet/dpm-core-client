@@ -2,10 +2,11 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { toast } from '@depromeet/dpm-system';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { withRollingPaperAcquisition } from '@/shared/analytics';
-import { rollingPaperMutations } from '@/shared/api/rolling-paper';
+import { getApiErrorStatus } from '@/shared/api';
+import { rollingPaperMutations, rollingPaperQueries } from '@/shared/api/rolling-paper';
 import { getMobileOS } from '@/shared/utils';
 import {
 	useAppConfig,
@@ -37,6 +38,7 @@ function canShareInBrowser() {
 }
 
 export function useLetterShare() {
+	const client = useQueryClient();
 	const active = useRef(false);
 	const prepared = useRef<string | null>(null);
 	const [isSharing, setIsSharing] = useState(false);
@@ -58,7 +60,12 @@ export function useLetterShare() {
 			}
 			shareLink(getInvitationPath(inviteSlug), invitationShareMessage);
 		},
-		onError: () => {
+		onError: (error) => {
+			if (getApiErrorStatus(error) === 401) {
+				// 공개 홈의 초대장 발급도 만료된 회원 정보 대신 로그인 버튼을 보여준다.
+				client.setQueryData(rollingPaperQueries.myInfo.queryKey, null);
+				return;
+			}
 			if (active.current) {
 				toast.error('초대장 링크를 만들지 못했어요. 다시 시도해 주세요.');
 			}

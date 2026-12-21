@@ -11,6 +11,7 @@ import { GiftAction, giftMessage, useGift } from '@/shared/invitation';
 import { AppLayout } from '@/shared/layout';
 import { getSignupGiftToken } from '@/shared/rolling-paper';
 
+import { useAuthMember } from '../../../_auth-member';
 import { SignupCompleteFooter } from './signup-complete-footer';
 
 interface GiftSignupCompleteProps {
@@ -24,14 +25,16 @@ interface SignupCompleteLayoutProps {
 
 export function SignupCompletePage() {
 	const hasMounted = useHasMounted();
-	const token = hasMounted ? getSignupGiftToken() : null;
+	const member = useAuthMember();
+	const ready = hasMounted && member !== null;
+	const token = ready ? getSignupGiftToken() : null;
 	if (token) {
 		return <GiftSignupComplete token={token} />;
 	}
 	return (
 		<SignupCompleteLayout
 			description={
-				hasMounted ? (
+				ready ? (
 					<>
 						친구들에게 초대장을 보내고
 						<br />
@@ -39,7 +42,7 @@ export function SignupCompletePage() {
 					</>
 				) : null
 			}
-			action={hasMounted ? <SignupCompleteFooter /> : null}
+			action={ready ? <SignupCompleteFooter /> : null}
 		/>
 	);
 }

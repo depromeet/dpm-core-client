@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import { toast } from '@depromeet/dpm-system';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
+import { getApiErrorStatus } from '@/shared/api';
 import { rollingPaperMutations, rollingPaperQueries } from '@/shared/api/rolling-paper';
 import { ChevronLeft } from '@/shared/components/icons';
 import { Button } from '@/shared/components/ui';
@@ -43,12 +44,14 @@ export function GiftWaiting({ token, isSharing, onShare }: GiftWaitingProps) {
 			history.replaceState({ giftFinished: true }, '');
 			history.back();
 		},
-		onError: () => {
+		onError: (error) => {
 			if (phase.current !== 'confirming') {
 				return;
 			}
 			phase.current = 'waiting';
-			toast.error('확인하지 못했어요. 다시 시도해 주세요.');
+			if (getApiErrorStatus(error) !== 401) {
+				toast.error('확인하지 못했어요. 다시 시도해 주세요.');
+			}
 		},
 	});
 	const disabled = isPending || isSharing;

@@ -388,6 +388,9 @@ export function ComposeForm({ target, recipientName, senderName, onComplete }: C
 		}
 
 		scene.inert = false;
+		if (status === 401) {
+			return;
+		}
 		toast.error(errorMessage, {
 			position: 'bottom-center',
 			className: cn(toastStyles.send, toastStyles.error),

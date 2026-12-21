@@ -1,6 +1,8 @@
 import { Snowfall } from '@/shared/components';
 import { AppLayout, AppLayoutContent } from '@/shared/layout';
-import { RecipientComposeForm } from '@/shared/rolling-paper/compose';
+import { RecipientComposeForm, RecipientComposeFormSkeleton } from '@/shared/rolling-paper/compose';
+
+import { AuthContent } from '../../../../_auth-member';
 
 interface PageProps {
 	params: Promise<{ slug: string }>;
@@ -13,7 +15,9 @@ export default async function Page({ params }: PageProps) {
 		<AppLayout className="bg-rp-night-950 text-rp-label-night relative isolate h-dvh min-h-0 overflow-clip bg-(image:--background-image-rp-night)">
 			<Snowfall />
 			<AppLayoutContent>
-				<RecipientComposeForm target={{ slug }} />
+				<AuthContent fallback={<RecipientComposeFormSkeleton />}>
+					<RecipientComposeForm target={{ slug }} />
+				</AuthContent>
 			</AppLayoutContent>
 		</AppLayout>
 	);

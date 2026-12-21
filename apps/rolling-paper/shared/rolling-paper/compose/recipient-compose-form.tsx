@@ -34,12 +34,7 @@ export function RecipientComposeForm({ target }: RecipientComposeFormProps) {
 			{({ reset }) => (
 				<ErrorBoundary
 					onReset={reset}
-					fallback={
-						<RecipientComposeError
-							errorRedirect={isReply ? '/me' : errorRedirect}
-							redirectOnUnauthorized={isInvite}
-						/>
-					}
+					fallback={<RecipientComposeError errorRedirect={isReply ? '/me' : errorRedirect} />}
 				>
 					<Suspense clientOnly fallback={<RecipientComposeFormSkeleton />}>
 						{isReply ? (
@@ -171,19 +166,14 @@ export function RecipientComposeFormSkeleton() {
 
 interface RecipientComposeErrorProps {
 	errorRedirect: string;
-	redirectOnUnauthorized: boolean;
 }
 
-function RecipientComposeError({
-	errorRedirect,
-	redirectOnUnauthorized,
-}: RecipientComposeErrorProps) {
+function RecipientComposeError({ errorRedirect }: RecipientComposeErrorProps) {
 	const { error, reset } = useErrorBoundaryFallbackProps();
 	const status = getApiErrorStatus(error);
 	const isInvalidRecipient = status === 400 || status === 404;
-	const shouldRedirect = isInvalidRecipient || (redirectOnUnauthorized && status === 401);
 
-	if (shouldRedirect) {
+	if (isInvalidRecipient) {
 		if (errorRedirect === '/me') {
 			return <ReturnToInbox />;
 		}
