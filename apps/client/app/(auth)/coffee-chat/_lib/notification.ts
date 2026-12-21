@@ -25,6 +25,8 @@ export interface CoffeeChatNotification {
 	kind: CoffeeChatNotificationKind;
 	coffeeChatId: number;
 	partner: CoffeeChatPartner;
+	/** 내가 받은 신청에 관한 알림인지, 보낸 신청에 관한 알림인지 */
+	direction: 'RECEIVED' | 'SENT';
 	/** 서버가 만든 제목 · 보조 문구를 그대로 보여줘요. 푸시와 같은 문구예요. */
 	title: string;
 	body: string;
@@ -118,6 +120,41 @@ export const getNotificationTrailing = (
 				};
 	}
 	return null;
+};
+
+export const NOTIFICATION_FILTERS = ['all', 'received', 'sent', 'reminder'] as const;
+export type NotificationFilter = (typeof NOTIFICATION_FILTERS)[number];
+
+export const NOTIFICATION_FILTER_LABELS = {
+	all: '전체',
+	received: '받음',
+	sent: '보냄',
+	reminder: '리마인드',
+} as const satisfies Record<NotificationFilter, string>;
+
+/** 리마인드 칩 · 만남 리마인드와 후기 요청 · 리마인드를 모아요. 받음 · 보냄 칩에서는 빼요. */
+const isReminderNotification = (notification: CoffeeChatNotification) =>
+	NOTIFICATION_CATEGORIES[notification.kind] === 'reminder' ||
+	NOTIFICATION_CATEGORIES[notification.kind] === 'review';
+
+export const filterNotifications = (
+	notifications: CoffeeChatNotification[],
+	filter: NotificationFilter,
+) => {
+	switch (filter) {
+		case 'all':
+			return notifications;
+		case 'reminder':
+			return notifications.filter(isReminderNotification);
+		case 'received':
+		case 'sent': {
+			const direction = filter === 'received' ? 'RECEIVED' : 'SENT';
+			return notifications.filter(
+				(notification) =>
+					!isReminderNotification(notification) && notification.direction === direction,
+			);
+		}
+	}
 };
 
 const kstDateFormat = new Intl.DateTimeFormat('en-CA', {

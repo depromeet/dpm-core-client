@@ -16,7 +16,8 @@ export const Default = meta.story({
 	name: '알림 목록',
 	parameters: {
 		caseConditions: [
-			'최신순으로 쌓고 오늘 · 이전으로 나눠요.',
+			'최신순으로 쌓고 오늘 · 이전으로 나눠요. 전체 · 받음 · 보냄 · 리마인드 칩으로 거를 수 있어요.',
+			'모임 탭은 기획이 확정될 때까지 준비 중 토스트를 띄워요.',
 			'받은 시각은 방금 · N분 전 · N시간 전 · 어제 · N일 전으로 보여줘요.',
 			'안 읽은 알림은 심볼에 빨간 점을 찍고, 누르면 읽음으로 바꾸고 종류별 화면으로 가요.',
 			'[응답하기]는 응답 전 신청에만 있고, 처리하면 수락함 · 거절함 · 만료됨 글자로 바뀌어요.',
@@ -52,6 +53,16 @@ Default.test('알림 종류별로 가는 곳이 달라요', async ({ canvasEleme
 	await expect(canvas.getByText('거절함')).toBeInTheDocument();
 	await expect(canvas.getByText('후기 완료')).toBeInTheDocument();
 });
+
+Default.test(
+	'리마인드 칩을 누르면 리마인드 · 후기 알림만 보여요',
+	async ({ canvasElement, userEvent }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByRole('button', { name: '리마인드' }));
+		await expect(canvas.getAllByRole('listitem')).toHaveLength(3);
+		await expect(canvas.queryByText('최웹님이 커피챗을 신청했어요')).not.toBeInTheDocument();
+	},
+);
 
 export const Empty = meta.story({
 	name: '알림 없음',

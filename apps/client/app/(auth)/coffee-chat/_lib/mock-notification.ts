@@ -11,6 +11,7 @@ const createMockNotification = (
 	notificationId,
 	coffeeChatId: 30 + notificationId,
 	partner: { memberId: 1100 + notificationId, name: '최웹', part: 'WEB', teamNumber: 2 },
+	direction: 'RECEIVED',
 	isRead: true,
 	resolution: null,
 	hasWrittenReview: false,
@@ -27,6 +28,7 @@ export const MOCK_NOTIFICATIONS: CoffeeChatNotification[] = [
 	}),
 	createMockNotification(2, {
 		kind: 'REQUEST_VIEWED',
+		direction: 'SENT',
 		title: '이서버님이 커피챗 신청을 확인했어요',
 		body: '곧 답이 올 거예요',
 		createdAt: '2026-12-10T14:50:00+09:00',
@@ -63,6 +65,7 @@ export const MOCK_NOTIFICATIONS: CoffeeChatNotification[] = [
 	}),
 	createMockNotification(7, {
 		kind: 'REJECTED',
+		direction: 'SENT',
 		title: '정아이님과 커피챗이 취소됐어요',
 		body: '다른 디퍼에게 신청해볼까요?',
 		createdAt: '2026-12-05T09:00:00+09:00',

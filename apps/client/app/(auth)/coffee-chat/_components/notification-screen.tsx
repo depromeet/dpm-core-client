@@ -2,10 +2,20 @@
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { ChevronLeft } from '@dpm-core/shared';
+import { ChevronLeft, toast } from '@dpm-core/shared';
+import { cn } from '@dpm-core/utils/cn';
+
+import { Chip } from '@/components/coffee-chat/chip';
 
 import { COFFEE_CHAT_ROUTES } from '../_lib/coffee-chat-home';
-import { type CoffeeChatNotification, groupNotificationsByDay } from '../_lib/notification';
+import {
+	type CoffeeChatNotification,
+	filterNotifications,
+	groupNotificationsByDay,
+	NOTIFICATION_FILTER_LABELS,
+	NOTIFICATION_FILTERS,
+	type NotificationFilter,
+} from '../_lib/notification';
 import { NotificationListItem } from './notification-list-item';
 
 interface NotificationScreenProps {
@@ -18,8 +28,10 @@ interface NotificationScreenProps {
 
 export const NotificationScreen = ({ notifications, now, onRead }: NotificationScreenProps) => {
 	const [items, setItems] = useState(notifications);
+	const [filter, setFilter] = useState<NotificationFilter>('all');
 	const nowDate = new Date(now);
-	const groups = groupNotificationsByDay(items, nowDate);
+	const filtered = filterNotifications(items, filter);
+	const groups = groupNotificationsByDay(filtered, nowDate);
 
 	const handleRead = (notificationId: number) => {
 		setItems((current) =>
@@ -33,8 +45,17 @@ export const NotificationScreen = ({ notifications, now, onRead }: NotificationS
 	return (
 		<div className="flex min-h-dvh flex-col bg-white">
 			<NotificationAppBar />
+			<NotificationTabs />
+			<fieldset className="flex gap-2 px-4 pt-4">
+				<legend className="sr-only">알림 종류</legend>
+				{NOTIFICATION_FILTERS.map((item) => (
+					<Chip key={item} selected={item === filter} onClick={() => setFilter(item)}>
+						{NOTIFICATION_FILTER_LABELS[item]}
+					</Chip>
+				))}
+			</fieldset>
 			<main className="flex flex-1 flex-col pb-10">
-				{items.length === 0 ? (
+				{filtered.length === 0 ? (
 					<p className="flex flex-1 items-center justify-center text-body2 font-medium text-gray-400">
 						아직 알림이 없어요
 					</p>
@@ -91,6 +112,25 @@ const NotificationGroup = ({
 		</section>
 	);
 };
+
+/** 커피챗 · 모임 탭 · 모임 알림은 기획이 확정될 때까지 준비 중이에요. */
+const NotificationTabs = () => (
+	<nav aria-label="알림 구분" className="flex border-b border-gray-100 px-4">
+		<span
+			aria-current="page"
+			className="flex-1 border-b-2 border-gray-900 py-3 text-center text-body1 font-bold text-gray-900"
+		>
+			커피챗
+		</span>
+		<button
+			type="button"
+			onClick={() => toast.info('모임 알림은 준비 중이에요.')}
+			className={cn('flex-1 cursor-pointer py-3 text-body1 font-medium text-gray-400')}
+		>
+			모임
+		</button>
+	</nav>
+);
 
 const NotificationAppBar = () => {
 	const router = useRouter();
