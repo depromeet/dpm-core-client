@@ -2,10 +2,11 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { toast } from '@depromeet/dpm-system';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { withRollingPaperAcquisition } from '@/shared/analytics';
-import { rollingPaperMutations } from '@/shared/api/rolling-paper';
+import { getApiErrorStatus } from '@/shared/api';
+import { rollingPaperMutations, rollingPaperQueries } from '@/shared/api/rolling-paper';
 import { getMobileOS } from '@/shared/utils';
 import {
 	useAppConfig,
@@ -23,6 +24,10 @@ interface GiftLink {
 	senderName: string;
 }
 
+function getLetterMessage(senderName: string) {
+	return `${senderName}님이 롤링페이퍼를 남겼어요`;
+}
+
 function isMobileBrowser() {
 	const isDesktopModeIPad = /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
 	return getMobileOS(navigator.userAgent) !== null || isDesktopModeIPad;
@@ -33,6 +38,7 @@ function canShareInBrowser() {
 }
 
 export function useLetterShare() {
+	const client = useQueryClient();
 	const active = useRef(false);
 	const prepared = useRef<string | null>(null);
 	const [isSharing, setIsSharing] = useState(false);
@@ -52,9 +58,14 @@ export function useLetterShare() {
 				toast.info('초대장 링크가 준비됐어요. 버튼을 다시 눌러 주세요.');
 				return;
 			}
-			void shareLink({ slug: inviteSlug });
+			shareLink(getInvitationPath(inviteSlug), invitationShareMessage);
 		},
-		onError: () => {
+		onError: (error) => {
+			if (getApiErrorStatus(error) === 401) {
+				// 공개 홈의 초대장 발급도 만료된 회원 정보 대신 로그인 버튼을 보여준다.
+				client.setQueryData(rollingPaperQueries.myInfo.queryKey, null);
+				return;
+			}
 			if (active.current) {
 				toast.error('초대장 링크를 만들지 못했어요. 다시 시도해 주세요.');
 			}
@@ -88,14 +99,14 @@ export function useLetterShare() {
 		}
 		if (gift) {
 			if (ensureGiftShareSupported()) {
-				return shareLink(gift);
+				return shareLink(getGiftPath(gift.token), getLetterMessage(gift.senderName), 'gift');
 			}
 			return;
 		}
 		if (prepared.current) {
 			const slug = prepared.current;
 			prepared.current = null;
-			return shareLink({ slug });
+			return shareLink(getInvitationPath(slug), invitationShareMessage);
 		}
 		if (!canShareNatively() && !canShareInBrowser() && !navigator.clipboard?.writeText) {
 			toast.error(copyErrorMessage);
@@ -104,8 +115,22 @@ export function useLetterShare() {
 		createInvite();
 	};
 
-	const shareLink = async (link: GiftLink | { slug: string }) => {
-		const gift = 'token' in link;
+	const shareReceivedLetter = (senderName: string, rollingPaperId?: number) => {
+		if (isSharing || !isAppSessionReady) {
+			return;
+		}
+		// 중복 전송으로 처리된 경우 응답에 편지 ID가 없어 받은 목록으로 안내한다.
+		const path = rollingPaperId === undefined ? '/me' : `/me?rollingPaperId=${rollingPaperId}`;
+		return shareLink(path, getLetterMessage(senderName), 'received');
+	};
+
+	const shareLink = async (
+		path: string,
+		message: string,
+		kind: 'gift' | 'received' | 'invite' = 'invite',
+	) => {
+		const copyFailure =
+			kind === 'received' ? '링크를 복사하지 못했어요. 다시 시도해 주세요.' : copyErrorMessage;
 		const native = canShareNatively();
 		const canShare = canShareInBrowser();
 		const canCopy = typeof navigator.clipboard?.writeText === 'function';
@@ -113,16 +138,10 @@ export function useLetterShare() {
 		setIsSharing(true);
 
 		try {
-			const message = gift
-				? `${link.senderName}님이 롤링페이퍼를 남겼어요`
-				: invitationShareMessage;
-			const path = gift ? getGiftPath(link.token) : getInvitationPath(link.slug);
-			const invitationUrl = new URL(path, window.location.origin);
+			const linkUrl = new URL(path, window.location.origin);
 			if (native || canShare) {
 				try {
-					const shareUrl = native
-						? invitationUrl
-						: withRollingPaperAcquisition(invitationUrl, 'webShare');
+					const shareUrl = native ? linkUrl : withRollingPaperAcquisition(linkUrl, 'webShare');
 					const text = `${message}\n${shareUrl.href}`;
 					if (native) {
 						await shareText(text);
@@ -135,7 +154,7 @@ export function useLetterShare() {
 					if (error instanceof DOMException && error.name === 'AbortError') {
 						return;
 					}
-					if (gift) {
+					if (kind === 'gift') {
 						toast.info('공유창을 열지 못했어요. 다시 공유하기를 눌러 주세요.');
 						return;
 					}
@@ -143,23 +162,33 @@ export function useLetterShare() {
 			}
 
 			if (!canCopy) {
-				toast.error(copyErrorMessage);
+				toast.error(copyFailure);
 				return;
 			}
 
-			const url = withRollingPaperAcquisition(invitationUrl, 'copyLink').href;
+			const url = withRollingPaperAcquisition(linkUrl, 'copyLink').href;
 			try {
 				await navigator.clipboard.writeText(`${message}\n${url}`);
 				toast.success('링크를 복사했어요');
 			} catch {
-				toast.error(copyErrorMessage);
+				toast.error(copyFailure);
 			}
 		} catch {
-			toast.error('초대장 링크를 만들지 못했어요. 다시 시도해 주세요.');
+			toast.error(
+				kind === 'received'
+					? '링크를 공유하지 못했어요. 다시 시도해 주세요.'
+					: '초대장 링크를 만들지 못했어요. 다시 시도해 주세요.',
+			);
 		} finally {
 			setIsSharing(false);
 		}
 	};
 
-	return { share, ensureGiftShareSupported, isSharing: isPending || isSharing, isAppSessionReady };
+	return {
+		share,
+		shareReceivedLetter,
+		ensureGiftShareSupported,
+		isSharing: isPending || isSharing,
+		isAppSessionReady,
+	};
 }
