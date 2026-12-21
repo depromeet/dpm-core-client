@@ -37,7 +37,7 @@ export function RecipientComposeForm({ target }: RecipientComposeFormProps) {
 					fallback={
 						<RecipientComposeError
 							errorRedirect={isReply ? '/me' : errorRedirect}
-							redirectOnUnauthorized={isInvite || isReply}
+							redirectOnUnauthorized={isInvite}
 						/>
 					}
 				>

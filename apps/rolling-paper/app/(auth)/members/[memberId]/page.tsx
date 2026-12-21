@@ -3,7 +3,13 @@ import { redirect } from 'next/navigation';
 
 import { AppLayout, AppLayoutContent } from '@/shared/layout';
 import { MemberRouteFrom } from '@/shared/rolling-paper';
-import { RecipientPage, recipientPageClassName } from '@/shared/rolling-paper/recipient';
+import {
+	RecipientPage,
+	RecipientPageSkeleton,
+	recipientPageClassName,
+} from '@/shared/rolling-paper/recipient';
+
+import { AuthContent } from '../../_auth-member';
 
 export const metadata: Metadata = { title: '친구 롤링페이퍼' };
 
@@ -29,7 +35,9 @@ export default async function Page({ params, searchParams }: PageProps) {
 	return (
 		<AppLayout className={recipientPageClassName}>
 			<AppLayoutContent>
-				<RecipientPage target={{ memberId }} backHref={backHref} writeHref={writeHref} />
+				<AuthContent fallback={<RecipientPageSkeleton backHref={backHref} />}>
+					<RecipientPage target={{ memberId }} backHref={backHref} writeHref={writeHref} />
+				</AuthContent>
 			</AppLayoutContent>
 		</AppLayout>
 	);

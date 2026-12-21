@@ -20,11 +20,11 @@ import {
 import { ErrorNotice, RouteError } from '@/shared/components';
 import { Button, Skeleton } from '@/shared/components/ui';
 import { CLARITY_ACTION_ID } from '@/shared/constants';
-import { useMyInfo } from '@/shared/hooks';
 import { AppLayout } from '@/shared/layout';
 import { useClarity } from '@/shared/providers';
-import { notifyScreenReady, useAppSessionReady } from '@/shared/webview';
+import { notifyScreenReady } from '@/shared/webview';
 
+import { useAuthMember } from '../../../_auth-member';
 import { getSentLetters, type InboxLetter, type SentLetter, toInboxLetter } from '../../_utils';
 import { InboxLetterDetail, type LetterSelection } from '../letter-detail';
 import { InboxAction } from './inbox-action';
@@ -53,27 +53,21 @@ function InboxContent({ receivedLetterId }: InboxProps) {
 	const [selection, setSelection] = useState<LetterSelection | null>(null);
 	const [resolvedLetterId, setResolvedLetterId] = useState<number>();
 	const markedNotificationLetterId = useRef<number>(undefined);
-	const isAppSessionReady = useAppSessionReady();
-
-	const myInfo = useMyInfo({ enabled: isAppSessionReady });
+	const member = useAuthMember();
 	const received = useQuery({
 		...rollingPaperQueries.received,
-		enabled: isAppSessionReady,
+		enabled: member !== null,
 		throwOnError: false,
 	});
 	const sent = useQuery({
 		...rollingPaperQueries.sent,
 		select: getSentLetters,
-		enabled: isAppSessionReady,
+		enabled: member !== null,
 		throwOnError: false,
 	});
-	const accessDenied =
-		myInfo.isGuest ||
-		[myInfo.error, received.error, sent.error].some((error) => {
-			const status = getApiErrorStatus(error);
-			return status === 401 || status === 403;
-		});
-	const member = myInfo.isMemberError ? undefined : myInfo.data;
+	const accessDenied = [received.error, sent.error].some(
+		(error) => getApiErrorStatus(error) === 403,
+	);
 	const queryClient = useQueryClient();
 	const { mutate: markAsRead } = useMutation({
 		...rollingPaperMutations.markAsRead,
@@ -113,7 +107,7 @@ function InboxContent({ receivedLetterId }: InboxProps) {
 	const canResolveNotification =
 		receivedLetterId !== undefined &&
 		receivedLetterId !== resolvedLetterId &&
-		isAppSessionReady &&
+		member !== null &&
 		!accessDenied &&
 		received.data !== undefined;
 	if (canResolveNotification) {
@@ -129,6 +123,7 @@ function InboxContent({ receivedLetterId }: InboxProps) {
 	useEffect(() => {
 		const isNotificationLetter = selection?.isReceived && selection.letter.id === resolvedLetterId;
 		if (
+			!member ||
 			accessDenied ||
 			!isNotificationLetter ||
 			!selection.letter.isNew ||
@@ -138,20 +133,29 @@ function InboxContent({ receivedLetterId }: InboxProps) {
 		}
 		markedNotificationLetterId.current = resolvedLetterId;
 		markAsRead(selection.letter.id);
-	}, [accessDenied, markAsRead, resolvedLetterId, selection]);
+	}, [accessDenied, markAsRead, member, resolvedLetterId, selection]);
 
 	const hasResolvedNotification =
 		receivedLetterId === undefined || resolvedLetterId === receivedLetterId || received.isError;
 	const initialList = shouldOpenSent ? sent : received;
 	const isScreenReady =
-		isAppSessionReady &&
-		(accessDenied || (!myInfo.isPending && !initialList.isPending && hasResolvedNotification));
+		member !== null && (accessDenied || (!initialList.isPending && hasResolvedNotification));
 
 	useEffect(() => {
 		if (isScreenReady) {
 			return notifyScreenReady();
 		}
 	}, [isScreenReady]);
+
+	if (!member) {
+		return (
+			<InboxTabs
+				initialTab={shouldOpenSent ? 'sent' : 'received'}
+				isDeeper={false}
+				onSelectLetter={handleSelectLetter}
+			/>
+		);
+	}
 
 	if (accessDenied) {
 		return <RouteError />;
@@ -161,11 +165,10 @@ function InboxContent({ receivedLetterId }: InboxProps) {
 		<>
 			<InboxTabs
 				initialTab={shouldOpenSent ? 'sent' : 'received'}
-				memberName={member?.name}
-				isDeeper={member?.isDeeper === true}
+				memberName={member.name}
+				isDeeper={member.isDeeper}
 				receivedLetters={received.data?.rollingPapers}
 				sentLetters={sent.data}
-				retryMember={myInfo.isMemberError ? myInfo.refetch : undefined}
 				retryReceived={received.isLoadingError ? received.refetch : undefined}
 				retrySent={sent.isLoadingError ? sent.refetch : undefined}
 				onSelectLetter={handleSelectLetter}
@@ -174,8 +177,8 @@ function InboxContent({ receivedLetterId }: InboxProps) {
 				<InboxLetterDetail
 					key={selection.letter.id}
 					selection={selection}
-					memberName={member?.name}
-					canViewMemberProfiles={member?.isDeeper === true}
+					memberName={member.name}
+					canViewMemberProfiles={member.isDeeper}
 					onCloseComplete={() => setSelection(null)}
 				/>
 			) : null}
@@ -189,7 +192,6 @@ interface InboxTabsProps {
 	memberName?: string;
 	receivedLetters?: ReceivedRollingPaper[];
 	sentLetters?: SentLetter[];
-	retryMember?: () => void;
 	retryReceived?: () => void;
 	retrySent?: () => void;
 	onSelectLetter: (letter: InboxLetter, isReceived: boolean, trigger: HTMLButtonElement) => void;
@@ -201,14 +203,12 @@ const InboxTabs = memo(function InboxTabs({
 	memberName,
 	receivedLetters,
 	sentLetters,
-	retryMember,
 	retryReceived,
 	retrySent,
 	onSelectLetter,
 }: InboxTabsProps) {
 	const [activeTab, setActiveTab] = useState<string>(initialTab);
 	const lastVisibleTab = useRef<string | null>(null);
-	const isAppSessionReady = useAppSessionReady();
 	const { track } = useClarity();
 
 	const tabs = [
@@ -223,7 +223,7 @@ const InboxTabs = memo(function InboxTabs({
 	];
 	const activeLetters = activeTab === 'received' ? receivedLetters : sentLetters;
 	const shouldShowFooter = Boolean(activeLetters?.length) && memberName !== undefined;
-	const visibleTab = isAppSessionReady && activeLetters !== undefined ? activeTab : null;
+	const visibleTab = activeLetters !== undefined ? activeTab : null;
 
 	useEffect(() => {
 		if (lastVisibleTab.current === visibleTab) {
@@ -271,14 +271,6 @@ const InboxTabs = memo(function InboxTabs({
 						</TabsList>
 					</div>
 				</InboxHeader>
-				{retryMember ? (
-					<div className="flex items-center justify-center gap-3 px-4 py-2 text-sm">
-						내 정보를 불러오지 못했어요
-						<button type="button" className="underline" onClick={() => retryMember()}>
-							다시 시도
-						</button>
-					</div>
-				) : null}
 				{tabs.map(({ id, label, letters, retry }) => (
 					<TabsContent
 						key={id}

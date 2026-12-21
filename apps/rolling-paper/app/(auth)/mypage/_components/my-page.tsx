@@ -9,13 +9,11 @@ import { useMutation } from '@tanstack/react-query';
 import { toApiError } from '@/shared/api';
 import { rollingPaperMutations } from '@/shared/api/rolling-paper';
 import { ChevronRight } from '@/shared/components/icons';
-import { QueryRetry } from '@/shared/components/query-retry';
 import { FEEDBACK_URL } from '@/shared/constants';
-import { useMyInfo } from '@/shared/hooks';
 import { AppLayoutContent } from '@/shared/layout';
 import { getProfileImage } from '@/shared/rolling-paper';
-import { useAppSessionReady } from '@/shared/webview';
 
+import { useAuthMember } from '../../_auth-member';
 import { ExternalLink } from './external-link';
 import { MyPageFooter } from './my-page-footer';
 import { MyPageHeader } from './my-page-header';
@@ -25,16 +23,7 @@ const menuItemClassName =
 	'text-label-subtle flex min-h-12 w-full items-center justify-between gap-2';
 
 export function MyPage() {
-	const isAppSessionReady = useAppSessionReady();
-	const {
-		data: member,
-		isGuest,
-		isPending,
-		isMemberError,
-		isFetching,
-		refetch,
-	} = useMyInfo({ enabled: isAppSessionReady });
-
+	const member = useAuthMember();
 	const {
 		mutate: logout,
 		isPending: isLoggingOut,
@@ -50,24 +39,11 @@ export function MyPage() {
 		},
 	});
 
-	if (!isAppSessionReady || isPending) {
+	if (!member) {
 		return <MyPageHeader />;
 	}
 
-	if (isMemberError) {
-		return (
-			<>
-				<MyPageHeader />
-				<QueryRetry
-					message="내 정보를 불러오지 못했어요"
-					isFetching={isFetching}
-					onRetry={() => refetch()}
-				/>
-			</>
-		);
-	}
-
-	if (isGuest || member?.isDeeper !== false) {
+	if (member.isDeeper) {
 		redirect('/', RedirectType.replace);
 	}
 

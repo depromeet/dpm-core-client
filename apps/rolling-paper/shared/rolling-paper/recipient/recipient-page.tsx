@@ -117,7 +117,7 @@ function RecipientPageError({ errorRedirect, isInvite }: RecipientPageErrorProps
 	return <RouteError onRetry={reset} />;
 }
 
-function RecipientPageSkeleton({ backHref }: Pick<RecipientPageProps, 'backHref'>) {
+export function RecipientPageSkeleton({ backHref }: Pick<RecipientPageProps, 'backHref'>) {
 	return (
 		<>
 			<RecipientHeader backHref={backHref} />
