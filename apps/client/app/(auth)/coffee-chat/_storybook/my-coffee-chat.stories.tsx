@@ -31,7 +31,7 @@ export const Requests = meta.story({
 Requests.test('받음 칩을 누르면 받은 커피챗만 보여요', async ({ canvasElement, userEvent }) => {
 	const canvas = within(canvasElement);
 	await userEvent.click(canvas.getByRole('button', { name: /^받음/ }));
-	const items = canvas.getAllByRole('listitem');
+	const items = within(canvas.getByRole('tabpanel')).getAllByRole('listitem');
 	for (const item of items) {
 		await expect(within(item).getByText('받음')).toBeInTheDocument();
 	}
