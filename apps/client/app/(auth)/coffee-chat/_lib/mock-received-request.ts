@@ -1,3 +1,4 @@
+import { MOCK_MY_COFFEE_CHAT_REQUESTS } from './mock-my-coffee-chat';
 import type {
 	AcceptCoffeeChatRequest,
 	CoffeeChatReceivedRequest,
@@ -61,5 +62,23 @@ export const mockCounterProposeRequest: CounterProposeCoffeeChatRequest = async 
 };
 
 /** 받은 신청 번호로 목 신청을 만들어요. */
-export const getMockReceivedRequest = (coffeeChatId: number) =>
-	createMockReceivedRequest({ coffeeChatId });
+/**
+ * 내 커피챗 목록에서 들어오면 목록과 같은 상대 · 상태를 보여줘요.
+ * 다른 시간 제안을 받은 신청은 다시 제안할 수 없어요.
+ */
+export const getMockReceivedRequest = (coffeeChatId: number) => {
+	const listed = MOCK_MY_COFFEE_CHAT_REQUESTS.find((item) => item.coffeeChatId === coffeeChatId);
+	const base = createMockReceivedRequest({ coffeeChatId });
+	if (!listed) return base;
+	return createMockReceivedRequest({
+		coffeeChatId,
+		applicant: {
+			...base.applicant,
+			memberId: listed.partner.memberId,
+			name: listed.partner.name,
+			part: listed.partner.part,
+			teamNumber: listed.partner.teamNumber,
+		},
+		canCounterPropose: listed.status !== 'COUNTER_PROPOSED',
+	});
+};
