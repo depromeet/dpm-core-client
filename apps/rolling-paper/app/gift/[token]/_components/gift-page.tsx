@@ -36,7 +36,7 @@ export function GiftPage({ token, gift, initialGuest }: GiftPageProps) {
 						롤링페이퍼를 주고받아요
 					</>
 				}
-				caption="이미 받은 분은 로그인하면 볼 수 있어요"
+				caption={result.status === 'LOGIN' ? '이미 받은 분은 로그인하면 볼 수 있어요' : null}
 				illustration={
 					<Image
 						src={cryingDuck}
