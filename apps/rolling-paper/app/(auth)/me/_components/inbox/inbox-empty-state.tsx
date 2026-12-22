@@ -9,10 +9,10 @@ interface InboxEmptyStateProps {
 }
 
 export function InboxEmptyState({ isDeeper, isReceived, memberName }: InboxEmptyStateProps) {
-	const shouldShowAction = memberName !== undefined && (isReceived || isDeeper);
+	const shouldShowAction = memberName !== undefined;
 	const sentDescription = isDeeper
 		? '메시지를 보낼 디퍼를 찾아볼까요?'
-		: '친구에게 받은 초대장에서 쓸 수 있어요';
+		: '초대장에 롤페를 담아 먼저 보내볼까요?';
 
 	return (
 		<LetterEmptyState

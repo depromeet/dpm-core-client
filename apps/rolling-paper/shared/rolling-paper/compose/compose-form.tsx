@@ -203,10 +203,17 @@ interface ComposeFormProps {
 	onComplete: (result: SendCompleteProps) => void;
 	target: ComposeTarget;
 	recipientName: string;
+	isRecipientDeeper: boolean;
 	senderName: string;
 }
 
-export function ComposeForm({ target, recipientName, senderName, onComplete }: ComposeFormProps) {
+export function ComposeForm({
+	target,
+	recipientName,
+	isRecipientDeeper,
+	senderName,
+	onComplete,
+}: ComposeFormProps) {
 	const requestKey = useRef<string | null>(null);
 	const lastTrackedPathname = useRef<string | null>(null);
 	const lastTrackedSuccessKey = useRef<string | null>(null);
@@ -353,7 +360,7 @@ export function ComposeForm({ target, recipientName, senderName, onComplete }: C
 		if (isCurrentComposePage()) {
 			const gif = sendCompleteGifRef.current;
 			const gifSrc = gif?.complete && gif.naturalWidth > 0 && prefersSendMotion() ? gif.src : null;
-			onComplete({ gifSrc, rollingPaperId, senderName, recipientName });
+			onComplete({ gifSrc, rollingPaperId, senderName, recipientName, isRecipientDeeper });
 		}
 	};
 

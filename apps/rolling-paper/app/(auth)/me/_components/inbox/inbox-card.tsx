@@ -16,7 +16,7 @@ interface InboxCardProps {
 	onClick: MouseEventHandler<HTMLButtonElement>;
 }
 
-const pendingLabel = '초대장 보내는 중';
+const pendingLabel = '친구를 기다리는 중';
 
 export function InboxCard({ letter, isReceived, prioritizeImage, onClick }: InboxCardProps) {
 	const [angle] = useState(() => Math.floor(Math.random() * 7) - 3);

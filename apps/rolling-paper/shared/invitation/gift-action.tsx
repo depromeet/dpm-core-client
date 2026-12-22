@@ -44,7 +44,10 @@ export function GiftAction({ gift, variant }: GiftActionProps) {
 		case 'CLAIMED_BY_ME':
 			return (
 				<Button asChild variant={variant} className="gap-1">
-					<Link replace href="/me">
+					<Link
+						replace
+						href={gift.rollingPaperId ? `/me?rollingPaperId=${gift.rollingPaperId}` : '/me'}
+					>
 						내 롤링페이퍼
 						{gift.isNew ? (
 							<span
