@@ -27,7 +27,7 @@ interface InboxLetterDetailProps {
 	onCloseComplete: () => void;
 }
 
-function ReshareGiftButton({ token, senderName }: { token: string; senderName: string }) {
+function ReshareGiftButton({ token }: { token: string }) {
 	const { share, isSharing, isAppSessionReady } = useLetterShare();
 
 	return (
@@ -36,7 +36,7 @@ function ReshareGiftButton({ token, senderName }: { token: string; senderName: s
 			variant="gradient"
 			className="pointer-events-auto w-full"
 			disabled={isSharing || !isAppSessionReady}
-			onClick={() => share({ token, senderName })}
+			onClick={() => share(token)}
 		>
 			링크 다시 공유하기
 		</Button>
@@ -119,7 +119,7 @@ export function InboxLetterDetail({
 					</div>
 					<div className="flex w-full flex-col items-center gap-4">
 						{letter.giftToken && isGiftToken(letter.giftToken) ? (
-							<ReshareGiftButton token={letter.giftToken} senderName={memberName} />
+							<ReshareGiftButton token={letter.giftToken} />
 						) : null}
 						<HidePendingDialog giftId={letter.id} onHide={() => setOpen(false)} />
 					</div>

@@ -47,7 +47,10 @@ export const CLARITY_ACTION_ID = defineClarityActionIds(CLARITY_PAGE_ID, {
 		AUTHOR_CLICK: 'author_click',
 		REPLY_CLICK: 'reply_click',
 	},
-	RP_INVITE: {},
+	RP_INVITE: {
+		WITH_LETTER_CLICK: 'with_letter_click',
+		LINK_ONLY_CLICK: 'link_only_click',
+	},
 	RP_SIGNUP_DONE: {},
 });
 

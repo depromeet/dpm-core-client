@@ -6,8 +6,8 @@ export {
 	getInvitationPath,
 	getInvitationRollingPapersPath,
 	getInvitationTitle,
+	invitationDescription,
 	invitationImageSize,
-	invitationShareMessage,
 } from './invitation';
 export { InvitationLayout } from './invitation-layout';
 export { InvitationShareTrigger } from './invitation-share-trigger';
