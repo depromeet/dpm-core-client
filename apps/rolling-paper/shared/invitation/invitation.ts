@@ -1,8 +1,7 @@
 const giftPrefix = '/gift/';
 
 export const invitationImageSize = { width: 1200, height: 630 };
-export const invitationShareMessage =
-	'메리 크리스마스! 내 롤링페이퍼에 한 줄 남겨줘. 너도 만들면 나도 쓰러 갈게 ㅎㅎ';
+export const invitationDescription = '올해가 가기 전, 서로에게 따뜻한 한마디를 남겨요';
 
 export function getInvitationPath(slug: string) {
 	return `/invite/${encodeURIComponent(slug)}`;

@@ -13,6 +13,8 @@ import {
 	DrawerTrigger,
 	DrawerClose,
 } from '@/shared/components/ui';
+import { CLARITY_ACTION_ID } from '@/shared/constants/clarity';
+import { useClarity } from '@/shared/providers/clarity';
 
 import { useLetterShare } from './use-letter-share';
 
@@ -22,6 +24,7 @@ interface InvitationShareTriggerProps {
 
 export function InvitationShareTrigger({ children }: InvitationShareTriggerProps) {
 	const { share, isSharing, isAppSessionReady } = useLetterShare();
+	const { track } = useClarity();
 	const isDisabled = children.props.disabled || isSharing || !isAppSessionReady;
 
 	return (
@@ -49,7 +52,12 @@ export function InvitationShareTrigger({ children }: InvitationShareTriggerProps
 					</div>
 					<DrawerClose asChild>
 						<Button asChild variant="gradient">
-							<Link href="/invite/write">롤페와 함께 초대장 보내기</Link>
+							<Link
+								href="/invite/write"
+								onClick={() => track(CLARITY_ACTION_ID.RP_INVITE.WITH_LETTER_CLICK)}
+							>
+								롤페와 함께 초대장 보내기
+							</Link>
 						</Button>
 					</DrawerClose>
 					<DrawerClose asChild>
@@ -57,9 +65,12 @@ export function InvitationShareTrigger({ children }: InvitationShareTriggerProps
 							type="button"
 							disabled={isDisabled}
 							className="text-rp-label-night-accent mt-1 min-h-10 text-sm font-semibold"
-							onClick={() => share()}
+							onClick={() => {
+								track(CLARITY_ACTION_ID.RP_INVITE.LINK_ONLY_CLICK);
+								share();
+							}}
 						>
-							초대장만 보내기
+							초대장 링크만 공유하기
 						</button>
 					</DrawerClose>
 				</div>

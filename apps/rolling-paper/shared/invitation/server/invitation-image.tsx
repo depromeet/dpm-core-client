@@ -5,8 +5,8 @@ import { ImageResponse } from 'next/og';
 import { invitationImageSize } from '../invitation';
 
 const { width, height } = invitationImageSize;
-const textWidth = 458;
-const titleFontSize = 52;
+const titleWidth = 546;
+const titleFontSize = 78;
 const fontFamily = 'Pretendard';
 
 function loadImageAssets() {
@@ -25,10 +25,10 @@ export async function createInvitationImage(
 ) {
 	assets ??= loadImageAssets();
 	const [background, bold, medium] = await assets;
-	const title = name ? `${name}님의` : '초대장이 왔어요';
+	const title = name ? `${name} 님의` : '초대장이 왔어요';
 	const nameFontSize = Math.max(
 		1,
-		Math.min(titleFontSize, Math.floor(textWidth / Array.from(title).length)),
+		Math.min(titleFontSize, Math.floor(titleWidth / Array.from(title.replaceAll(' ', '')).length)),
 	);
 
 	return new ImageResponse(
@@ -50,22 +50,22 @@ export async function createInvitationImage(
 					alignItems: 'flex-start',
 					position: 'absolute',
 					left: 120,
-					top: 75,
+					top: 85,
 					gap: 24,
 				}}
 			>
 				<div
 					style={{
 						display: 'flex',
-						padding: '8px 16px',
-						borderRadius: 24,
+						padding: '12px 20px',
+						borderRadius: 28,
 						backgroundColor: 'rgba(255, 246, 227, 0.14)',
-						fontSize: 24,
+						fontSize: 32,
 						fontWeight: 700,
 						lineHeight: '32px',
 					}}
 				>
-					12.14 - 12.31
+					12.14 – 12.31
 				</div>
 				<div
 					style={{
@@ -73,11 +73,11 @@ export async function createInvitationImage(
 						flexDirection: 'column',
 						fontSize: titleFontSize,
 						fontWeight: 700,
-						lineHeight: '64px',
+						lineHeight: '101.4px',
 					}}
 				>
 					<div
-						style={{ display: 'flex', alignItems: 'center', height: 64, fontSize: nameFontSize }}
+						style={{ display: 'flex', alignItems: 'center', height: 101.4, fontSize: nameFontSize }}
 					>
 						{title}
 					</div>
@@ -87,9 +87,9 @@ export async function createInvitationImage(
 					style={{
 						display: 'flex',
 						flexDirection: 'column',
-						fontSize: 28,
+						fontSize: 32,
 						fontWeight: 500,
-						lineHeight: '40px',
+						lineHeight: '48px',
 					}}
 				>
 					<div>

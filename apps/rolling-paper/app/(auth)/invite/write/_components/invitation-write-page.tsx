@@ -36,7 +36,7 @@ export function InvitationWritePage() {
 				return;
 			}
 			history.pushState({ giftWaiting: token }, '');
-			void share({ token, senderName: member.name });
+			void share(token);
 		},
 		onError: (error, body) => {
 			if (request.current === body && getApiErrorStatus(error) !== 401) {
@@ -101,13 +101,7 @@ export function InvitationWritePage() {
 	const senderName = member.name;
 	const token = gift.data?.token ?? restoredToken;
 	if (token) {
-		return (
-			<GiftWaiting
-				token={token}
-				isSharing={isSharing}
-				onShare={() => share({ token, senderName })}
-			/>
-		);
+		return <GiftWaiting token={token} isSharing={isSharing} onShare={() => share(token)} />;
 	}
 	return (
 		<ComposeEditor
