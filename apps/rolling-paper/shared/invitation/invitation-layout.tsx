@@ -15,10 +15,19 @@ interface InvitationLayoutProps {
 	title: ReactNode;
 	description: ReactNode;
 	caption: ReactNode;
+	illustration?: ReactNode;
 	children: ReactNode;
 }
 
-export function InvitationLayout({ title, description, caption, children }: InvitationLayoutProps) {
+export function InvitationLayout({
+	title,
+	description,
+	caption,
+	illustration,
+	children,
+}: InvitationLayoutProps) {
+	const textClassName = illustration ? undefined : styles.delayedText;
+
 	// 봉투 애니메이션 로드 실패 시 <source>를 제거해 정지 이미지를 표시함
 	const [hasEnvelopeAnimationError, setHasEnvelopeAnimationError] = useState(false);
 
@@ -37,7 +46,7 @@ export function InvitationLayout({ title, description, caption, children }: Invi
 						as="p"
 						variant="caption1"
 						weight="semibold"
-						className={cn('bg-rp-cream-a14 rounded-full px-2 py-1', styles.delayedText)}
+						className={cn('bg-rp-cream-a14 rounded-full px-2 py-1', textClassName)}
 					>
 						롤링페이퍼 초대장
 					</Txt>
@@ -45,7 +54,7 @@ export function InvitationLayout({ title, description, caption, children }: Invi
 						as="h1"
 						variant="headline1"
 						weight="bold"
-						className={cn('max-w-full wrap-break-word', styles.delayedText)}
+						className={cn('max-w-full wrap-break-word', textClassName)}
 					>
 						{title}
 					</Txt>
@@ -53,32 +62,34 @@ export function InvitationLayout({ title, description, caption, children }: Invi
 						as="p"
 						variant="body2"
 						weight="medium"
-						className={cn('max-w-full tracking-[-0.02em] wrap-break-word', styles.delayedText)}
+						className={cn('max-w-full tracking-[-0.02em] wrap-break-word', textClassName)}
 					>
 						{description}
 					</Txt>
 				</div>
-				<picture className={styles.envelope}>
-					{hasEnvelopeAnimationError ? null : (
-						<source
-							media="(prefers-reduced-motion: no-preference)"
-							srcSet="/animations/invite-ribbon.webp"
-							type="image/webp"
+				{illustration ?? (
+					<picture className={styles.envelope}>
+						{hasEnvelopeAnimationError ? null : (
+							<source
+								media="(prefers-reduced-motion: no-preference)"
+								srcSet="/animations/invite-ribbon.webp"
+								type="image/webp"
+							/>
+						)}
+						<Image
+							ref={checkEnvelopeLoaded}
+							src={inviteRibbonFallback}
+							alt=""
+							className={styles.envelopeImage}
+							unoptimized
+							onError={() => setHasEnvelopeAnimationError(true)}
 						/>
-					)}
-					<Image
-						ref={checkEnvelopeLoaded}
-						src={inviteRibbonFallback}
-						alt=""
-						className={styles.envelopeImage}
-						unoptimized
-						onError={() => setHasEnvelopeAnimationError(true)}
-					/>
-				</picture>
+					</picture>
+				)}
 				<Txt
 					as="p"
 					variant="body2"
-					className={cn('flex min-h-10 items-center justify-center', styles.delayedText)}
+					className={cn('flex min-h-10 items-center justify-center', textClassName)}
 				>
 					{caption}
 				</Txt>

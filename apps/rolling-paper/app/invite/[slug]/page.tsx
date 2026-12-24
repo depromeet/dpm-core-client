@@ -8,7 +8,7 @@ import {
 	getInvitationImagePath,
 	getInvitationTitle,
 	invitationImageSize,
-	invitationShareMessage,
+	invitationDescription,
 } from '@/shared/invitation';
 import { getRequestOrigin } from '@/shared/invitation/server';
 import { AppLayout, AppLayoutContent } from '@/shared/layout';
@@ -33,12 +33,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 	return {
 		title,
-		description: invitationShareMessage,
+		description: invitationDescription,
 		metadataBase: getRequestOrigin(requestHeaders),
 		openGraph: {
 			type: 'website',
 			title,
-			description: invitationShareMessage,
+			description: invitationDescription,
 			images: [
 				{
 					url: getInvitationImagePath(slug),

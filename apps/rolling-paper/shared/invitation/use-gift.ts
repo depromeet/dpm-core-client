@@ -137,5 +137,6 @@ export function useGift({ token, initialGuest = false, gift }: UseGiftOptions) {
 		retry,
 		token,
 		isNew: claim.isSuccess,
+		rollingPaperId: claim.data?.rollingPaperId,
 	};
 }
