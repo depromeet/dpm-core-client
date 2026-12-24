@@ -76,6 +76,7 @@ function RecipientComposeFormContent({ target, onComplete }: RecipientComposeFor
 			onComplete={onComplete}
 			target={target}
 			recipientName={name}
+			isRecipientDeeper={recipient.data.owner.isDeeper}
 			senderName={currentMember.data.name}
 		/>
 	);
@@ -104,6 +105,7 @@ function ReplyComposeFormContent({ rollingPaperId, onComplete }: ReplyComposeFor
 			key={rollingPaperId}
 			target={{ rollingPaperId }}
 			recipientName={letter.sender.name ?? '알 수 없는 사용자'}
+			isRecipientDeeper={letter.sender.isDeeper}
 			senderName={currentMember.data.name}
 		/>
 	);

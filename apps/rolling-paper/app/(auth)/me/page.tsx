@@ -4,7 +4,28 @@ import { AppLayout, AppLayoutContent } from '@/shared/layout';
 
 import { MyRollingPaperPage } from './_components';
 
-export const metadata: Metadata = { title: '내 롤링페이퍼' };
+const homeUrl = 'https://rolling-paper.depromeet.com/';
+const openGraphTitle = '롤링페이퍼가 도착했어요!';
+
+export const metadata: Metadata = {
+	title: '내 롤링페이퍼',
+	openGraph: {
+		type: 'website',
+		locale: 'ko_KR',
+		siteName: '디프만 롤링페이퍼',
+		title: openGraphTitle,
+		description: '지금 바로 링크를 눌러서 확인해보세요!',
+		images: [
+			{
+				url: new URL('/og-letter.png', homeUrl),
+				width: 1200,
+				height: 630,
+				type: 'image/png',
+				alt: openGraphTitle,
+			},
+		],
+	},
+};
 
 interface PageProps {
 	searchParams: Promise<{
