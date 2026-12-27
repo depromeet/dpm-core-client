@@ -1,5 +1,6 @@
 import { http } from '../http';
 import type {
+	CoffeeChatDipperCardDetail,
 	CoffeeChatDipperPage,
 	CoffeeChatEventBanner,
 	CoffeeChatHomeSummary,
@@ -14,4 +15,6 @@ export const coffeeChat = {
 		http.get<CoffeeChatDipperPage>('v1/coffee-chats/dippers', {
 			searchParams: { ...(part === 'ALL' ? {} : { part }), page, size },
 		}),
+	getDipperCardDetail: (memberId: number) =>
+		http.get<CoffeeChatDipperCardDetail>(`v1/coffee-chats/dippers/${memberId}`),
 };

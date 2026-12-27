@@ -327,3 +327,15 @@ export interface MemberBulkDeleteRequest {
 export interface MemberPartsResponse {
 	parts: ManagedMemberPart[];
 }
+
+/** GET /v3/members/{memberId}/profile - 디퍼 프로필 카드 */
+export interface MemberProfileCard {
+	memberId: number;
+	name: string;
+	/** 기수 번호. 예) "19" */
+	cohort: string;
+	/** 미배정이면 null */
+	teamNumber: number | null;
+	/** 미배정이면 null */
+	part: Exclude<Part, 'ETC'> | null;
+}

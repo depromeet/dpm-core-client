@@ -84,3 +84,72 @@ export interface GetOpenDippersParams {
 	page: number;
 	size: number;
 }
+
+export type Weekday = 'MON' | 'TUE' | 'WED' | 'THU' | 'FRI' | 'SAT' | 'SUN';
+
+/** 후기에서 고르는 키워드 코드값이에요. 라벨은 화면에서 그려요. */
+export type CoffeeChatReviewKeyword =
+	| 'EXPLAINS_WELL'
+	| 'ON_TIME'
+	| 'WANT_TO_MEET_AGAIN'
+	| 'LISTENS_WELL'
+	| 'HELPFUL_INDUSTRY_TALK';
+
+export interface CoffeeChatAvailableTime {
+	days: Weekday[];
+	/** KST `HH:mm` */
+	startTime: string;
+	endTime: string;
+	/** 예) 세션 끝나고 */
+	memo: string | null;
+}
+
+export interface CoffeeChatKeywordStat {
+	keyword: CoffeeChatReviewKeyword;
+	/** 이 키워드를 고른 후기 비율 (0–100) */
+	percent: number;
+}
+
+/** 커피챗을 한 적이 있는 디퍼만 내려줘요. 없으면 명함에 첫 커피챗 안내를 보여줘요. */
+export interface CoffeeChatDipperHistory {
+	/** 또 만나고 싶어요 = ‘다시 만나고 싶어요’를 고른 후기 / 전체 후기 */
+	revisit: { percent: number; count: number; total: number };
+	/** 매칭률 = 응답 기한 안에 답한 신청 / 받은 신청 */
+	matching: { percent: number; averageResponseMinutes: number | null };
+	/** 후기가 적으면 서버가 요약을 만들지 않아요. 없으면 영역을 숨겨요. */
+	reviewSummary: { text: string; reviewCount: number } | null;
+	keywords: { reviewerCount: number; stats: CoffeeChatKeywordStat[] };
+}
+
+/**
+ * 하단 CTA로 신청할 수 있는지 서버가 판단해서 내려줘요. 신청을 만들 때 서버가 같은 조건을 다시 검사해요.
+ * - SENT_LIMIT: 보낸 신청 3건이 응답을 기다리는 중
+ * - WAITING_RESPONSE: 이 상대에게 보낸 신청이 응답을 기다리는 중
+ * - REAPPLY_LOCKED: 이 상대에게 거절 · 만료된 지 7일이 지나지 않음
+ * 비활성 사유 문구(message)는 서버 값을 그대로 보여줘요.
+ */
+export type CoffeeChatApplyAvailability =
+	| { status: 'AVAILABLE' }
+	| {
+			status: 'UNAVAILABLE';
+			reason: 'SENT_LIMIT' | 'WAITING_RESPONSE' | 'REAPPLY_LOCKED';
+			message: string;
+	  }
+	/** CLOSED: 상대가 열어두기를 끔 · MINE: 내 명함 */
+	| { status: 'HIDDEN'; reason: 'CLOSED' | 'MINE' };
+
+/**
+ * 디퍼 명함의 커피챗 정보 · `GET v1/coffee-chats/dippers/{memberId}` (임시)
+ * 이름 · 기수 · 팀 · 파트는 디퍼 프로필 카드 API(`GET v3/members/{memberId}/profile`)에서 받아요.
+ */
+export interface CoffeeChatDipperCardDetail {
+	/** 회사 인증을 하지 않았으면 비어 있어요. */
+	company: string | null;
+	/** 마이페이지에 연결한 링크. 연결하지 않은 링크는 내려오지 않아요. */
+	links: string[];
+	introduction: string | null;
+	interests: string[];
+	availableTimes: CoffeeChatAvailableTime[];
+	history: CoffeeChatDipperHistory | null;
+	apply: CoffeeChatApplyAvailability;
+}

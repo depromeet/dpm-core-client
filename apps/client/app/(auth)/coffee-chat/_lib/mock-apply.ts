@@ -30,7 +30,7 @@ export const mockSubmitApply = createMockSubmitApply();
 export const MOCK_APPLY_PARTNER: CoffeeChatApplyPartner = {
 	memberId: MOCK_DIPPER_CARD.memberId,
 	name: MOCK_DIPPER_CARD.name,
-	part: MOCK_DIPPER_CARD.part,
+	part: MOCK_DIPPER_CARD.part ?? 'ETC',
 	availableTimes: MOCK_DIPPER_CARD.availableTimes,
 	slotCalendar: MOCK_SLOT_CALENDAR,
 };
@@ -38,7 +38,7 @@ export const MOCK_APPLY_PARTNER: CoffeeChatApplyPartner = {
 /** 디퍼 명함 목 데이터에서 신청 상대 정보를 만들어요. */
 export const getMockApplyPartner = (memberId: number): CoffeeChatApplyPartner => {
 	const { name, part, availableTimes } = getMockDipperCard(memberId);
-	return { ...MOCK_APPLY_PARTNER, memberId, name, part, availableTimes };
+	return { ...MOCK_APPLY_PARTNER, memberId, name, part: part ?? 'ETC', availableTimes };
 };
 
 /** 1/3 · 2/3 · 3/3을 모두 채운 신청 */
