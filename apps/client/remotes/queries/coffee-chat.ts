@@ -1,15 +1,17 @@
 import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query';
-import { coffeeChat, type CoffeeChatDipperPart } from '@dpm-core/api';
+import { coffeeChat, type CoffeeChatDipperPart, member } from '@dpm-core/api';
 
 import {
 	DIPPER_PAGE_SIZE,
 	type FetchOpenDippers,
 } from '@/app/(auth)/coffee-chat/_lib/coffee-chat-home';
+import type { CoffeeChatDipperCard } from '@/app/(auth)/coffee-chat/_lib/dipper-card';
 import {
 	MOCK_COFFEE_CHAT_EVENT_BANNERS,
 	MOCK_COFFEE_CHAT_HOME_SUMMARY,
 	mockFetchOpenDippers,
 } from '@/app/(auth)/coffee-chat/_lib/mock-coffee-chat-home';
+import { getMockDipperCard } from '@/app/(auth)/coffee-chat/_lib/mock-dipper-card';
 
 /**
  * 커피챗 API는 아직 서버에 없어서 기본은 목 응답이에요.
@@ -25,6 +27,7 @@ export const coffeeChatQueryKeys = {
 	eventBanners: () => [...COFFEE_CHAT_QUERY_KEY, 'event-banners'] as const,
 	openDippers: (part: CoffeeChatDipperPart) =>
 		[...COFFEE_CHAT_QUERY_KEY, 'open-dippers', part] as const,
+	dipperCard: (memberId: number) => [...COFFEE_CHAT_QUERY_KEY, 'dipper-card', memberId] as const,
 };
 
 export const fetchOpenDippers: FetchOpenDippers = isCoffeeChatApiLive
@@ -56,4 +59,29 @@ export const getOpenDippersInfiniteQuery = (
 		queryFn: ({ pageParam }) => fetcher({ part, page: pageParam, size: DIPPER_PAGE_SIZE }),
 		initialPageParam: 0,
 		getNextPageParam: (lastPage) => (lastPage.hasNext ? lastPage.page + 1 : undefined),
+	});
+
+/** 이름 · 기수 · 팀 · 파트는 디퍼 프로필 카드 API, 나머지는 커피챗 명함 API에서 받아 합쳐요. */
+const fetchDipperCard = async (memberId: number): Promise<CoffeeChatDipperCard> => {
+	const [profileRes, detailRes] = await Promise.all([
+		member.getProfileCard(memberId),
+		coffeeChat.getDipperCardDetail(memberId),
+	]);
+	const profile = profileRes.data;
+	return {
+		...detailRes.data,
+		memberId: profile.memberId,
+		name: profile.name,
+		part: profile.part,
+		cohort: Number(profile.cohort),
+		teamNumber: profile.teamNumber,
+	};
+};
+
+export const getDipperCardQuery = (memberId: number) =>
+	queryOptions({
+		queryKey: coffeeChatQueryKeys.dipperCard(memberId),
+		queryFn: isCoffeeChatApiLive
+			? () => fetchDipperCard(memberId)
+			: () => Promise.resolve(getMockDipperCard(memberId)),
 	});
