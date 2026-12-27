@@ -31,6 +31,7 @@ import type {
 	UpdateMemberStatusRequest,
 	UpdateMembersInitRequest,
 	UpdateMembersInitResponse,
+	MemberProfileCard,
 } from './types';
 
 /**
@@ -67,6 +68,11 @@ export const member = {
 		return res;
 	},
 
+	/** GET /v3/members/{memberId}/profile - 디퍼 프로필 카드 조회 */
+	getProfileCard: async (memberId: number) => {
+		const res = await http.get<MemberProfileCard>(`v3/members/${memberId}/profile`);
+		return res;
+	},
 	/** GET /v3/members/me/profile - 본인 프로필 입력 상태 조회 */
 	getMyProfile: async () => {
 		const res = await http.get<MemberProfile>('v3/members/me/profile');

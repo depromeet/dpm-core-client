@@ -26,7 +26,9 @@ export const DipperCardHeader = ({
 }: DipperCardHeaderProps) => {
 	const dipperLinks = links.flatMap((url) => parseDipperLink(url) ?? []);
 	// 회사 인증이 없으면 기수 · 팀만 보여줘요.
-	const meta = [company, `${cohort}기 ${teamNumber}팀`].filter(Boolean).join(' · ');
+	const meta = [company, teamNumber === null ? `${cohort}기` : `${cohort}기 ${teamNumber}팀`]
+		.filter(Boolean)
+		.join(' · ');
 
 	return (
 		<header className="bg-coffeechat-hero pt-safe-area relative overflow-hidden pb-11">
@@ -44,13 +46,19 @@ export const DipperCardHeader = ({
 				</div>
 				<div className="mt-[5px] flex flex-col gap-4 px-5">
 					<div className="flex items-center gap-3">
-						<PartSymbol part={part} size={56} className="shadow-[0_7px_17.5px_rgb(0_0_0/0.25)]" />
+						<PartSymbol
+							part={part ?? 'ETC'}
+							size={56}
+							className="shadow-[0_7px_17.5px_rgb(0_0_0/0.25)]"
+						/>
 						<div className="flex min-w-0 flex-col gap-2">
 							<div className="flex items-center gap-2">
 								<h1 className="truncate text-headline1 font-bold text-white">{name}</h1>
-								<span className="inline-flex h-6 shrink-0 items-center rounded-full bg-[#EFF3FF] px-2 text-caption1 font-semibold text-[#1821DD]">
-									{formatPartLabel(part)}
-								</span>
+								{part ? (
+									<span className="inline-flex h-6 shrink-0 items-center rounded-full bg-[#EFF3FF] px-2 text-caption1 font-semibold text-[#1821DD]">
+										{formatPartLabel(part)}
+									</span>
+								) : null}
 							</div>
 							<p className="text-coffeechat-subtle truncate text-body1 font-medium">{meta}</p>
 						</div>

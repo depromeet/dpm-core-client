@@ -7,6 +7,7 @@ import { cn } from '@dpm-core/utils/cn';
 import behanceLogo from '@/assets/images/coffee-chat/links/behance.svg';
 import githubLogo from '@/assets/images/coffee-chat/links/github.svg';
 import linkedinLogo from '@/assets/images/coffee-chat/links/linkedin.svg';
+import notionLogo from '@/assets/images/coffee-chat/links/notion.svg';
 import velogLogo from '@/assets/images/coffee-chat/links/velog.svg';
 import { LinkIcon } from '@/components/coffee-chat/icons';
 import { useOpenExternalUrl } from '@/hooks/use-open-external-url';
@@ -18,6 +19,7 @@ const KNOWN_LINK_LOGOS = {
 	LINKEDIN: linkedinLogo,
 	BEHANCE: behanceLogo,
 	VELOG: velogLogo,
+	NOTION: notionLogo,
 } as const satisfies Record<KnownLinkService, StaticImageData>;
 
 /**
@@ -52,6 +54,8 @@ export const DipperLinkBadge = ({ link }: { link: DipperLink }) => {
 
 type FaviconStatus = 'loading' | 'loaded' | 'failed';
 
+const FAVICON_TIMEOUT_MS = 4000;
+
 const FaviconBadge = ({ origin }: { origin: string }) => {
 	const [status, setStatus] = useState<FaviconStatus>('loading');
 	const imageRef = useRef<HTMLImageElement>(null);
@@ -62,6 +66,13 @@ const FaviconBadge = ({ origin }: { origin: string }) => {
 		if (!image?.complete) return;
 		setStatus(image.naturalWidth > 0 ? 'loaded' : 'failed');
 	}, []);
+
+	// 응답이 오지 않는 사이트도 있어서, 일정 시간 안에 못 불러오면 링크 아이콘으로 바꿔요.
+	useEffect(() => {
+		if (status !== 'loading') return;
+		const timer = window.setTimeout(() => setStatus('failed'), FAVICON_TIMEOUT_MS);
+		return () => window.clearTimeout(timer);
+	}, [status]);
 
 	if (status === 'failed') return <LinkFallbackBadge />;
 

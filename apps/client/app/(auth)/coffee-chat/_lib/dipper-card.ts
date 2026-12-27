@@ -1,12 +1,33 @@
-import type { Part } from '@dpm-core/api';
+import type {
+	CoffeeChatApplyAvailability,
+	CoffeeChatAvailableTime,
+	CoffeeChatDipperCardDetail,
+	CoffeeChatKeywordStat,
+	CoffeeChatReviewKeyword,
+	Part,
+	Weekday,
+} from '@dpm-core/api';
 
-/**
- * 디퍼 명함 화면이 그리는 데이터 모양이에요.
- * 서버 API가 나오기 전까지 퍼블리싱용으로 쓰고, 연동할 때 `@dpm-core/api` 타입으로 옮겨요.
- */
+/** 응답 타입은 `@dpm-core/api`의 커피챗 임시 계약을 그대로 써요. */
+export type {
+	CoffeeChatApplyAvailability,
+	CoffeeChatAvailableTime,
+	CoffeeChatDipperCardDetail,
+	CoffeeChatDipperHistory,
+	CoffeeChatKeywordStat,
+	CoffeeChatReviewKeyword,
+	Weekday,
+} from '@dpm-core/api';
 
-export const WEEKDAYS = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'] as const;
-export type Weekday = (typeof WEEKDAYS)[number];
+export const WEEKDAYS = [
+	'MON',
+	'TUE',
+	'WED',
+	'THU',
+	'FRI',
+	'SAT',
+	'SUN',
+] as const satisfies readonly Weekday[];
 
 export const WEEKDAY_LABELS = {
 	MON: '월',
@@ -25,8 +46,7 @@ export const COFFEE_CHAT_REVIEW_KEYWORDS = [
 	'WANT_TO_MEET_AGAIN',
 	'LISTENS_WELL',
 	'HELPFUL_INDUSTRY_TALK',
-] as const;
-export type CoffeeChatReviewKeyword = (typeof COFFEE_CHAT_REVIEW_KEYWORDS)[number];
+] as const satisfies readonly CoffeeChatReviewKeyword[];
 
 export const COFFEE_CHAT_REVIEW_KEYWORD_LABELS = {
 	EXPLAINS_WELL: '설명을 잘해줘요',
@@ -36,65 +56,16 @@ export const COFFEE_CHAT_REVIEW_KEYWORD_LABELS = {
 	HELPFUL_INDUSTRY_TALK: '현업 이야기가 유익했어요',
 } as const satisfies Record<CoffeeChatReviewKeyword, string>;
 
-export interface CoffeeChatAvailableTime {
-	days: Weekday[];
-	/** KST `HH:mm` */
-	startTime: string;
-	endTime: string;
-	/** 예) 세션 끝나고 */
-	memo: string | null;
-}
-
-export interface CoffeeChatKeywordStat {
-	keyword: CoffeeChatReviewKeyword;
-	/** 이 키워드를 고른 후기 비율 (0–100) */
-	percent: number;
-}
-
-/** 커피챗을 한 적이 있는 디퍼만 내려줘요. 없으면 명함에 첫 커피챗 안내를 보여줘요. */
-export interface CoffeeChatDipperHistory {
-	/** 또 만나고 싶어요 = ‘다시 만나고 싶어요’를 고른 후기 / 전체 후기 */
-	revisit: { percent: number; count: number; total: number };
-	/** 매칭률 = 응답 기한 안에 답한 신청 / 받은 신청 */
-	matching: { percent: number; averageResponseMinutes: number | null };
-	/** 후기가 적으면 서버가 요약을 만들지 않아요. 없으면 영역을 숨겨요. */
-	reviewSummary: { text: string; reviewCount: number } | null;
-	keywords: { reviewerCount: number; stats: CoffeeChatKeywordStat[] };
-}
-
-export interface CoffeeChatDipperCard {
+/** 디퍼 프로필 카드와 커피챗 정보를 합친 명함 데이터예요. */
+export interface CoffeeChatDipperCard extends CoffeeChatDipperCardDetail {
 	memberId: number;
 	name: string;
-	part: Part;
+	/** 미배정이면 비어 있어요. */
+	part: Part | null;
 	cohort: number;
-	teamNumber: number;
-	/** 회사 인증을 하지 않았으면 비어 있어요. */
-	company: string | null;
-	/** 마이페이지에 연결한 링크. 연결하지 않은 링크는 내려오지 않아요. */
-	links: string[];
-	introduction: string | null;
-	interests: string[];
-	availableTimes: CoffeeChatAvailableTime[];
-	history: CoffeeChatDipperHistory | null;
-	apply: CoffeeChatApplyAvailability;
+	/** 미배정이면 비어 있어요. */
+	teamNumber: number | null;
 }
-
-/**
- * 하단 CTA로 신청할 수 있는지 서버가 판단해서 내려줘요. 신청을 만들 때 서버가 같은 조건을 다시 검사해요.
- * - SENT_LIMIT: 보낸 신청 3건이 응답을 기다리는 중
- * - WAITING_RESPONSE: 이 상대에게 보낸 신청이 응답을 기다리는 중
- * - REAPPLY_LOCKED: 이 상대에게 거절 · 만료된 지 7일이 지나지 않음
- * 비활성 사유 문구(message)는 서버 값을 그대로 보여줘요.
- */
-export type CoffeeChatApplyAvailability =
-	| { status: 'AVAILABLE' }
-	| {
-			status: 'UNAVAILABLE';
-			reason: 'SENT_LIMIT' | 'WAITING_RESPONSE' | 'REAPPLY_LOCKED';
-			message: string;
-	  }
-	/** CLOSED: 상대가 열어두기를 끔 · MINE: 내 명함 */
-	| { status: 'HIDDEN'; reason: 'CLOSED' | 'MINE' };
 
 /** 명함으로 들어온 곳. 커피챗 탭이 아니면 롤링페이퍼 쓰기 버튼도 함께 보여줘요. */
 export const DIPPER_CARD_SOURCES = ['coffee-chat', 'rolling-paper'] as const;
@@ -116,7 +87,7 @@ export const parseDipperCardSource = (value: string | string[] | undefined): Dip
 	value === 'coffee-chat' ? 'coffee-chat' : 'rolling-paper';
 
 /** 로고로 보여주는 서비스예요. 그 밖의 링크는 사이트 파비콘으로 보여줘요. */
-export const KNOWN_LINK_SERVICES = ['GITHUB', 'LINKEDIN', 'BEHANCE', 'VELOG'] as const;
+export const KNOWN_LINK_SERVICES = ['GITHUB', 'LINKEDIN', 'BEHANCE', 'VELOG', 'NOTION'] as const;
 export type KnownLinkService = (typeof KNOWN_LINK_SERVICES)[number];
 
 export const KNOWN_LINK_SERVICE_LABELS = {
@@ -124,6 +95,7 @@ export const KNOWN_LINK_SERVICE_LABELS = {
 	LINKEDIN: 'LinkedIn',
 	BEHANCE: 'Behance',
 	VELOG: 'velog',
+	NOTION: 'Notion',
 } as const satisfies Record<KnownLinkService, string>;
 
 const KNOWN_LINK_SERVICE_HOSTS = {
@@ -131,7 +103,13 @@ const KNOWN_LINK_SERVICE_HOSTS = {
 	LINKEDIN: 'linkedin.com',
 	BEHANCE: 'behance.net',
 	VELOG: 'velog.io',
+	NOTION: 'notion.site',
 } as const satisfies Record<KnownLinkService, string>;
+
+/** 같은 서비스로 보는 다른 주소 */
+const EXTRA_LINK_SERVICE_HOSTS: Partial<Record<KnownLinkService, string[]>> = {
+	NOTION: ['notion.so'],
+};
 
 export type DipperLink =
 	| { kind: 'known'; url: string; service: KnownLinkService; label: string }
@@ -149,8 +127,13 @@ export const parseDipperLink = (url: string): DipperLink | null => {
 
 	const host = parsed.hostname.replace(/^www\./, '');
 	const service = KNOWN_LINK_SERVICES.find((candidate) => {
-		const serviceHost = KNOWN_LINK_SERVICE_HOSTS[candidate];
-		return host === serviceHost || host.endsWith(`.${serviceHost}`);
+		const serviceHosts = [
+			KNOWN_LINK_SERVICE_HOSTS[candidate],
+			...(EXTRA_LINK_SERVICE_HOSTS[candidate] ?? []),
+		];
+		return serviceHosts.some(
+			(serviceHost) => host === serviceHost || host.endsWith(`.${serviceHost}`),
+		);
 	});
 	if (service) {
 		return { kind: 'known', url, service, label: KNOWN_LINK_SERVICE_LABELS[service] };

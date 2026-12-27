@@ -1,6 +1,7 @@
-import { expect, spyOn, within } from 'storybook/test';
+import { expect, fn, spyOn, within } from 'storybook/test';
 
 import preview from '../../../../.storybook/preview';
+import { DipperCardError, DipperCardSkeleton } from '../_components/dipper-card-container';
 import { DipperCardScreen } from '../_components/dipper-card-screen';
 import {
 	MOCK_DIPPER_CARD,
@@ -110,4 +111,16 @@ Minimal.test('회사 인증이 없으면 기수 · 팀만 보여줘요', async (
 	await expect(canvas.getByText('19기 1팀')).toBeVisible();
 	await expect(canvas.queryByRole('list', { name: '링크' })).toBeNull();
 	await expect(canvas.queryByRole('heading', { name: '한 줄 소개' })).toBeNull();
+});
+
+export const Loading = meta.story({
+	name: '불러오는 중',
+	render: () => <DipperCardSkeleton />,
+	parameters: { caseConditions: ['명함을 불러오는 동안 헤더와 본문 자리를 회색으로 보여줘요.'] },
+});
+
+export const LoadFailed = meta.story({
+	name: '불러오기 실패',
+	render: () => <DipperCardError onRetry={fn()} />,
+	parameters: { caseConditions: ['명함을 불러오지 못하면 다시 불러오기 버튼을 보여줘요.'] },
 });
