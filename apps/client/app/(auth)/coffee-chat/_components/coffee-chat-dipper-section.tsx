@@ -7,9 +7,9 @@ import { Skeleton } from '@dpm-core/shared';
 
 import emptyDipperLatte from '@/assets/images/coffee-chat/empty-dipper-latte.svg';
 import { Chip } from '@/components/coffee-chat/chip';
+import { getOpenDippersInfiniteQuery } from '@/remotes/queries/coffee-chat';
 
 import {
-	DIPPER_PAGE_SIZE,
 	DIPPER_PART_FILTER_LABELS,
 	DIPPER_PART_FILTERS,
 	type DipperPartFilter,
@@ -18,7 +18,8 @@ import {
 import { CoffeeChatDipperListItem } from './coffee-chat-dipper-list-item';
 
 interface CoffeeChatDipperSectionProps {
-	fetchOpenDippers: FetchOpenDippers;
+	/** 기본은 커피챗 remote예요. Storybook에서 목 응답을 넣을 때만 바꿔요. */
+	fetchOpenDippers?: FetchOpenDippers;
 }
 
 /** 같은 기수에서 커피챗을 열어둔 디퍼를 파트별로 거르고, 페이지 단위로 이어 불러와요. */
@@ -26,13 +27,7 @@ export const CoffeeChatDipperSection = ({ fetchOpenDippers }: CoffeeChatDipperSe
 	const sectionRef = useRef<HTMLElement>(null);
 	const [part, setPart] = useState<DipperPartFilter>('ALL');
 	const { data, isPending, isError, hasNextPage, isFetchingNextPage, fetchNextPage } =
-		useInfiniteQuery({
-			queryKey: ['coffee-chat', 'open-dippers', part],
-			queryFn: ({ pageParam }) =>
-				fetchOpenDippers({ part, page: pageParam, size: DIPPER_PAGE_SIZE }),
-			initialPageParam: 0,
-			getNextPageParam: (lastPage) => (lastPage.hasNext ? lastPage.page + 1 : undefined),
-		});
+		useInfiniteQuery(getOpenDippersInfiniteQuery(part, fetchOpenDippers));
 
 	const dippers = data?.pages.flatMap((page) => page.dippers) ?? [];
 	const totalCount = data?.pages[0]?.totalCount ?? 0;
