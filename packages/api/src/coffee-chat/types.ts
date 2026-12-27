@@ -1,9 +1,9 @@
 import type { Part } from '../member/types';
 
 /**
- * 커피챗 API 응답 타입이에요.
- * 서버 API가 아직 없어서 기능명세(SEC-01)의 백엔드 항목으로 정한 임시 계약이에요.
- * 서버 스펙이 나오면 이 파일과 `remote.ts`의 경로만 맞추면 돼요.
+ * 커피챗 화면이 쓰는 데이터 타입이에요.
+ * 서버 API가 아직 없어서 기능명세(SEC-01)의 백엔드 항목을 보고 정한 임시 모양이에요.
+ * 서버 스펙이 나오면 응답에 맞춰 고치고, 같은 폴더에 remote를 추가해요.
  */
 
 export interface CoffeeChatPartner {
@@ -41,13 +41,13 @@ export type CoffeeChatHeroCard =
 	| { case: 'OPEN'; openDipperCount: number }
 	| { case: 'NONE' };
 
-/** 홈 요약 · `GET v1/coffee-chats/home` (임시) */
+/** 홈 요약 */
 export interface CoffeeChatHomeSummary {
 	hasUnreadNotification: boolean;
 	heroCard: CoffeeChatHeroCard;
 }
 
-/** 노출 중인 이벤트 배너 · `GET v1/coffee-chats/banners` (임시, 기수별) */
+/** 노출 중인 이벤트 배너 (기수별) */
 export interface CoffeeChatEventBanner {
 	bannerId: number;
 	/** 배너 위 작은 라벨. 예) Event */
@@ -70,7 +70,7 @@ export interface CoffeeChatDipper {
 	company: string | null;
 }
 
-/** 열어둔 디퍼 목록 · `GET v1/coffee-chats/dippers` (임시) · 나는 빼고, 정렬은 서버가 해요. */
+/** 열어둔 디퍼 목록 · 나는 빼고, 정렬은 서버가 해요. */
 export interface CoffeeChatDipperPage {
 	/** 지금 고른 파트의 열어둔 디퍼 전체 수 */
 	totalCount: number;
@@ -139,7 +139,7 @@ export type CoffeeChatApplyAvailability =
 	| { status: 'HIDDEN'; reason: 'CLOSED' | 'MINE' };
 
 /**
- * 디퍼 명함의 커피챗 정보 · `GET v1/coffee-chats/dippers/{memberId}` (임시)
+ * 디퍼 명함의 커피챗 정보
  * 이름 · 기수 · 팀 · 파트는 디퍼 프로필 카드 API(`GET v3/members/{memberId}/profile`)에서 받아요.
  */
 export interface CoffeeChatDipperCardDetail {

@@ -1,11 +1,10 @@
 import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query';
-import { coffeeChat, type CoffeeChatDipperPart, member } from '@dpm-core/api';
+import type { CoffeeChatDipperPart } from '@dpm-core/api';
 
 import {
 	DIPPER_PAGE_SIZE,
 	type FetchOpenDippers,
 } from '@/app/(auth)/coffee-chat/_lib/coffee-chat-home';
-import type { CoffeeChatDipperCard } from '@/app/(auth)/coffee-chat/_lib/dipper-card';
 import {
 	MOCK_COFFEE_CHAT_EVENT_BANNERS,
 	MOCK_COFFEE_CHAT_HOME_SUMMARY,
@@ -14,10 +13,9 @@ import {
 import { getMockDipperCard } from '@/app/(auth)/coffee-chat/_lib/mock-dipper-card';
 
 /**
- * 커피챗 API는 아직 서버에 없어서 기본은 목 응답이에요.
- * 서버가 준비되면 `NEXT_PUBLIC_COFFEE_CHAT_API=live`로 실제 API를 불러요.
+ * 커피챗 API는 아직 서버에 없어서 목 응답을 돌려줘요.
+ * 서버 API가 나오면 `@dpm-core/api`에 remote를 추가하고 queryFn만 바꿔요.
  */
-export const isCoffeeChatApiLive = process.env.NEXT_PUBLIC_COFFEE_CHAT_API === 'live';
 
 const COFFEE_CHAT_QUERY_KEY = ['coffee-chat'] as const;
 
@@ -30,22 +28,16 @@ export const coffeeChatQueryKeys = {
 	dipperCard: (memberId: number) => [...COFFEE_CHAT_QUERY_KEY, 'dipper-card', memberId] as const,
 };
 
-export const fetchOpenDippers: FetchOpenDippers = isCoffeeChatApiLive
-	? (params) => coffeeChat.getOpenDippers(params).then((res) => res.data)
-	: mockFetchOpenDippers;
+export const fetchOpenDippers: FetchOpenDippers = mockFetchOpenDippers;
 
 export const getCoffeeChatHomeSummaryQuery = queryOptions({
 	queryKey: coffeeChatQueryKeys.homeSummary(),
-	queryFn: isCoffeeChatApiLive
-		? () => coffeeChat.getHomeSummary().then((res) => res.data)
-		: () => Promise.resolve(MOCK_COFFEE_CHAT_HOME_SUMMARY),
+	queryFn: () => Promise.resolve(MOCK_COFFEE_CHAT_HOME_SUMMARY),
 });
 
 export const getCoffeeChatEventBannersQuery = queryOptions({
 	queryKey: coffeeChatQueryKeys.eventBanners(),
-	queryFn: isCoffeeChatApiLive
-		? () => coffeeChat.getEventBanners().then((res) => res.data)
-		: () => Promise.resolve(MOCK_COFFEE_CHAT_EVENT_BANNERS),
+	queryFn: () => Promise.resolve(MOCK_COFFEE_CHAT_EVENT_BANNERS),
 	staleTime: 5 * 60 * 1000,
 });
 
@@ -61,27 +53,12 @@ export const getOpenDippersInfiniteQuery = (
 		getNextPageParam: (lastPage) => (lastPage.hasNext ? lastPage.page + 1 : undefined),
 	});
 
-/** 이름 · 기수 · 팀 · 파트는 디퍼 프로필 카드 API, 나머지는 커피챗 명함 API에서 받아 합쳐요. */
-const fetchDipperCard = async (memberId: number): Promise<CoffeeChatDipperCard> => {
-	const [profileRes, detailRes] = await Promise.all([
-		member.getProfileCard(memberId),
-		coffeeChat.getDipperCardDetail(memberId),
-	]);
-	const profile = profileRes.data;
-	return {
-		...detailRes.data,
-		memberId: profile.memberId,
-		name: profile.name,
-		part: profile.part,
-		cohort: Number(profile.cohort),
-		teamNumber: profile.teamNumber,
-	};
-};
-
+/**
+ * 디퍼 명함 · 이름 · 기수 · 팀 · 파트는 이미 있는 디퍼 프로필 카드 API(`member.getProfileCard`)로,
+ * 나머지 커피챗 정보는 서버 API가 나오면 그 응답과 합쳐요. 지금은 목 응답이에요.
+ */
 export const getDipperCardQuery = (memberId: number) =>
 	queryOptions({
 		queryKey: coffeeChatQueryKeys.dipperCard(memberId),
-		queryFn: isCoffeeChatApiLive
-			? () => fetchDipperCard(memberId)
-			: () => Promise.resolve(getMockDipperCard(memberId)),
+		queryFn: () => Promise.resolve(getMockDipperCard(memberId)),
 	});
