@@ -122,3 +122,14 @@ MultipleBanners.test('배너는 최대 3개까지만 보여요', async ({ canvas
 	await expect(within(list).getAllByRole('link')).toHaveLength(3);
 	await expect(canvas.queryByText('네 번째 배너는 보이지 않아요')).not.toBeInTheDocument();
 });
+
+export const SummaryLoading = meta.story({
+	name: '홈 요약 불러오는 중',
+	args: { summary: undefined, banners: [] },
+	parameters: {
+		caseConditions: [
+			'홈 요약을 불러오는 동안 상단 카드 자리에 같은 높이(170)의 회색 자리를 보여줘요.',
+			'불러오지 못하면 상단 카드 영역을 숨기고, 디퍼 목록은 따로 불러와요.',
+		],
+	},
+});

@@ -20,12 +20,20 @@ import { CoffeeChatEventBannerList } from './coffee-chat-event-banner';
 import { CoffeeChatHeroSection } from './coffee-chat-hero-section';
 
 interface CoffeeChatScreenProps {
-	summary: CoffeeChatHomeSummary;
-	banners: CoffeeChatEventBanner[];
-	fetchOpenDippers: FetchOpenDippers;
+	/** 불러오는 중이면 비어 있어요. */
+	summary: CoffeeChatHomeSummary | undefined;
+	/** 홈 요약을 불러오지 못했으면 상단 카드 영역을 숨겨요. */
+	isSummaryError?: boolean;
+	banners?: CoffeeChatEventBanner[];
+	fetchOpenDippers?: FetchOpenDippers;
 }
 
-export const CoffeeChatScreen = ({ summary, banners, fetchOpenDippers }: CoffeeChatScreenProps) => {
+export const CoffeeChatScreen = ({
+	summary,
+	isSummaryError = false,
+	banners = [],
+	fetchOpenDippers,
+}: CoffeeChatScreenProps) => {
 	const { selectedTab, handleSelectTab } = useCoffeeChatTab();
 	useResponseToast();
 
@@ -34,14 +42,15 @@ export const CoffeeChatScreen = ({ summary, banners, fetchOpenDippers }: CoffeeC
 			<CoffeeChatAppBar
 				selectedTab={selectedTab}
 				onSelectTab={handleSelectTab}
-				hasUnreadNotification={summary.hasUnreadNotification}
+				hasUnreadNotification={summary?.hasUnreadNotification ?? false}
 			/>
 			<main className="scrollbar-hide flex-1 overflow-auto">
 				{selectedTab === 'coffee-chat' ? (
 					<TabPanel tab="coffee-chat" className="flex flex-col gap-6 px-4 pt-5 pb-10">
 						<div className="flex flex-col gap-3">
 							<CoffeeChatEventBannerList banners={banners} />
-							<CoffeeChatHeroSection heroCard={summary.heroCard} />
+							{summary ? <CoffeeChatHeroSection heroCard={summary.heroCard} /> : null}
+							{!summary && !isSummaryError ? <HeroCardSkeleton /> : null}
 						</div>
 						<CoffeeChatDipperSection fetchOpenDippers={fetchOpenDippers} />
 					</TabPanel>
@@ -118,4 +127,11 @@ const TabPanel = ({
 	>
 		{children}
 	</section>
+);
+
+const HeroCardSkeleton = () => (
+	<output
+		aria-label="상단 카드를 불러오는 중"
+		className="block h-[170px] w-full animate-pulse rounded-[20px] bg-gray-100"
+	/>
 );

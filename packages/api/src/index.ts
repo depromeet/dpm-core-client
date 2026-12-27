@@ -1,6 +1,7 @@
 export * from './announcement';
 export * from './attendance';
 export * from './auth';
+export * from './coffee-chat';
 export * from './cohort';
 export * from './constants';
 export * from './env';
