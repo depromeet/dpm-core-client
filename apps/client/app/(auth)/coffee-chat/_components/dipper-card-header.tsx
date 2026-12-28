@@ -24,7 +24,7 @@ export const DipperCardHeader = ({
 	company,
 	links,
 }: DipperCardHeaderProps) => {
-	const dipperLinks = links.flatMap((url) => parseDipperLink(url) ?? []);
+	const dipperLinks = Array.from(new Set(links)).flatMap((url) => parseDipperLink(url) ?? []);
 	// 회사 인증이 없으면 기수 · 팀만 보여줘요.
 	const meta = [company, teamNumber === null ? `${cohort}기` : `${cohort}기 ${teamNumber}팀`]
 		.filter(Boolean)
@@ -83,7 +83,9 @@ const BackButton = () => {
 	const router = useRouter();
 
 	const handleBackClick = () => {
-		if (window.history.length > 1) {
+		// Navigation API는 현재 출처에서 돌아갈 수 있는 기록만 세요.
+		const navigation = (window as Window & { navigation?: { canGoBack: boolean } }).navigation;
+		if (navigation?.canGoBack ?? window.history.length > 1) {
 			router.back();
 			return;
 		}
