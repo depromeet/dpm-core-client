@@ -1,4 +1,4 @@
-import { expect, within } from 'storybook/test';
+import { expect, waitFor, within } from 'storybook/test';
 
 import preview from '../../../../.storybook/preview';
 import { CoffeeChatScreen } from '../_components/coffee-chat-screen';
@@ -150,4 +150,26 @@ ReceivedSingle.test('받은 신청이 하나면 그 신청으로 바로 가요',
 None.test('보여줄 카드가 없으면 상단 카드가 없어요', async ({ canvasElement }) => {
 	const canvas = within(canvasElement);
 	await expect(canvas.queryByRole('article')).not.toBeInTheDocument();
+});
+
+UpcomingMultiple.test(
+	'다음 카드로 넘기면 위치 표시와 토크 메뉴 대상이 맞아요',
+	async ({ canvasElement }) => {
+		const carousel = within(canvasElement).getByRole('list', { name: '다가오는 커피챗' });
+		const [first, second] = within(carousel).getAllByRole('listitem');
+		await expect(first).toHaveAttribute('aria-current', 'true');
+		carousel.scrollLeft = carousel.scrollWidth;
+		await waitFor(() => expect(second).toHaveAttribute('aria-current', 'true'));
+		await expect(within(second).getByRole('link', { name: '토크 메뉴' })).toHaveAttribute(
+			'href',
+			'/coffee-chat/12/talk-menu',
+		);
+	},
+);
+
+Closed.test('커피챗 열기를 누르면 설정 화면으로 가요', async ({ canvasElement }) => {
+	await expect(within(canvasElement).getByRole('link', { name: '커피챗 열기' })).toHaveAttribute(
+		'href',
+		'/coffee-chat/settings',
+	);
 });

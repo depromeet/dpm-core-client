@@ -47,7 +47,7 @@ export const CoffeeChatScreen = ({
 			<main className="scrollbar-hide flex-1 overflow-auto">
 				{selectedTab === 'coffee-chat' ? (
 					<TabPanel tab="coffee-chat" className="flex flex-col gap-6 px-4 pt-5 pb-10">
-						<div className="flex flex-col gap-3">
+						<div className="flex flex-col gap-3 empty:hidden">
 							<CoffeeChatEventBannerList banners={banners} />
 							{summary ? <CoffeeChatHeroSection heroCard={summary.heroCard} /> : null}
 							{!summary && !isSummaryError ? <HeroCardSkeleton /> : null}
@@ -80,7 +80,11 @@ const useCoffeeChatTab = () => {
 	const handleSelectTab = (tab: CoffeeChatTab) => {
 		if (tab === selectedTab) return;
 		setSelectedTab(tab);
-		router.replace(tab === 'coffee-chat' ? pathname : `${pathname}?tab=${tab}`, { scroll: false });
+		const params = new URLSearchParams(searchParams.toString());
+		if (tab === 'coffee-chat') params.delete('tab');
+		else params.set('tab', tab);
+		const query = params.toString();
+		router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
 	};
 
 	return { selectedTab, handleSelectTab };

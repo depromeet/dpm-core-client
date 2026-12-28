@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { Skeleton } from '@dpm-core/shared';
 
@@ -25,20 +25,58 @@ interface CoffeeChatDipperSectionProps {
 /** 같은 기수에서 커피챗을 열어둔 디퍼를 파트별로 거르고, 페이지 단위로 이어 불러와요. */
 export const CoffeeChatDipperSection = ({ fetchOpenDippers }: CoffeeChatDipperSectionProps) => {
 	const sectionRef = useRef<HTMLElement>(null);
-	const [part, setPart] = useState<DipperPartFilter>('ALL');
-	const { data, isPending, isError, hasNextPage, isFetchingNextPage, fetchNextPage } =
-		useInfiniteQuery(getOpenDippersInfiniteQuery(part, fetchOpenDippers));
+	const filtersRef = useRef<HTMLFieldSetElement>(null);
+	const [part, setPart] = useState<DipperPartFilter>(() => {
+		if (typeof window === 'undefined') return 'ALL';
+		const savedPart = window.history.state?.coffeeChatList?.part;
+		return DIPPER_PART_FILTERS.find((value) => value === savedPart) ?? 'ALL';
+	});
+	const {
+		data,
+		isPending,
+		isError,
+		refetch,
+		hasNextPage,
+		isFetching,
+		isFetchNextPageError,
+		fetchNextPage,
+	} = useInfiniteQuery(getOpenDippersInfiniteQuery(part, fetchOpenDippers));
 
 	const dippers = data?.pages.flatMap((page) => page.dippers) ?? [];
 	const totalCount = data?.pages[0]?.totalCount ?? 0;
 	const isEmpty = !isPending && !isError && dippers.length === 0;
 
+	// 명함으로 이동하는 기록에만 목록 위치를 남겨요. 새로 진입한 홈에는 적용하지 않아요.
+	const savePosition = () => {
+		const main = sectionRef.current?.closest('main');
+		if (!main) return;
+		window.history.replaceState(
+			{
+				...window.history.state,
+				coffeeChatList: { part, top: main.scrollTop, left: filtersRef.current?.scrollLeft ?? 0 },
+			},
+			'',
+		);
+	};
+
+	useLayoutEffect(() => {
+		const saved = window.history.state?.coffeeChatList;
+		if (!saved || isPending) return;
+		window.history.replaceState({ ...window.history.state, coffeeChatList: null }, '');
+		if (saved.part !== part) return;
+		const main = sectionRef.current?.closest('main');
+		if (main) main.scrollTop = saved.top;
+		if (filtersRef.current) filtersRef.current.scrollLeft = saved.left;
+	}, [part, isPending]);
+
 	const handleSelectPart = (nextPart: DipperPartFilter) => {
 		if (nextPart === part) return;
 		setPart(nextPart);
 		const section = sectionRef.current;
-		if (section && section.getBoundingClientRect().top < 0) {
-			section.scrollIntoView({ block: 'start' });
+		const main = section?.closest('main');
+		if (section && main) {
+			const offset = section.getBoundingClientRect().top - main.getBoundingClientRect().top;
+			if (offset < 0) main.scrollTop += offset;
 		}
 	};
 
@@ -46,12 +84,13 @@ export const CoffeeChatDipperSection = ({ fetchOpenDippers }: CoffeeChatDipperSe
 		<section ref={sectionRef} aria-labelledby="open-dippers-title" className="flex flex-col gap-4">
 			<h2 id="open-dippers-title" className="flex items-center gap-1.5 text-title1 font-bold">
 				<span className="text-gray-900">커피챗을 열어둔 디퍼</span>
-				{!isPending && !isEmpty ? (
-					<span className="text-coffeechat-accent">{totalCount}</span>
-				) : null}
+				{dippers.length > 0 ? <span className="text-coffeechat-accent">{totalCount}</span> : null}
 			</h2>
 			<div className="flex flex-col gap-3">
-				<fieldset className="scrollbar-hide -mx-4 flex min-w-0 gap-2 overflow-x-auto px-4">
+				<fieldset
+					ref={filtersRef}
+					className="scrollbar-hide -mx-4 flex min-w-0 gap-2 overflow-x-auto px-4"
+				>
 					<legend className="sr-only">파트</legend>
 					{DIPPER_PART_FILTERS.map((filter) => (
 						<Chip key={filter} selected={filter === part} onClick={() => handleSelectPart(filter)}>
@@ -60,23 +99,32 @@ export const CoffeeChatDipperSection = ({ fetchOpenDippers }: CoffeeChatDipperSe
 					))}
 				</fieldset>
 				{isPending ? <DipperListSkeleton /> : null}
-				{isError ? (
-					<p className="py-10 text-center text-body2 text-label-assistive">
-						디퍼 목록을 불러오지 못했어요
-					</p>
-				) : null}
 				{isEmpty ? <DipperEmpty /> : null}
 				{dippers.length > 0 ? (
 					<ul aria-label="열어둔 디퍼" className="flex flex-col gap-3">
 						{dippers.map((dipper) => (
 							<li key={dipper.memberId}>
-								<CoffeeChatDipperListItem dipper={dipper} />
+								<CoffeeChatDipperListItem dipper={dipper} onNavigate={savePosition} />
 							</li>
 						))}
 					</ul>
 				) : null}
-				{hasNextPage ? (
-					<LoadMoreTrigger isLoading={isFetchingNextPage} onVisible={fetchNextPage} />
+				{isError ? (
+					<div className="py-6 text-center text-body2">
+						<p role="alert" className="text-label-assistive">
+							디퍼 목록을 불러오지 못했어요
+						</p>
+						<button
+							type="button"
+							className="mt-2 px-4 py-2 font-semibold text-gray-900"
+							disabled={isFetching}
+							onClick={() => (isFetchNextPageError ? fetchNextPage() : refetch())}
+						>
+							다시 시도
+						</button>
+					</div>
+				) : hasNextPage ? (
+					<LoadMoreTrigger isLoading={isFetching} onVisible={fetchNextPage} />
 				) : null}
 			</div>
 		</section>

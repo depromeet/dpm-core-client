@@ -7,9 +7,28 @@ import { COFFEE_CHAT_ROUTES, type CoffeeChatDipper } from '../_lib/coffee-chat-h
 import { formatPartLabel } from '../_lib/format';
 
 /** 열어둔 디퍼 한 줄 · 누르면 디퍼 명함으로 가요. */
-export const CoffeeChatDipperListItem = ({ dipper }: { dipper: CoffeeChatDipper }) => (
+export const CoffeeChatDipperListItem = ({
+	dipper,
+	onNavigate,
+}: {
+	dipper: CoffeeChatDipper;
+	onNavigate: () => void;
+}) => (
 	<Link
 		href={COFFEE_CHAT_ROUTES.dipperCard(dipper.memberId)}
+		onClick={(event) => {
+			// 새 탭이나 새 창으로 열면 현재 목록을 떠나지 않아요.
+			if (
+				event.defaultPrevented ||
+				event.metaKey ||
+				event.ctrlKey ||
+				event.shiftKey ||
+				event.altKey ||
+				event.button !== 0
+			)
+				return;
+			onNavigate();
+		}}
 		className="flex items-center gap-3 rounded-xl bg-gray-50 px-4 py-3"
 	>
 		<PartSymbol part={dipper.part} size={44} />

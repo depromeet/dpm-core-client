@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { expect, waitFor, within } from 'storybook/test';
 
 import preview from '../../../../.storybook/preview';
@@ -126,3 +127,48 @@ LongList.test('목록 끝까지 내리면 다음 디퍼를 이어 불러와요',
 	within(list).getAllByRole('listitem').at(-1)?.scrollIntoView();
 	await waitFor(() => expect(within(list).getAllByRole('listitem')).toHaveLength(40));
 });
+
+Failed.test('조회에 실패하면 인원 수 대신 다시 시도 버튼을 보여줘요', async ({ canvasElement }) => {
+	const canvas = within(canvasElement);
+	await expect(await canvas.findByRole('button', { name: '다시 시도' })).toBeEnabled();
+	await expect(canvas.getByRole('heading', { name: /커피챗을 열어둔 디퍼/ })).not.toHaveTextContent(
+		'0',
+	);
+});
+
+export const NextPageFailed = meta.story({
+	name: '다음 페이지 불러오기 실패',
+	parameters: { caseConditions: ['두 번째 페이지를 처음 불러올 때만 실패해요.'] },
+	render: function RetryPage(args) {
+		const [fetchPage] = useState<FetchOpenDippers>(() => {
+			const fetchList = createMockFetchOpenDippers(createMockOpenDippers(25));
+			let failOnce = true;
+			return (params: Parameters<FetchOpenDippers>[0]) => {
+				if (params.page === 1 && failOnce) {
+					failOnce = false;
+					return failed(params);
+				}
+				return fetchList(params);
+			};
+		});
+		return (
+			<QueryClientCase>
+				<CoffeeChatScreen {...args} fetchOpenDippers={fetchPage} />
+			</QueryClientCase>
+		);
+	},
+});
+
+NextPageFailed.test(
+	'다음 페이지 실패 후 기존 목록을 유지하고 다시 시도해요',
+	async ({ canvasElement, userEvent }) => {
+		const canvas = within(canvasElement);
+		const list = within(await canvas.findByRole('list', { name: '열어둔 디퍼' }));
+		list.getAllByRole('listitem').at(-1)?.scrollIntoView();
+		const retry = await canvas.findByRole('button', { name: '다시 시도' });
+		await expect(list.getAllByRole('listitem')).toHaveLength(20);
+		await userEvent.click(retry);
+		await waitFor(() => expect(list.getAllByRole('listitem')).toHaveLength(25));
+		await expect(canvas.queryByRole('alert')).not.toBeInTheDocument();
+	},
+);
