@@ -124,3 +124,29 @@ export const LoadFailed = meta.story({
 	render: () => <DipperCardError onRetry={fn()} />,
 	parameters: { caseConditions: ['명함을 불러오지 못하면 다시 불러오기 버튼을 보여줘요.'] },
 });
+
+export const Unassigned = meta.story({
+	name: '파트·팀 미배정 · 가능 시간 없음',
+	args: { card: { ...MOCK_DIPPER_CARD_MINIMAL, teamNumber: null, part: null, availableTimes: [] } },
+});
+
+Unassigned.test('기수와 첫 커피챗 안내만 남고 빈 본문 구역을 숨겨요', async ({ canvasElement }) => {
+	const canvas = within(canvasElement);
+	await expect(canvas.getByText('19기')).toBeVisible();
+	await expect(canvas.queryByRole('list', { name: '링크' })).not.toBeInTheDocument();
+	const main = canvas.getByRole('main');
+	await expect(within(main).getByText('아직 커피챗을 한 적이 없어요')).toBeVisible();
+	await expect(main.children).toHaveLength(1);
+});
+
+WithoutReviewSummary.test(
+	'요약이 없어도 지표와 받은 키워드는 보여요',
+	async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			canvas.queryByRole('heading', { name: '한 줄 후기 요약' }),
+		).not.toBeInTheDocument();
+		await expect(canvas.getByText('또 만나고 싶어요')).toBeVisible();
+		await expect(canvas.getByRole('list', { name: '받은 키워드' })).toBeVisible();
+	},
+);

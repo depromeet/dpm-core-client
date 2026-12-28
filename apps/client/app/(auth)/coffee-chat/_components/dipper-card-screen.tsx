@@ -31,6 +31,7 @@ export const DipperCardScreen = ({
 }) => {
 	const { introduction, interests, availableTimes, history } = card;
 	const hasProfile = Boolean(introduction) || interests.length > 0;
+	const hasDetails = Boolean(history) || availableTimes.length > 0;
 	const { showRollingPaper, showApply } = getDipperCardCtaButtons(source, card.apply);
 	const hasCta = showRollingPaper || showApply;
 
@@ -55,21 +56,25 @@ export const DipperCardScreen = ({
 							{interests.length > 0 ? <InterestsSection interests={interests} /> : null}
 						</div>
 					) : null}
-					<hr aria-hidden="true" className="h-2 border-0 bg-gray-50" />
-					<div className="flex flex-col gap-6 px-4 pt-6 pb-10">
-						{history ? (
-							<HistoryStats revisit={history.revisit} matching={history.matching} />
-						) : null}
-						{availableTimes.length > 0 ? (
-							<AvailableTimesSection availableTimes={availableTimes} />
-						) : null}
-						{history?.reviewSummary ? (
-							<ReviewSummarySection reviewSummary={history.reviewSummary} />
-						) : null}
-						{history && history.keywords.stats.length > 0 ? (
-							<KeywordsSection keywords={history.keywords} />
-						) : null}
-					</div>
+					{hasDetails && (!history || hasProfile) ? (
+						<hr aria-hidden="true" className="h-2 border-0 bg-gray-50" />
+					) : null}
+					{hasDetails ? (
+						<div className="flex flex-col gap-6 px-4 pt-6 pb-10">
+							{history ? (
+								<HistoryStats revisit={history.revisit} matching={history.matching} />
+							) : null}
+							{availableTimes.length > 0 ? (
+								<AvailableTimesSection availableTimes={availableTimes} />
+							) : null}
+							{history?.reviewSummary ? (
+								<ReviewSummarySection reviewSummary={history.reviewSummary} />
+							) : null}
+							{history && history.keywords.stats.length > 0 ? (
+								<KeywordsSection keywords={history.keywords} />
+							) : null}
+						</div>
+					) : null}
 				</main>
 			</div>
 			<DipperCardBottomCta memberId={card.memberId} source={source} apply={card.apply} />

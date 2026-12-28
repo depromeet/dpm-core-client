@@ -124,3 +124,25 @@ Mine.test('내 명함이면 하단 버튼이 없어요', async ({ canvasElement 
 	await expect(canvas.queryByText('커피챗 신청하기')).toBeNull();
 	await expect(canvas.queryByRole('button', { name: '롤링페이퍼 쓰기' })).toBeNull();
 });
+
+ReapplyLocked.test(
+	'재신청 가능한 날짜를 비활성 버튼과 함께 안내해요',
+	async ({ canvasElement }) => {
+		const button = within(canvasElement).getByRole('button', { name: '커피챗 신청하기' });
+		await expect(button).toBeDisabled();
+		await expect(button).toHaveAccessibleDescription(
+			MOCK_APPLY_AVAILABILITIES.reapplyLocked.message,
+		);
+	},
+);
+
+export const ClosedFromCoffeeChat = meta.story({
+	name: '커피챗에서 진입 · 상대가 커피챗을 닫음',
+	args: withApply(MOCK_APPLY_AVAILABILITIES.closed),
+});
+
+ClosedFromCoffeeChat.test('신청과 롤링페이퍼 버튼이 모두 숨겨져요', async ({ canvasElement }) => {
+	const canvas = within(canvasElement);
+	await expect(canvas.queryByText('커피챗 신청하기')).not.toBeInTheDocument();
+	await expect(canvas.queryByText('롤링페이퍼 쓰기')).not.toBeInTheDocument();
+});
