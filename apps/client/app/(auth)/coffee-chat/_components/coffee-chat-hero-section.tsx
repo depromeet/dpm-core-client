@@ -40,8 +40,13 @@ const UpcomingCoffeeChatCarousel = ({ coffeeChats }: { coffeeChats: UpcomingCoff
 	if (coffeeChats.length === 1) return <UpcomingHeroCard coffeeChat={coffeeChats[0]} />;
 
 	const handleScroll = (event: UIEvent<HTMLUListElement>) => {
-		const { scrollLeft, clientWidth } = event.currentTarget;
-		setActiveIndex(Math.round(scrollLeft / clientWidth));
+		const { scrollLeft, scrollWidth, clientWidth } = event.currentTarget;
+		const maxScroll = scrollWidth - clientWidth;
+		if (maxScroll <= 0) return;
+		// 양 끝의 여백을 제외한 전체 이동 거리를 카드 간격 수로 나눠요.
+		const stride = maxScroll / (coffeeChats.length - 1);
+		const index = Math.round(scrollLeft / stride);
+		setActiveIndex(Math.max(0, Math.min(coffeeChats.length - 1, index)));
 	};
 
 	return (
@@ -55,6 +60,7 @@ const UpcomingCoffeeChatCarousel = ({ coffeeChats }: { coffeeChats: UpcomingCoff
 					<li
 						key={coffeeChat.coffeeChatId}
 						aria-label={`${coffeeChats.length}개 중 ${index + 1}번째`}
+						aria-current={index === activeIndex ? 'true' : undefined}
 						className="w-full shrink-0 snap-start"
 					>
 						<UpcomingHeroCard coffeeChat={coffeeChat} />

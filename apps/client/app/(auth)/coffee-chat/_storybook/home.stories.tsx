@@ -1,4 +1,4 @@
-import { expect, within } from 'storybook/test';
+import { expect, waitFor, within } from 'storybook/test';
 
 import preview from '../../../../.storybook/preview';
 import { CoffeeChatScreen } from '../_components/coffee-chat-screen';
@@ -132,4 +132,34 @@ export const SummaryLoading = meta.story({
 			'불러오지 못하면 상단 카드 영역을 숨기고, 디퍼 목록은 따로 불러와요.',
 		],
 	},
+});
+
+Default.test('내 커피챗과 알림은 각각의 화면으로 연결돼요', async ({ canvasElement }) => {
+	const canvas = within(canvasElement);
+	await expect(canvas.getByRole('link', { name: '내 커피챗' })).toHaveAttribute(
+		'href',
+		'/coffee-chat/my',
+	);
+	await expect(canvas.getByRole('link', { name: /알림/ })).toHaveAttribute(
+		'href',
+		'/coffee-chat/notifications',
+	);
+});
+
+export const ListOnly = meta.story({
+	name: '배너와 상단 카드 없음',
+	args: { banners: [], summary: { hasUnreadNotification: false, heroCard: { case: 'NONE' } } },
+	parameters: { caseConditions: ['배너와 카드가 모두 없으면 첫 영역에 여백을 남기지 않아요.'] },
+});
+
+ListOnly.test('상단 영역이 비면 디퍼 목록부터 보여요', async ({ canvasElement }) => {
+	const canvas = within(canvasElement);
+	const panel = canvas.getByRole('tabpanel');
+	const heading = canvas.getByRole('heading', { name: /커피챗을 열어둔 디퍼/ });
+	await waitFor(() =>
+		expect(heading.getBoundingClientRect().top - panel.getBoundingClientRect().top).toBeCloseTo(
+			20,
+			0,
+		),
+	);
 });
