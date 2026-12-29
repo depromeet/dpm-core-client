@@ -57,6 +57,7 @@ export const ApplyOpenChatScreen = () => {
 					type="url"
 					inputMode="url"
 					autoComplete="off"
+					disabled={isSubmitting}
 					value={draft.openChatUrl}
 					placeholder="링크"
 					aria-invalid={showError}

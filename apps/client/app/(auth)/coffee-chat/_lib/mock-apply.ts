@@ -5,7 +5,11 @@ import type {
 	CoffeeChatApplyResult,
 	SubmitCoffeeChatApply,
 } from './apply';
-import { MOCK_SLOT_CALENDAR } from './mock-apply-schedule';
+import {
+	createMockSlotCalendar,
+	MOCK_SCHEDULE_TODAY,
+	MOCK_SLOT_CALENDAR,
+} from './mock-apply-schedule';
 import { getMockDipperCard, MOCK_DIPPER_CARD } from './mock-dipper-card';
 
 const wait = (milliseconds: number) =>
@@ -38,7 +42,11 @@ export const MOCK_APPLY_PARTNER: CoffeeChatApplyPartner = {
 /** 디퍼 명함 목 데이터에서 신청 상대 정보를 만들어요. */
 export const getMockApplyPartner = (memberId: number): CoffeeChatApplyPartner => {
 	const { name, part, availableTimes } = getMockDipperCard(memberId);
-	return { ...MOCK_APPLY_PARTNER, memberId, name, part: part ?? 'ETC', availableTimes };
+	const slotCalendar =
+		availableTimes === MOCK_APPLY_PARTNER.availableTimes
+			? MOCK_SLOT_CALENDAR
+			: createMockSlotCalendar({ availableTimes, today: MOCK_SCHEDULE_TODAY });
+	return { memberId, name, part: part ?? 'ETC', availableTimes, slotCalendar };
 };
 
 /** 1/3 · 2/3 · 3/3을 모두 채운 신청 */

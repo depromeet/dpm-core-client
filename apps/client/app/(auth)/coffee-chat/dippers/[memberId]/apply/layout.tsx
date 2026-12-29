@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
 
+import { ApplyDraftGuard } from '../../../_components/apply-draft-guard';
 import { ApplyFlowProvider } from '../../../_components/apply-flow-provider';
 import { getMockApplyPartner } from '../../../_lib/mock-apply';
 
@@ -18,6 +19,8 @@ export default async function CoffeeChatApplyLayout({
 
 	// 서버 API가 나오기 전까지 목 데이터로 신청 상대 정보와 가능한 슬롯을 그려요.
 	return (
-		<ApplyFlowProvider partner={getMockApplyPartner(parsedMemberId)}>{children}</ApplyFlowProvider>
+		<ApplyFlowProvider key={parsedMemberId} partner={getMockApplyPartner(parsedMemberId)}>
+			<ApplyDraftGuard>{children}</ApplyDraftGuard>
+		</ApplyFlowProvider>
 	);
 }

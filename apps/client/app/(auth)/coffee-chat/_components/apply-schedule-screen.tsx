@@ -5,11 +5,12 @@ import { useId, useState } from 'react';
 
 import { ClockIcon, MapPinIcon } from '@/components/coffee-chat/icons';
 
-import { APPLY_PLACE_MAX_LENGTH, isApplyScheduleFilled } from '../_lib/apply';
+import { isApplyScheduleFilled } from '../_lib/apply';
 import type { CoffeeChatScheduleSelection } from '../_lib/apply-schedule';
 import { COFFEE_CHAT_ROUTES } from '../_lib/coffee-chat-home';
 import { formatAvailableTime } from '../_lib/dipper-card';
 import { useApplyFlow } from './apply-flow-provider';
+import { ApplyPlaceSheet } from './apply-place-sheet';
 import { ApplyStepLayout } from './apply-step-layout';
 import { ProposalField } from './proposal-field';
 import { SchedulePickerSheet } from './schedule-picker-sheet';
@@ -25,10 +26,16 @@ export const ApplyScheduleScreen = () => {
 	const router = useRouter();
 	const { partner, draft, updateDraft } = useApplyFlow();
 	const [editingIndex, setEditingIndex] = useState<ProposalIndex | null>(null);
-	const placeId = useId();
+	const [isPlaceSheetOpen, setIsPlaceSheetOpen] = useState(false);
+	const placeLabelId = useId();
 	const noteId = useId();
 
-	const canProceed = isApplyScheduleFilled(draft);
+	const availableSlotCount = partner.slotCalendar.availableDays.reduce(
+		(count, day) => count + day.slots.filter((slot) => slot.available).length,
+		0,
+	);
+	const hasEnoughSlots = availableSlotCount >= PROPOSAL_INDEXES.length;
+	const canProceed = hasEnoughSlots && isApplyScheduleFilled(draft);
 
 	const handleConfirmProposal = (index: ProposalIndex, selection: CoffeeChatScheduleSelection) => {
 		const proposals = [...draft.proposals] as typeof draft.proposals;
@@ -55,15 +62,21 @@ export const ApplyScheduleScreen = () => {
 			<div className="flex flex-col gap-4">
 				<div className="flex items-start gap-2.5 rounded-[14px] bg-gray-50 px-4 py-3.5">
 					<ClockIcon className="text-coffeechat-muted mt-px shrink-0" />
-					<ul
-						aria-label={`${partner.name}님이 가능한 시간`}
-						className="text-body2 font-medium tracking-[-0.02em] text-gray-800"
-					>
-						{partner.availableTimes.map((availableTime) => {
-							const label = formatAvailableTime(availableTime);
-							return <li key={label}>{label}</li>;
-						})}
-					</ul>
+					{hasEnoughSlots ? (
+						<ul
+							aria-label={`${partner.name}님이 가능한 시간`}
+							className="text-body2 font-medium tracking-[-0.02em] text-gray-800"
+						>
+							{partner.availableTimes.map((availableTime) => {
+								const label = formatAvailableTime(availableTime);
+								return <li key={label}>{label}</li>;
+							})}
+						</ul>
+					) : (
+						<output className="text-body2 font-medium text-gray-800">
+							제안할 수 있는 시간이 2개 미만이에요. 나중에 다시 확인해 주세요.
+						</output>
+					)}
 				</div>
 
 				<div className="flex flex-col gap-3">
@@ -74,6 +87,7 @@ export const ApplyScheduleScreen = () => {
 								label={`제안 ${index + 1}`}
 								value={draft.proposals[index]}
 								describedBy={noteId}
+								disabled={!hasEnoughSlots}
 								onOpen={() => setEditingIndex(index)}
 							/>
 						))}
@@ -84,23 +98,32 @@ export const ApplyScheduleScreen = () => {
 				</div>
 
 				<div className="flex flex-col gap-2 pt-2">
-					<label htmlFor={placeId} className="text-body2 font-medium text-gray-600">
+					<span id={placeLabelId} className="text-body2 font-medium text-gray-600">
 						장소
-					</label>
-					<div className="flex h-12 items-center gap-2 rounded-xl border border-gray-200 bg-white pr-3 pl-3.5 transition-colors focus-within:border-[#160042]">
+					</span>
+					<button
+						type="button"
+						aria-labelledby={placeLabelId}
+						aria-haspopup="dialog"
+						onClick={() => setIsPlaceSheetOpen(true)}
+						className="flex h-12 items-center gap-2.5 rounded-xl border border-gray-200 px-4 text-left text-body1"
+					>
 						<MapPinIcon className="shrink-0 text-gray-500" />
-						<input
-							id={placeId}
-							value={draft.place}
-							maxLength={APPLY_PLACE_MAX_LENGTH}
-							placeholder="예) 강남역 2번 출구 근처 카페"
-							onChange={(event) => updateDraft({ place: event.target.value })}
-							className="min-w-0 flex-1 bg-transparent text-body1 font-medium text-gray-900 outline-none placeholder:text-gray-400"
-						/>
-					</div>
+						{draft.place ? (
+							<span className="truncate font-medium text-gray-900">{draft.place}</span>
+						) : (
+							<span className="truncate text-gray-400">예) 강남역 2번 출구 근처 카페</span>
+						)}
+					</button>
 				</div>
 			</div>
 
+			<ApplyPlaceSheet
+				open={isPlaceSheetOpen}
+				onOpenChange={setIsPlaceSheetOpen}
+				value={draft.place}
+				onSelect={(place) => updateDraft({ place })}
+			/>
 			<SchedulePickerSheet
 				open={editingIndex !== null}
 				onOpenChange={(open) => {

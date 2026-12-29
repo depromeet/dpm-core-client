@@ -1,6 +1,10 @@
 import type { Part } from '@dpm-core/api';
 
-import type { CoffeeChatScheduleSelection, CoffeeChatSlotCalendar } from './apply-schedule';
+import {
+	type CoffeeChatScheduleSelection,
+	type CoffeeChatSlotCalendar,
+	isSameSelection,
+} from './apply-schedule';
 import type { CoffeeChatAvailableTime } from './dipper-card';
 
 /**
@@ -70,7 +74,7 @@ export type SubmitCoffeeChatApply = (
 
 /** 제안 2개와 장소를 다 채워야 3/3으로 넘어가요. */
 export const isApplyScheduleFilled = ({ proposals, place }: CoffeeChatApplyDraft) =>
-	proposals.every(Boolean) && place.trim().length > 0;
+	proposals.every(Boolean) && !isSameSelection(...proposals) && place.trim().length > 0;
 
 const OPEN_CHAT_URL_PATTERN = /^https:\/\/open\.kakao\.com\/\S+$/;
 
@@ -82,7 +86,14 @@ export const toApplyRequest = (
 	partnerMemberId: number,
 	{ story, proposals: [first, second], place, openChatUrl }: CoffeeChatApplyDraft,
 ): CoffeeChatApplyRequest | null => {
-	if (!isApplyStoryFilled(story) || !first || !second || !place.trim()) return null;
+	if (
+		!isApplyStoryFilled(story) ||
+		!first ||
+		!second ||
+		isSameSelection(first, second) ||
+		!place.trim()
+	)
+		return null;
 	if (!isOpenChatUrl(openChatUrl)) return null;
 	return {
 		partnerMemberId,

@@ -76,3 +76,32 @@ InvalidLink.test('오픈채팅 링크가 아니면 완료할 수 없어요', asy
 	await expect(canvas.getByLabelText('오픈채팅 링크')).toHaveAttribute('aria-invalid', 'true');
 	await expect(canvas.getByRole('button', { name: '완료' })).toBeDisabled();
 });
+
+export const RetryAfterFailure = meta.story({
+	name: '제출 실패 후 재시도',
+	args: {
+		initialDraft: MOCK_APPLY_DRAFT,
+		submitApply: fn(createMockSubmitApply({ delay: 0 })),
+	},
+});
+
+RetryAfterFailure.test(
+	'제출에 실패해도 링크를 유지하고 다시 제출할 수 있어요',
+	async ({ args, canvasElement, userEvent }) => {
+		args.submitApply.mockRejectedValueOnce(new Error('신청 실패'));
+		const canvas = within(canvasElement);
+		const submitButton = canvas.getByRole('button', { name: '완료' });
+		await userEvent.click(submitButton);
+		await waitFor(() => expect(submitButton).toBeEnabled());
+		await expect(args.submitApply).toHaveBeenCalledTimes(1);
+		await expect(getRouter().replace).not.toHaveBeenCalled();
+		await expect(canvas.getByLabelText('오픈채팅 링크')).toHaveValue(MOCK_APPLY_DRAFT.openChatUrl);
+		await userEvent.click(submitButton);
+		await waitFor(() =>
+			expect(getRouter().replace).toHaveBeenCalledWith(
+				`/coffee-chat/dippers/${partner.memberId}/apply/complete`,
+			),
+		);
+		await expect(args.submitApply).toHaveBeenCalledTimes(2);
+	},
+);
