@@ -36,7 +36,7 @@ export const SocialBadgeRow = () => {
 	return (
 		<div className="flex items-center justify-between rounded-xl bg-background-subtle px-4 py-2">
 			{links ? (
-				<ul aria-label="소셜 배지" className="flex gap-2">
+				<ul aria-label="소셜 배지" className="flex gap-2 max-[359px]:gap-1">
 					{links.map((link) => (
 						<li key={link.url} className="flex">
 							<button
@@ -64,7 +64,7 @@ export const SocialBadgeRow = () => {
 					) : null}
 				</ul>
 			) : (
-				<output aria-label="소셜 배지 불러오는 중" className="flex gap-2">
+				<output aria-label="소셜 배지 불러오는 중" className="flex gap-2 max-[359px]:gap-1">
 					{Array.from({ length: SOCIAL_BADGE_MAX_COUNT }, (_, index) => (
 						<SocialBadgeLogoSkeleton key={index} />
 					))}
