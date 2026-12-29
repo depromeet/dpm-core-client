@@ -61,7 +61,7 @@ export const ApplyFlowProvider = ({
 	const submit = async () => {
 		const request = toApplyRequest(partner.memberId, draft);
 		// 누르는 동안 한 번 더 눌러도 두 번 보내지 않아요.
-		if (!request || isSubmittingRef.current) return null;
+		if (!request || submission || isSubmittingRef.current) return null;
 
 		isSubmittingRef.current = true;
 		setIsSubmitting(true);

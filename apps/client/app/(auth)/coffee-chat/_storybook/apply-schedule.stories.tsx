@@ -12,14 +12,17 @@ const partner = MOCK_APPLY_PARTNER;
 const meta = preview.meta({
 	title: 'Cases/커피챗/신청 2 일정',
 	component: ApplyScheduleScreen,
-	args: { initialDraft: { ...EMPTY_APPLY_DRAFT, story: MOCK_APPLY_DRAFT.story } },
+	args: {
+		partner,
+		initialDraft: { ...EMPTY_APPLY_DRAFT, story: MOCK_APPLY_DRAFT.story },
+	},
 	parameters: {
 		nextjs: {
 			navigation: { pathname: `/coffee-chat/dippers/${partner.memberId}/apply/schedule` },
 		},
 	},
-	render: ({ initialDraft }, { id }) => (
-		<ApplyFlowProvider key={id} partner={partner} initialDraft={initialDraft}>
+	render: ({ initialDraft, partner: storyPartner }, { id }) => (
+		<ApplyFlowProvider key={id} partner={storyPartner} initialDraft={initialDraft}>
 			<ApplyScheduleScreen />
 		</ApplyFlowProvider>
 	),
@@ -69,9 +72,49 @@ Empty.test('제안 2개와 장소를 채우면 3/3으로 가요', async ({ canva
 	);
 	await expect(nextButton).toBeDisabled();
 
-	await userEvent.type(canvas.getByLabelText('장소'), '강남역 카페');
-	await userEvent.click(nextButton);
+	await userEvent.click(canvas.getByRole('button', { name: '장소' }));
+	await userEvent.type(await screen.findByRole('searchbox', { name: '장소 이름' }), '강남역');
+	await userEvent.click(screen.getByRole('button', { name: /강남역 2번 출구/ }));
+	await waitFor(() => expect(screen.queryByRole('searchbox', { name: '장소 이름' })).toBeNull());
+	await userEvent.click(await canvas.findByRole('button', { name: '다음' }));
 	await expect(getRouter().push).toHaveBeenCalledWith(
 		`/coffee-chat/dippers/${partner.memberId}/apply/open-chat`,
 	);
 });
+
+export const InsufficientSlots = meta.story({
+	name: '가능한 시간 부족',
+	args: {
+		partner: {
+			...partner,
+			slotCalendar: { ...partner.slotCalendar, availableDays: [] },
+		},
+	},
+});
+
+InsufficientSlots.test('시간이 부족하면 안내하고 다음 단계를 막아요', async ({ canvasElement }) => {
+	const canvas = within(canvasElement);
+	await expect(canvas.getByRole('status')).toHaveTextContent(
+		'제안할 수 있는 시간이 2개 미만이에요.',
+	);
+	await expect(canvas.getByRole('button', { name: /제안 1 날짜/ })).toBeDisabled();
+	await expect(canvas.getByRole('button', { name: '다음' })).toBeDisabled();
+});
+
+Filled.test(
+	'검색 결과가 없으면 입력한 이름으로 장소를 등록해요',
+	async ({ canvasElement, userEvent }) => {
+		const canvas = within(canvasElement);
+		const screen = within(canvasElement.ownerDocument.body);
+		await userEvent.click(canvas.getByRole('button', { name: '장소' }));
+		const input = await screen.findByRole('searchbox', { name: '장소 이름' });
+		await userEvent.clear(input);
+		await userEvent.type(input, '작업실 앞 카페');
+		await expect(screen.getByRole('status')).toHaveTextContent('검색 결과가 없어요.');
+		await userEvent.click(screen.getByRole('button', { name: /입력한 이름으로 등록/ }));
+		await waitFor(() => expect(screen.queryByRole('searchbox', { name: '장소 이름' })).toBeNull());
+		await expect(await canvas.findByRole('button', { name: '장소' })).toHaveTextContent(
+			'작업실 앞 카페',
+		);
+	},
+);

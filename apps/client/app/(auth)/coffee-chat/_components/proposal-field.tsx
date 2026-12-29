@@ -11,15 +11,17 @@ import { type CoffeeChatScheduleSelection, formatScheduleDate } from '../_lib/ap
 export const ProposalField = ({
 	label,
 	value,
+	disabled = false,
 	describedBy,
 	onOpen,
 }: {
 	label: string;
 	value: CoffeeChatScheduleSelection | null;
 	describedBy: string;
+	disabled?: boolean;
 	onOpen: () => void;
 }) => (
-	<fieldset className="flex flex-col gap-2">
+	<fieldset disabled={disabled} className="flex flex-col gap-2">
 		<legend className="mb-2 text-body2 font-semibold text-gray-600">{label}</legend>
 		<div className="flex gap-2.5">
 			<SelectField
@@ -68,7 +70,7 @@ const SelectField = ({
 		aria-haspopup="dialog"
 		onClick={onClick}
 		className={cn(
-			'flex h-12 min-w-0 cursor-pointer items-center gap-2 rounded-xl border border-gray-200 bg-white pr-3 pl-3.5 text-left text-gray-500',
+			'flex h-12 min-w-0 cursor-pointer items-center gap-2 rounded-xl border border-gray-200 bg-white pr-3 pl-3.5 text-left text-gray-500 disabled:cursor-not-allowed disabled:opacity-50',
 			className,
 		)}
 	>
