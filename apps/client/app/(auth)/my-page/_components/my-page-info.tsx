@@ -19,6 +19,7 @@ import { getMyAccountsQuery, getMyMemberInfoQuery } from '@/remotes/queries/memb
 
 import { MyPageAccount } from './my-page-account';
 import { MyPageBox } from './my-page-box';
+import { SocialBadgeRow } from './social-badge-row';
 
 const MyPageInfoContent = () => {
 	const [{ data: memberResponse }, { data: attendanceResponse }, { data: accountsResponse }] =
@@ -73,6 +74,7 @@ const MyPageInfoContent = () => {
 						</Badge>
 					) : null}
 				</div>
+				{member.status !== 'REJECTED' ? <SocialBadgeRow /> : null}
 				{attendance !== null ? (
 					<div className="flex items-center justify-between gap-2 rounded-xl bg-gray-50 px-5 py-4.5">
 						{counts.map(({ label, value }) => (
