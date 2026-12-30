@@ -39,3 +39,13 @@ export const getMyAccountsQuery = queryOptions({
 	retry: false,
 	refetchInterval: false,
 });
+
+/** 내 소셜 배지 조회 */
+export const getMySocialBadgesQuery = queryOptions({
+	queryKey: ['get-my-social-badges'],
+	queryFn: () => {
+		return member.getMySocialBadges();
+	},
+	retry: false,
+	refetchInterval: false,
+});
