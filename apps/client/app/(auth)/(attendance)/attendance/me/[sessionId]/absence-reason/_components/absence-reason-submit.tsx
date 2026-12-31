@@ -176,10 +176,6 @@ export function AbsenceSubmitForm({
 			if (error instanceof HTTPError) {
 				try {
 					const { message, code } = (await error.response.json()) as ApiErrorReponse;
-					if (code === 'ATTENDANCE-400-05' || code === 'ATTENDANCE-400-08') {
-						toast.error('중복된 이미지를 삭제한 뒤 다시 제출해 주세요.');
-						return;
-					}
 					if (code === 'ATTENDANCE-409-03') {
 						await queryClient.invalidateQueries({ queryKey: ['ATTENDANCE'] });
 					}

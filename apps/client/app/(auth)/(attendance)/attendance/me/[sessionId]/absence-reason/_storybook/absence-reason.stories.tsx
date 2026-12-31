@@ -159,7 +159,8 @@ NewReport.test(
 EditReport.test(
 	'서버에서 기존 증빙과 중복으로 판정하면 첨부를 수정할 수 있어요',
 	async ({ canvas, userEvent }) => {
-		const duplicateError = Response.json({ code: 'ATTENDANCE-400-08' }, { status: 400 });
+		const message = '같은 내용의 이미지를 중복해서 첨부할 수 없습니다';
+		const duplicateError = Response.json({ code: 'ATTENDANCE-400-08', message }, { status: 400 });
 		mocked(attendance.submitAbsenceReason).mockImplementationOnce(() =>
 			ky.post('https://mock.invalid', { hooks: { beforeRequest: [() => duplicateError] } }).json(),
 		);
@@ -167,7 +168,7 @@ EditReport.test(
 		const save = canvas.getByRole('button', { name: '수정 완료' });
 		await waitFor(() => expect(save).toBeEnabled());
 		await userEvent.click(save);
-		await canvas.findByText('중복된 이미지를 삭제한 뒤 다시 제출해 주세요.');
+		await canvas.findByText(message);
 		await userEvent.click(canvas.getByRole('button', { name: '첨부 이미지 2 삭제' }));
 		await userEvent.click(save);
 		await waitFor(() =>
