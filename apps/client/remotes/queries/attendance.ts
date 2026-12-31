@@ -1,5 +1,6 @@
 import { queryOptions } from '@tanstack/react-query';
 import { attendance } from '@dpm-core/api';
+import { toApiError } from '@dpm-core/api/error';
 
 const QUERY_KEY = 'ATTENDANCE';
 
@@ -11,26 +12,8 @@ export const getAttendanceMeOptions = () =>
 				const response = await attendance.getMe();
 				return { ...response, isError: false as const };
 			} catch (error) {
-				// FIXME: 출석 이력이 없는 경우 처리
-				if (
-					error &&
-					typeof error === 'object' &&
-					'response' in error &&
-					error.response &&
-					typeof (error as { response: Response }).response.json === 'function'
-				) {
-					const errorResponse = (await (error as { response: Response }).response.json()) as {
-						code: string;
-						message: string;
-						status: string;
-					};
-					if (errorResponse.code === 'ATTENDANCE-404-01') {
-						return {
-							isError: true as const,
-							...errorResponse,
-						};
-					}
-				}
+				const { code } = await toApiError(error);
+				if (code === 'ATTENDANCE-404-01') return { isError: true as const };
 
 				throw error;
 			}

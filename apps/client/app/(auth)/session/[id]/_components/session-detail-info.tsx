@@ -4,9 +4,9 @@ import { type PropsWithChildren, Suspense } from 'react';
 import { ErrorBoundary } from '@suspensive/react';
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query';
 import dayjs from 'dayjs';
-import { HTTPError } from 'ky';
 import { GAPageTracker } from '@dpm-core/analytics';
 import { attendance as attendanceApi } from '@dpm-core/api';
+import { toApiError } from '@dpm-core/api/error';
 
 import AttendanceStatusLabel from '@/components/attendance/AttendanceStatusLabel';
 import { ErrorBoxFallback } from '@/components/error-box';
@@ -30,15 +30,8 @@ const SessionDetailInfoContainer = (props: SessionDetailInfoProps) => {
 			try {
 				return await attendanceApi.getMeBySessionId({ sessionId });
 			} catch (error) {
-				if (error instanceof HTTPError && error.response.status === 404) {
-					const body = (await error.response
-						.clone()
-						.json()
-						.catch(() => null)) as {
-						code?: string;
-					} | null;
-					if (body?.code === 'ATTENDANCE-404-01') return null;
-				}
+				const { status, code } = await toApiError(error);
+				if (status === 404 && code === 'ATTENDANCE-404-01') return null;
 
 				throw error;
 			}

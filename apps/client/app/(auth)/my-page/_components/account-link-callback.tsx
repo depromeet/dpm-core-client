@@ -3,8 +3,8 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { HTTPError } from 'ky';
-import type { ApiErrorReponse, LinkableLoginMethod } from '@dpm-core/api';
+import type { LinkableLoginMethod } from '@dpm-core/api';
+import { toApiError } from '@dpm-core/api/error';
 import { Button } from '@dpm-core/shared';
 
 import { AppHeader } from '@/components/app-header';
@@ -59,14 +59,12 @@ export const AccountLinkCallback = ({
 				queryClient.invalidateQueries({ queryKey: getMyAccountsQuery.queryKey });
 			},
 			onError: async (error) => {
-				const body =
-					error instanceof HTTPError
-						? ((await error.response.json().catch(() => null)) as ApiErrorReponse | null)
-						: null;
-				const guidance = body?.code ? LINK_ERROR_MESSAGE_BY_CODE[body.code]?.(provider) : undefined;
-				setErrorMessage(
-					guidance ?? body?.message ?? `${PROVIDER_LABEL[provider]} 연동에 실패했어요.`,
+				const { code: errorCode, message } = await toApiError(
+					error,
+					`${PROVIDER_LABEL[provider]} 연동에 실패했어요.`,
 				);
+				const guidance = LINK_ERROR_MESSAGE_BY_CODE[errorCode]?.(provider);
+				setErrorMessage(guidance ?? message);
 			},
 		}),
 	);

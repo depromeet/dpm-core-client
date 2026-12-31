@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion, useIsPresent, useReducedMotion } from 'motion/react';
 import { type AttendanceStatus, attendance } from '@dpm-core/api';
+import { toApiError } from '@dpm-core/api/error';
 import { Button, ToggleGroup, ToggleGroupItem, XIcon } from '@dpm-core/shared';
 
 import { ATTENDANCE_LABEL_MAP, ATTENDANCE_STATUS_OPTIONS } from '@/constants/attendance';
@@ -47,7 +48,10 @@ export function AttendanceSelectionBar({
 			toast.success(`${selectedIds.length}명을 ${label}으로 변경했어요.`);
 			onClear();
 		},
-		onError: () => toast.error('출석 정보 수정에 실패했습니다.'),
+		onError: async (error) => {
+			const { message } = await toApiError(error, '출석 정보 수정에 실패했습니다.');
+			toast.error(message);
+		},
 	});
 
 	return (

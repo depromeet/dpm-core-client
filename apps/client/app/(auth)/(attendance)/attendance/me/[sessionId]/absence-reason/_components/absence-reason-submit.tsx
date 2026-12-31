@@ -11,8 +11,8 @@ import {
 } from '@tanstack/react-query';
 import dayjs from 'dayjs';
 import koreanLocale from 'dayjs/locale/ko';
-import { HTTPError } from 'ky';
-import type { ApiErrorReponse, ImageResponse, Session } from '@dpm-core/api';
+import type { ImageResponse, Session } from '@dpm-core/api';
+import { toApiError } from '@dpm-core/api/error';
 import {
 	Button,
 	Divider,
@@ -141,7 +141,7 @@ const ABSENCE_REASON_GROUPS = [
 const FORM_ID = 'absence-submit-form';
 const ABSENCE_REASON_ID = 'absence-reason';
 
-function AbsenceSubmitForm({
+export function AbsenceSubmitForm({
 	isEditing,
 	isApproved,
 	sessionId,
@@ -173,20 +173,11 @@ function AbsenceSubmitForm({
 			router.replace('/');
 		},
 		onError: async (error) => {
-			if (error instanceof HTTPError) {
-				try {
-					const { message, code } = (await error.response.json()) as ApiErrorReponse;
-					if (code === 'ATTENDANCE-409-03') {
-						await queryClient.invalidateQueries({ queryKey: ['ATTENDANCE'] });
-					}
-					toast.error(message || '결석 사유서 제출에 실패했어요.');
-				} catch {
-					toast.error('운영진에게 문의해 주세요.');
-				}
-				return;
+			const { status, code, message } = await toApiError(error, '결석 사유서 제출에 실패했어요.');
+			if (code === 'ATTENDANCE-409-03') {
+				await queryClient.invalidateQueries({ queryKey: ['ATTENDANCE'] });
 			}
-
-			toast.error('네트워크 상태를 확인해 주세요.');
+			toast.error(status === null ? '네트워크 상태를 확인해 주세요.' : message);
 		},
 	});
 
@@ -194,7 +185,7 @@ function AbsenceSubmitForm({
 		reasons.includes(contents),
 	);
 	const isDisabled = isPending || isApproved;
-	const isInvalid = contents === '' || !isReady || isDisabled;
+	const isInvalid = contents === '' || imageIds.length === 0 || !isReady || isDisabled;
 
 	// DCQ-280
 	// 기존에는 자유 형식의 입력 방식이었으나, 선택형이면 좋을 것 같다는 운영진 측 니즈에 따라 Select 형식으로 변경됨
