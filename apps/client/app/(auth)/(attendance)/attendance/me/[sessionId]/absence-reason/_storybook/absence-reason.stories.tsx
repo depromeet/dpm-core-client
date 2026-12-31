@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import ky from 'ky';
 import { expect, mocked, spyOn, waitFor } from 'storybook/test';
 import { attendance, image } from '@dpm-core/api';
+import { Toaster } from '@dpm-core/shared';
 
 import preview from '@/.storybook/preview';
 
@@ -27,6 +28,7 @@ const meta = preview.meta({
 			return (
 				<QueryClientProvider client={client}>
 					<Story />
+					<Toaster position="top-center" visibleToasts={1} />
 				</QueryClientProvider>
 			);
 		},
@@ -104,10 +106,95 @@ EditReport.test(
 			new File(['test'], '추가.png', { type: 'image/png' }),
 		);
 		await expect(save).toBeDisabled();
+		await waitFor(() => expect(image.createUpload).toHaveBeenCalled());
 		upload.reject(new Error('업로드 실패'));
 		const retry = await canvas.findByRole('button', { name: /다시 업로드/ });
 		await expect(save).toBeDisabled();
 		await userEvent.click(retry);
 		await waitFor(() => expect(save).toBeEnabled());
+	},
+);
+
+const png = (name: string, contents: string) => new File([contents], name, { type: 'image/png' });
+
+NewReport.test('이름이 달라도 같은 내용은 한 번만 업로드해요', async ({ canvas, userEvent }) => {
+	const input = canvas.getByLabelText(/증빙 자료/);
+	await userEvent.upload(input, [
+		png('원본.png', 'a'),
+		png('복사본.png', 'a'),
+		png('원본.png', 'b'),
+	]);
+	const submit = canvas.getByRole('button', { name: '제출하기' });
+	await waitFor(() => expect(submit).toBeEnabled());
+	await expect(image.createUpload).toHaveBeenCalledTimes(2);
+	await expect(canvas.queryByText('복사본.png')).not.toBeInTheDocument();
+	await userEvent.click(submit);
+	await waitFor(() =>
+		expect(attendance.submitAbsenceReason).toHaveBeenCalledWith(
+			{ sessionId: 1, contents: '가족 결혼', imageIds: [2, 3] },
+			expect.anything(),
+		),
+	);
+});
+
+NewReport.test(
+	'같은 파일을 다시 선택하면 건너뛰고 삭제 후에는 다시 첨부해요',
+	async ({ canvas, userEvent }) => {
+		const input = canvas.getByLabelText(/증빙 자료/);
+		const submit = canvas.getByRole('button', { name: '제출하기' });
+		const file = png('증빙.png', 'a');
+		await userEvent.upload(input, file);
+		await waitFor(() => expect(submit).toBeEnabled());
+		await userEvent.upload(input, file);
+		await waitFor(() => expect(submit).toBeEnabled());
+		await expect(image.createUpload).toHaveBeenCalledTimes(1);
+		await userEvent.click(canvas.getByRole('button', { name: '첨부 이미지 1 삭제' }));
+		await expect(submit).toBeDisabled();
+		await userEvent.upload(input, file);
+		await waitFor(() => expect(submit).toBeEnabled());
+		await expect(image.createUpload).toHaveBeenCalledTimes(2);
+	},
+);
+
+EditReport.test(
+	'서버에서 기존 증빙과 중복으로 판정하면 첨부를 수정할 수 있어요',
+	async ({ canvas, userEvent }) => {
+		const duplicateError = Response.json({ code: 'ATTENDANCE-400-08' }, { status: 400 });
+		mocked(attendance.submitAbsenceReason).mockImplementationOnce(() =>
+			ky.post('https://mock.invalid', { hooks: { beforeRequest: [() => duplicateError] } }).json(),
+		);
+		await userEvent.upload(canvas.getByLabelText(/증빙 자료/), png('사본.png', 'a'));
+		const save = canvas.getByRole('button', { name: '수정 완료' });
+		await waitFor(() => expect(save).toBeEnabled());
+		await userEvent.click(save);
+		await canvas.findByText('중복된 이미지를 삭제한 뒤 다시 제출해 주세요.');
+		await userEvent.click(canvas.getByRole('button', { name: '첨부 이미지 2 삭제' }));
+		await userEvent.click(save);
+		await waitFor(() =>
+			expect(attendance.submitAbsenceReason).toHaveBeenLastCalledWith(
+				{ sessionId: 1, contents: '가족 결혼', imageIds: [1] },
+				expect.anything(),
+			),
+		);
+	},
+);
+
+EditReport.test(
+	'업로드 결과가 기존 이미지와 같은 ID면 기존 증빙만 유지해요',
+	async ({ canvas, userEvent }) => {
+		mocked(image.completeUpload).mockImplementationOnce(() =>
+			ky.post('https://mock.invalid/complete', {
+				hooks: { beforeRequest: [() => Response.json(response(evidence))] },
+			}),
+		);
+		await userEvent.upload(canvas.getByLabelText(/증빙 자료/), png('중복.png', 'a'));
+		await canvas.findByText('같은 이미지는 한 번만 첨부할 수 있어요.');
+		await userEvent.click(canvas.getByRole('button', { name: '수정 완료' }));
+		await waitFor(() =>
+			expect(attendance.submitAbsenceReason).toHaveBeenCalledWith(
+				{ sessionId: 1, contents: '가족 결혼', imageIds: [1] },
+				expect.anything(),
+			),
+		);
 	},
 );

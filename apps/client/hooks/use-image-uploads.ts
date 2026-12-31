@@ -1,8 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { z } from 'zod';
 import { type ImageResponse, image } from '@dpm-core/api';
+import { toast } from '@dpm-core/shared';
 
 export type ImageUploadItem = {
 	id: string;
@@ -18,6 +19,13 @@ export function useImageUploads(initialImages: ImageResponse[] = []) {
 			status: 'uploaded',
 		})),
 	);
+	const attachments = useRef(
+		new Map<string, { digest?: string; imageId?: number }>(
+			initialImages.map(({ imageId }) => [`image-${imageId}`, { imageId }]),
+		),
+	);
+	const checks = useRef(Promise.resolve());
+
 	function replaceItem(item: ImageUploadItem) {
 		setItems((previousItems) =>
 			previousItems.map((entry) => (entry.id === item.id ? item : entry)),
@@ -27,33 +35,68 @@ export function useImageUploads(initialImages: ImageResponse[] = []) {
 	async function start(item: ImageUploadItem) {
 		if (item.status === 'uploaded') return;
 		const { id, fileName, file } = item;
-		replaceItem({ id, fileName, file, status: 'uploading' });
 		const imageId = await uploadImage(file);
-		replaceItem(
-			imageId === null
-				? { id, fileName, file, status: 'error' }
-				: { id, fileName, imageId, status: 'uploaded' },
+		const entry = attachments.current.get(id);
+		if (!entry) return;
+		if (imageId === null) {
+			replaceItem({ id, fileName, file, status: 'error' });
+			return;
+		}
+		const hasSameId = Array.from(attachments.current.values()).some(
+			(other) => other.imageId === imageId,
 		);
+		if (hasSameId) {
+			rejectDuplicate(id);
+			return;
+		}
+		entry.imageId = imageId;
+		replaceItem({ id, fileName, imageId, status: 'uploaded' });
 	}
 
 	function addFiles(files: File[]) {
-		const added: ImageUploadItem[] = files.map((file) => ({
+		const added = files.map((file) => ({
 			id: crypto.randomUUID(),
 			fileName: file.name,
 			file,
-			status: 'uploading',
+			status: 'uploading' as const,
 		}));
 		setItems((previousItems) => [...previousItems, ...added]);
-		for (const item of added) start(item);
+		for (const item of added) {
+			const { id, file } = item;
+			attachments.current.set(id, {});
+			// 선택 순서대로 중복만 확인하고 업로드는 병렬로 진행한다.
+			checks.current = checks.current.then(async () => {
+				const digest = await getDigest(file);
+				const entry = attachments.current.get(id);
+				if (!entry) return;
+				const hasSameContent =
+					digest &&
+					Array.from(attachments.current.values()).some((other) => other.digest === digest);
+				if (hasSameContent) {
+					rejectDuplicate(id);
+					return;
+				}
+				entry.digest = digest;
+				start(item);
+			});
+		}
+	}
+
+	function rejectDuplicate(id: string) {
+		remove(id);
+		toast.error('같은 이미지는 한 번만 첨부할 수 있어요.');
 	}
 
 	function remove(id: string) {
+		attachments.current.delete(id);
 		setItems((previousItems) => previousItems.filter((item) => item.id !== id));
 	}
 
 	function retry(id: string) {
 		const item = items.find((entry) => entry.id === id);
-		if (item?.status === 'error') start(item);
+		if (item?.status !== 'error') return;
+		replaceItem({ ...item, status: 'uploading' });
+		start(item);
 	}
 
 	const uploaded = items.filter((item) => item.status === 'uploaded');
@@ -70,6 +113,17 @@ export function useImageUploads(initialImages: ImageResponse[] = []) {
 
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 const completedImageSchema = z.object({ data: z.object({ imageId: z.int().positive() }) });
+
+async function getDigest(file: File) {
+	if (!file.size || file.size > MAX_IMAGE_BYTES) return;
+	try {
+		const hash = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
+		return Array.from(new Uint8Array(hash)).join(',');
+	} catch {
+		// 파일 내용을 비교할 수 없는 환경에서는 제출 시 서버가 중복을 검사한다.
+		return;
+	}
+}
 
 async function uploadImage(file: File): Promise<number | null> {
 	const contentType = file.type;
