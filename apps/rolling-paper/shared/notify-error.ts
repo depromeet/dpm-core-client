@@ -13,6 +13,7 @@ export async function notifyError(event: Event) {
 	const frame = exception.stacktrace?.frames?.at(-1);
 	const key = [
 		event.tags?.page,
+		event.tags?.query_api,
 		event.tags?.digest,
 		exception.type,
 		exception.value,

@@ -1,8 +1,7 @@
 import * as React from 'react';
 import { Slot } from '@radix-ui/react-slot';
 import { cva } from 'class-variance-authority';
-
-import { cn } from '../../utils/cn';
+import { cn } from '@dpm-core/utils/cn';
 
 const buttonVariants = cva(
 	'inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap outline-none disabled:pointer-events-none disabled:opacity-40',

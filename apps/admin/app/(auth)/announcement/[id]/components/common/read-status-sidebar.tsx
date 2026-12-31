@@ -2,13 +2,17 @@
 
 import { useState } from 'react';
 import { useSuspenseQuery } from '@tanstack/react-query';
-import { Button, MemberProfile, ReminderCallout, TeamTabBar } from '@dpm-core/shared';
+import { Button } from '@dpm-core/shared';
 
 import { EmptyView } from '@/components/attendance/EmptyView';
+import { TeamTabBar } from '@/components/notice';
 import { cohort } from '@/constants/cohort';
 import { getMemberPartLabel } from '@/lib/member/part';
 import { isExistPart } from '@/lib/utils';
 import { getAnnouncementReadMembersQuery } from '@/remotes/queries/announcement';
+
+import { MemberProfile } from './member-profile';
+import { ReminderCallout } from './reminder-callout';
 
 interface ReadStatusSidebarProps {
 	announcementId: number;

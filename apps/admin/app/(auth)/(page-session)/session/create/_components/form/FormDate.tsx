@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { ko as koLocale } from 'date-fns/locale';
 import { REGEXP_ONLY_DIGITS } from 'input-otp';
 import { CalendarIcon } from 'lucide-react';
 import { useFormContext } from 'react-hook-form';
@@ -15,7 +16,6 @@ import {
 	InputOTP,
 	InputOTPGroup,
 	InputOTPSlot,
-	koLocale,
 	Label,
 	Popover,
 	PopoverContent,

@@ -1,5 +1,7 @@
 import type { ServerSubmitStatus } from '@dpm-core/api';
-import type { SubmissionStatus, SubmitStatus } from '@dpm-core/shared';
+
+export type SubmissionStatus = 'pending' | 'not_submitted' | 'late' | 'completed';
+export type SubmitStatus = 'pending' | 'completed' | 'late' | 'not-submitted';
 
 const SERVER_TO_CLIENT_STATUS: Record<ServerSubmitStatus, SubmitStatus> = {
 	PENDING: 'pending',

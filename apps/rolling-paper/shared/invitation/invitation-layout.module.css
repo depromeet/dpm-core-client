@@ -1,0 +1,31 @@
+.envelope {
+	position: relative;
+	z-index: 21;
+	width: min(calc(100% + 2rem), 25rem);
+	aspect-ratio: 750 / 360;
+	margin-top: clamp(0.875rem, 3.3dvh, 1.875rem);
+	margin-bottom: clamp(0.5rem, 1.7dvh, 1rem);
+	pointer-events: none;
+}
+
+.envelopeImage {
+	position: absolute;
+	inset: 0 auto auto 0;
+	width: 100%;
+	height: auto;
+	/* 등장 중에는 봉투가 영역을 벗어날 수 있도록 하고 정지 위치만 영역 안에 맞춤 */
+	transform: translateY(-25.25%);
+}
+
+/* 봉투 로드 실패 시에도 문구가 노출되도록 이미지 로딩과 무관하게 800ms 후 표시함 */
+@media (prefers-reduced-motion: no-preference) {
+	.delayedText {
+		animation: delayed-text-in 300ms ease-out 800ms both;
+	}
+}
+
+@keyframes delayed-text-in {
+	from {
+		opacity: 0;
+	}
+}

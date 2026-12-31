@@ -25,7 +25,7 @@ export function preloadLetterPaper(paper: LetterPaper) {
 }
 
 interface LetterPaperCardProps {
-	recipient: string;
+	recipient: ReactNode;
 	sender: ReactNode;
 	paper: LetterPaper;
 	children: ReactNode;
@@ -58,7 +58,7 @@ export function LetterPaperCard({
 				priority={priority}
 			/>
 			<Txt variant="body1" weight="semibold" className="drop-shadow-rp-letter">
-				To. {recipient}님
+				To. {typeof recipient === 'string' ? `${recipient}님` : recipient}
 			</Txt>
 			{children}
 			<Txt variant="body1" weight="semibold" className="drop-shadow-rp-letter self-end text-right">

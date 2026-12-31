@@ -1,8 +1,8 @@
 import type { AfterResponseHook } from 'ky';
 import ky from 'ky';
-import { logger } from '@dpm-core/shared';
 
 import { reissueTokens } from '../auth/reissue-core';
+import { logger } from '../logger';
 
 interface RefreshPluginOptions {
 	whitelist?: (string | RegExp)[];

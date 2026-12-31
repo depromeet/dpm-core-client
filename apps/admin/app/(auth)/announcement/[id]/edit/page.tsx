@@ -4,11 +4,11 @@ import { Suspense, use } from 'react';
 import { ErrorBoundary, type ErrorBoundaryFallbackProps } from '@suspensive/react';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import type { AnnouncementDetail } from '@dpm-core/api';
-import { SidebarInset } from '@dpm-core/shared';
 
 import type { NoticeSchema } from '@/app/(auth)/announcement/create/_schemas/notice-schema';
 import { ErrorBox } from '@/components/error-box';
 import { LoadingBox } from '@/components/loading-box';
+import { SidebarInset } from '@/components/sidebar';
 import { useNoticeForm } from '@/hooks/use-notice-form';
 import { getAnnouncementDetailQuery } from '@/remotes/queries/announcement';
 

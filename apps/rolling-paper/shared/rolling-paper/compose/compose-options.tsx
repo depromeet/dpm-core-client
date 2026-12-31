@@ -32,9 +32,10 @@ export const ComposeOptions = memo(function ComposeOptions({
 	onPaperChange,
 	onVisibilityChange,
 }: ComposeOptionsProps) {
+	const receiver = recipient ? `${recipient}님` : '받는 사람';
 	const description = isSecret
-		? `${recipient}님과 나만 메시지를 볼 수 있어요.`
-		: `${recipient}님의 마이페이지에서 누구나 메시지를 볼 수 있어요.`;
+		? `${receiver}과 나만 메시지를 볼 수 있어요.`
+		: `${receiver}의 마이페이지에서 누구나 메시지를 볼 수 있어요.`;
 
 	return (
 		<>

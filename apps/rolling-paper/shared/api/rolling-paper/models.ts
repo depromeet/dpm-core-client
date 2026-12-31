@@ -117,6 +117,8 @@ interface MyRollingPaperItem {
 }
 
 export interface ReceivedRollingPaper extends MyRollingPaperItem {
+	fromGift: boolean;
+	hasReplied: boolean;
 	sender: RollingPaperParticipant;
 	isNew: boolean;
 	isReply: boolean;
@@ -133,4 +135,25 @@ export interface ReceivedRollingPapersResponse {
 
 export interface SentRollingPapersResponse {
 	rollingPapers: SentRollingPaper[];
+	pendingRollingPapers: PendingRollingPaper[];
+}
+
+export type CreateGiftRequest = WriteRollingPaperRequest['body'] & {
+	recipientName: string;
+};
+
+export interface CreateGiftResponse {
+	giftId: number;
+	token: string;
+}
+
+export interface GiftPreviewResponse {
+	senderName: string;
+	state: 'CLAIMABLE' | 'MINE' | 'CLAIMED_BY_ME' | 'CLAIMED_BY_OTHER' | 'EVENT_CLOSED';
+}
+
+export interface PendingRollingPaper extends Omit<MyRollingPaperItem, 'rollingPaperId'> {
+	giftId: number;
+	token: string;
+	recipientName: string;
 }

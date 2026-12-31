@@ -13,15 +13,13 @@ import { AnimatePresence } from 'motion/react';
 import type { SessionWeek } from '@dpm-core/api';
 import {
 	Button,
-	cn,
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
 	DropdownMenuTrigger,
-	formatDateOnly,
-	formatKoreanDate,
-	formatTimeOnly,
 } from '@dpm-core/shared';
+import { cn } from '@dpm-core/utils/cn';
+import { formatDateOnly, formatKoreanDate, formatTimeOnly } from '@dpm-core/utils/date';
 
 import { EmptyView } from '@/components/attendance';
 import { ErrorBox } from '@/components/error-box';

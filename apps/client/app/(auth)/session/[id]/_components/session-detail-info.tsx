@@ -5,8 +5,8 @@ import { ErrorBoundary } from '@suspensive/react';
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query';
 import dayjs from 'dayjs';
 import { HTTPError } from 'ky';
+import { GAPageTracker } from '@dpm-core/analytics';
 import { attendance as attendanceApi } from '@dpm-core/api';
-import { GAPageTracker } from '@dpm-core/shared';
 
 import AttendanceStatusLabel from '@/components/attendance/AttendanceStatusLabel';
 import { ErrorBoxFallback } from '@/components/error-box';

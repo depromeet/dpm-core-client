@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react';
 import * as RadioGroup from '@radix-ui/react-radio-group';
 import type { AttendanceStatus } from '@dpm-core/api';
-import { ATTENDANCE_STATUS_OPTIONS, Button } from '@dpm-core/shared';
+import { Button } from '@dpm-core/shared';
 
 import { AttendanceStatusLabel } from '@/components/attendance';
+import { ATTENDANCE_STATUS_OPTIONS } from '@/constants/attendance';
 import { formatISOStringToFullDateString } from '@/lib/date';
 
 interface AttendanceStatusSectionProps {

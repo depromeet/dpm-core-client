@@ -1,7 +1,7 @@
 import Cookies from 'js-cookie';
-import { logger } from '@dpm-core/shared';
 
 import { COOKIE_KEYS } from '../constants';
+import { logger } from '../logger';
 import { getAuthEpoch, setAuthCookies } from './cookie';
 
 export interface ReissueResult {

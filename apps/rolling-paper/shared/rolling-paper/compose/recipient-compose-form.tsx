@@ -1,7 +1,5 @@
-'use client';
-
 import { redirect, useRouter } from 'next/navigation';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { ErrorBoundary, Suspense, useErrorBoundaryFallbackProps } from '@suspensive/react';
 import { QueryErrorResetBoundary, useSuspenseQueries } from '@tanstack/react-query';
 
@@ -9,17 +7,24 @@ import { getApiErrorStatus } from '@/shared/api';
 import { rollingPaperQueries } from '@/shared/api/rolling-paper';
 import { RouteError } from '@/shared/components';
 import { Button, Skeleton } from '@/shared/components/ui';
-import { getInvitationPath } from '@/shared/invitation';
+import { getInvitationPath } from '@/shared/invitation/paths';
 import { AppLayout } from '@/shared/layout';
+import type { RecipientTarget } from '@/shared/rolling-paper';
 
-import type { RecipientTarget } from '../recipient-target';
 import { ComposeForm, type ComposeTarget } from './compose-form';
+import { SendComplete, type SendCompleteProps } from './send-complete';
 
 interface RecipientComposeFormProps {
 	target: ComposeTarget;
 }
 
 export function RecipientComposeForm({ target }: RecipientComposeFormProps) {
+	// 공유 후 받은 목록이 갱신돼도 이미 답장한 편지의 완료 화면은 유지한다.
+	const [completed, setCompleted] = useState<SendCompleteProps | null>(null);
+	if (completed) {
+		return <SendComplete {...completed} />;
+	}
+
 	const isInvite = 'slug' in target;
 	const isReply = 'rollingPaperId' in target;
 	const errorRedirect = isInvite ? getInvitationPath(target.slug) : '/';
@@ -29,18 +34,16 @@ export function RecipientComposeForm({ target }: RecipientComposeFormProps) {
 			{({ reset }) => (
 				<ErrorBoundary
 					onReset={reset}
-					fallback={
-						<RecipientComposeError
-							errorRedirect={isReply ? '/me' : errorRedirect}
-							redirectOnUnauthorized={isInvite || isReply}
-						/>
-					}
+					fallback={<RecipientComposeError errorRedirect={isReply ? '/me' : errorRedirect} />}
 				>
 					<Suspense clientOnly fallback={<RecipientComposeFormSkeleton />}>
 						{isReply ? (
-							<ReplyComposeFormContent rollingPaperId={target.rollingPaperId} />
+							<ReplyComposeFormContent
+								onComplete={setCompleted}
+								rollingPaperId={target.rollingPaperId}
+							/>
 						) : (
-							<RecipientComposeFormContent target={target} />
+							<RecipientComposeFormContent onComplete={setCompleted} target={target} />
 						)}
 					</Suspense>
 				</ErrorBoundary>
@@ -50,10 +53,11 @@ export function RecipientComposeForm({ target }: RecipientComposeFormProps) {
 }
 
 interface RecipientComposeFormContentProps {
+	onComplete: (result: SendCompleteProps) => void;
 	target: RecipientTarget;
 }
 
-function RecipientComposeFormContent({ target }: RecipientComposeFormContentProps) {
+function RecipientComposeFormContent({ target, onComplete }: RecipientComposeFormContentProps) {
 	const isInvite = 'slug' in target;
 	const recipientQuery = isInvite
 		? rollingPaperQueries.inviteRollingPapers(target.slug)
@@ -67,14 +71,23 @@ function RecipientComposeFormContent({ target }: RecipientComposeFormContentProp
 		redirect(isInvite ? getInvitationPath(target.slug) : '/');
 	}
 
-	return <ComposeForm target={target} recipientName={name} senderName={currentMember.data.name} />;
+	return (
+		<ComposeForm
+			onComplete={onComplete}
+			target={target}
+			recipientName={name}
+			isRecipientDeeper={recipient.data.owner.isDeeper}
+			senderName={currentMember.data.name}
+		/>
+	);
 }
 
 interface ReplyComposeFormContentProps {
+	onComplete: (result: SendCompleteProps) => void;
 	rollingPaperId: number;
 }
 
-function ReplyComposeFormContent({ rollingPaperId }: ReplyComposeFormContentProps) {
+function ReplyComposeFormContent({ rollingPaperId, onComplete }: ReplyComposeFormContentProps) {
 	const [received, currentMember] = useSuspenseQueries({
 		queries: [rollingPaperQueries.received, rollingPaperQueries.myInfo],
 	});
@@ -88,9 +101,11 @@ function ReplyComposeFormContent({ rollingPaperId }: ReplyComposeFormContentProp
 
 	return (
 		<ComposeForm
+			onComplete={onComplete}
 			key={rollingPaperId}
 			target={{ rollingPaperId }}
 			recipientName={letter.sender.name ?? '알 수 없는 사용자'}
+			isRecipientDeeper={letter.sender.isDeeper}
 			senderName={currentMember.data.name}
 		/>
 	);
@@ -106,7 +121,7 @@ function ReturnToInbox() {
 	return null;
 }
 
-function RecipientComposeFormSkeleton() {
+export function RecipientComposeFormSkeleton() {
 	return (
 		<div aria-busy="true" className="relative z-10 flex min-h-0 flex-1 flex-col">
 			<AppLayout.Header className="bg-rp-night-950" aria-hidden="true">
@@ -153,19 +168,14 @@ function RecipientComposeFormSkeleton() {
 
 interface RecipientComposeErrorProps {
 	errorRedirect: string;
-	redirectOnUnauthorized: boolean;
 }
 
-function RecipientComposeError({
-	errorRedirect,
-	redirectOnUnauthorized,
-}: RecipientComposeErrorProps) {
+function RecipientComposeError({ errorRedirect }: RecipientComposeErrorProps) {
 	const { error, reset } = useErrorBoundaryFallbackProps();
 	const status = getApiErrorStatus(error);
 	const isInvalidRecipient = status === 400 || status === 404;
-	const shouldRedirect = isInvalidRecipient || (redirectOnUnauthorized && status === 401);
 
-	if (shouldRedirect) {
+	if (isInvalidRecipient) {
 		if (errorRedirect === '/me') {
 			return <ReturnToInbox />;
 		}

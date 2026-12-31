@@ -1,13 +1,3 @@
-export const pressInOutVariatns = {
-	whileTap: {
-		scale: 0.975,
-		filter: 'brightness(0.8)',
-	},
-	// whileHover: {
-	// 	scale: 1.025,
-	// },
-};
-
 export const fadeInOutVariatns = {
 	variants: {
 		initial: {

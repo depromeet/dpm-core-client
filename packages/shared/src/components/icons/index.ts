@@ -14,7 +14,6 @@ export { CircleX } from './circle-x';
 export { Clock } from './clock';
 export { CopyIcon } from './copy';
 export { DpmText } from './dpm-text';
-export { Edit } from './edit';
 export { KakaoLogo } from './kakao-logo';
 export { Megaphone } from './megaphone';
 export { Notification } from './notification';

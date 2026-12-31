@@ -1,7 +1,8 @@
 'use client';
 
 import { useParams } from 'next/navigation';
-import { useIsMobile } from '@dpm-core/shared';
+
+import { useIsMobile } from '@/hooks/use-mobile';
 
 export const SessionMobileGuard = ({
 	children,

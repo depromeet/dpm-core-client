@@ -3,8 +3,7 @@
 import type * as React from 'react';
 import * as CheckboxPrimitive from '@radix-ui/react-checkbox';
 import { CheckIcon } from 'lucide-react';
-
-import { cn } from '../../utils/cn';
+import { cn } from '@dpm-core/utils/cn';
 
 function Checkbox({ className, ...props }: React.ComponentProps<typeof CheckboxPrimitive.Root>) {
 	return (

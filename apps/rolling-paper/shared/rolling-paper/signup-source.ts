@@ -1,3 +1,5 @@
+import { getGiftTokenFromPath } from '../invitation/paths';
+
 const signupSourceKey = 'rolling-paper:signup-source';
 
 export function getSignupInvitationSlug() {
@@ -15,5 +17,13 @@ export function saveSignupSource(invitationPath?: string) {
 		sessionStorage.setItem(signupSourceKey, invitationPath ?? 'home');
 	} catch {
 		return;
+	}
+}
+
+export function getSignupGiftToken() {
+	try {
+		return getGiftTokenFromPath(sessionStorage.getItem(signupSourceKey) ?? '');
+	} catch {
+		return null;
 	}
 }

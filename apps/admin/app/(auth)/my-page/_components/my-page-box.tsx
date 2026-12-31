@@ -1,5 +1,5 @@
 import type { ComponentPropsWithoutRef } from 'react';
-import { cn } from '@dpm-core/shared';
+import { cn } from '@dpm-core/utils/cn';
 
 type MypPageBoxProps = ComponentPropsWithoutRef<'div'>;
 

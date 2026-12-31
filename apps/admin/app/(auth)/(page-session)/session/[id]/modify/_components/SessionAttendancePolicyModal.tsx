@@ -2,7 +2,6 @@ import dayjs from 'dayjs';
 import koreanLocale from 'dayjs/locale/ko';
 import type { AttendanceStatus, SessionTargeted, SessionUnTargeted } from '@dpm-core/api';
 import {
-	ATTENDANCE_STATUS_MAP,
 	Button,
 	Dialog,
 	DialogClose,
@@ -13,6 +12,9 @@ import {
 	DialogTitle,
 	XCircle,
 } from '@dpm-core/shared';
+
+import { ATTENDANCE_STATUS_ICONS } from '@/components/attendance';
+import { ATTENDANCE_LABEL_MAP } from '@/constants/attendance';
 
 interface SessionAttendancePolicyModalProps {
 	open: boolean;
@@ -27,7 +29,8 @@ const formatAttendanceTime = (value: string) =>
 	dayjs(value).locale(koreanLocale.name).format('YY년 MM월 DD일(ddd) HH:mm');
 
 const AttendancePolicyStatusLabel = ({ status }: { status: AttendanceStatus }) => {
-	const { icon, label } = ATTENDANCE_STATUS_MAP[status];
+	const icon = ATTENDANCE_STATUS_ICONS[status];
+	const label = ATTENDANCE_LABEL_MAP[status];
 
 	return (
 		<span className="flex h-5 items-center gap-0.5 whitespace-nowrap">

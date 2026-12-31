@@ -1,7 +1,7 @@
 'use client';
 
 import type React from 'react';
-import { cn } from '@dpm-core/shared';
+import { cn } from '@dpm-core/utils/cn';
 
 export interface NoticeHeaderProps extends React.HTMLAttributes<HTMLDivElement> {
 	title: string;

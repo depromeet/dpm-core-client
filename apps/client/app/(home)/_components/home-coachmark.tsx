@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useIsFetching, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Member } from '@dpm-core/api';
-import { useAppShell } from '@dpm-core/shared';
 
+import { useAppShell } from '@/components/app-shell-provider';
 import { showAttendanceBanner } from '@/lib/attendance/banner';
 import { useAuth } from '@/providers/auth-provider';
 import { getAnnouncementListQuery } from '@/remotes/queries/announcement';

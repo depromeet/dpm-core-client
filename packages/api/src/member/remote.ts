@@ -26,11 +26,14 @@ import type {
 	MemberRoleResponse,
 	MembersOverviewResponse,
 	OAuthAuthorizationUrl,
+	SocialBadge,
+	SocialBadgesResponse,
 	StartAccountLinkRequest,
 	UpdateMemberRoleRequest,
 	UpdateMemberStatusRequest,
 	UpdateMembersInitRequest,
 	UpdateMembersInitResponse,
+	MemberProfileCard,
 } from './types';
 
 /**
@@ -67,6 +70,11 @@ export const member = {
 		return res;
 	},
 
+	/** GET /v3/members/{memberId}/profile - 디퍼 프로필 카드 조회 */
+	getProfileCard: async (memberId: number) => {
+		const res = await http.get<MemberProfileCard>(`v3/members/${memberId}/profile`);
+		return res;
+	},
 	/** GET /v3/members/me/profile - 본인 프로필 입력 상태 조회 */
 	getMyProfile: async () => {
 		const res = await http.get<MemberProfile>('v3/members/me/profile');
@@ -291,6 +299,20 @@ export const member = {
 	/** DELETE /v3/members/me/accounts/social/{accountId} - 소셜 계정 연결 해제 */
 	unlinkAccount: async (accountId: number) => {
 		const res = await http.delete(`v3/members/me/accounts/social/${accountId}`);
+		return res;
+	},
+
+	/** GET /v1/members/me/profile/social-badges - 본인 소셜 배지 조회 (저장한 순서대로 반환) */
+	getMySocialBadges: async () => {
+		const res = await http.get<SocialBadgesResponse>('v1/members/me/profile/social-badges');
+		return res;
+	},
+
+	/** PUT /v1/members/me/profile/social-badges - 본인 소셜 배지 전체 교체 (빈 배열이면 모두 삭제) */
+	replaceMySocialBadges: async (badges: SocialBadge[]) => {
+		const res = await http.put<SocialBadgesResponse>('v1/members/me/profile/social-badges', {
+			json: { badges },
+		});
 		return res;
 	},
 };

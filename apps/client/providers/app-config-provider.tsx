@@ -1,7 +1,8 @@
 'use client';
 
 import type { PropsWithChildren } from 'react';
-import { createContext, type DPMAppInfo } from '@dpm-core/shared';
+import { createContext } from '@dpm-core/shared';
+import { type DPMAppInfo } from '@dpm-core/webview';
 
 const [AppConfigProviderContext, useAppConfig] = createContext<DPMAppInfo>('AppConfig', {
 	isApp: false,

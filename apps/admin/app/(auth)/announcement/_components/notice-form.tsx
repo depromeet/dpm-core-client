@@ -6,11 +6,9 @@ import { REGEXP_ONLY_DIGITS } from 'input-otp';
 import { CalendarIcon } from 'lucide-react';
 import type { UseFormReturn } from 'react-hook-form';
 import {
-	AppLayout,
 	Button,
 	Calendar,
 	ChevronLeft,
-	cn,
 	Form,
 	FormControl,
 	FormField,
@@ -28,8 +26,10 @@ import {
 	ToggleGroup,
 	ToggleGroupItem,
 } from '@dpm-core/shared';
+import { cn } from '@dpm-core/utils/cn';
 
 import type { NoticeSchema } from '@/app/(auth)/announcement/create/_schemas/notice-schema';
+import { AppLayout } from '@/components/app-layout';
 import { Section } from '@/components/section';
 import { usePreventPageExit } from '@/hooks/use-prevent-page-exit';
 import { formatDateWithDay } from '@/lib/date';

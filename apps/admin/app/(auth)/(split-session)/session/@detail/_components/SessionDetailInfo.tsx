@@ -5,10 +5,12 @@ import type { ErrorBoundaryFallbackProps } from '@suspensive/react';
 import { ErrorBoundary } from '@suspensive/react';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import dayjs from 'dayjs';
-import { CopyButton, GAPageTracker, useIsMobile } from '@dpm-core/shared';
+import { GAPageTracker } from '@dpm-core/analytics';
+import { CopyButton } from '@dpm-core/shared';
 
 import { ErrorBox } from '@/components/error-box';
 import { LoadingBox } from '@/components/loading-box';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { formatISOStringHHMM, formatISOStringToFullDateString } from '@/lib/date';
 import { getSessionDetailQuery } from '@/remotes/queries/session';
 
@@ -122,7 +124,9 @@ const SessionDetailInfoBox = ({
 	);
 };
 
-const SessionErrorFallback = ({ reset }: ErrorBoundaryFallbackProps) => <ErrorBox onReset={reset} />;
+const SessionErrorFallback = ({ reset }: ErrorBoundaryFallbackProps) => (
+	<ErrorBox onReset={reset} />
+);
 
 export const SessionDetailInfo = ({ sessionId }: SessionDetailInfoProps) => {
 	return (

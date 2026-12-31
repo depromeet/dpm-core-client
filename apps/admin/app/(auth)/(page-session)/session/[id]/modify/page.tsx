@@ -1,7 +1,8 @@
 import { Suspense } from 'react';
-import { AppLayout, Button } from '@dpm-core/shared';
+import { Button } from '@dpm-core/shared';
 
 import { AppHeader } from '@/components/app-header';
+import { AppLayout } from '@/components/app-layout';
 import { LoadingBox } from '@/components/loading-box';
 import { Section } from '@/components/section';
 

@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from 'next';
 import Script from 'next/script';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
-import { GAInitializer, getGAConfigScript, getGAScriptSrc, Toaster } from '@dpm-core/shared';
+import { GAInitializer, getGAConfigScript, getGAScriptSrc } from '@dpm-core/analytics';
+import { Toaster } from '@dpm-core/shared';
 
 import { configureApiTokenProvider } from '@/lib/api-setup';
 

@@ -132,24 +132,14 @@ export const HomeRollingPaperBanner = () => {
 					<span className="text-body1 font-semibold">크리스마스 롤링페이퍼</span>
 				</span>
 				<HomeRollingPaperBannerSnowfall />
-				<span className="pointer-events-none absolute end-6.5 top-1/2 h-10 w-20.5 -translate-y-1/2">
-					<Image
-						src="/letter-pink.png"
-						alt=""
-						width={429}
-						height={367}
-						unoptimized
-						className="absolute start-[24.75px] top-[calc(50%+2.75px)] h-auto w-22 max-w-none -translate-1/2 rotate-[-7.81deg]"
-					/>
-					<Image
-						src="/letter-blue-with-riss.png"
-						alt=""
-						width={402}
-						height={347}
-						unoptimized
-						className="absolute start-[57.25px] top-[calc(50%-0.25px)] h-auto w-23.5 max-w-none -translate-1/2 rotate-[7.84deg]"
-					/>
-				</span>
+				<Image
+					src="/rolling-paper-letters.png"
+					alt=""
+					width={495}
+					height={254}
+					unoptimized
+					className="pointer-events-none absolute end-6.5 top-1/2 mt-px h-auto w-[82.5px] -translate-y-1/2"
+				/>
 			</button>
 		</div>
 	);

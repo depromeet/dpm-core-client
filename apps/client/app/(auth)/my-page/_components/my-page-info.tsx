@@ -6,10 +6,11 @@ import type { ErrorBoundaryFallbackProps } from '@suspensive/react';
 import { ErrorBoundary } from '@suspensive/react';
 import { useSuspenseQueries } from '@tanstack/react-query';
 import { motion } from 'motion/react';
-import { ATTENDANCE_MEMBER_LABEL_MAP, Badge, fadeInOutVariatns } from '@dpm-core/shared';
+import { Badge, fadeInOutVariatns } from '@dpm-core/shared';
 
 import { ErrorBox } from '@/components/error-box';
 import { LoadingBox } from '@/components/loading-box';
+import { ATTENDANCE_MEMBER_LABEL_MAP } from '@/constants/attendance';
 import { cohort } from '@/constants/cohort';
 import { isExistPart } from '@/lib/utils';
 import { useAuth } from '@/providers/auth-provider';
@@ -18,6 +19,7 @@ import { getMyAccountsQuery, getMyMemberInfoQuery } from '@/remotes/queries/memb
 
 import { MyPageAccount } from './my-page-account';
 import { MyPageBox } from './my-page-box';
+import { SocialBadgeRow } from './social-badge-row';
 
 const MyPageInfoContent = () => {
 	const [{ data: memberResponse }, { data: attendanceResponse }, { data: accountsResponse }] =
@@ -72,6 +74,7 @@ const MyPageInfoContent = () => {
 						</Badge>
 					) : null}
 				</div>
+				{member.status !== 'REJECTED' ? <SocialBadgeRow /> : null}
 				{attendance !== null ? (
 					<div className="flex items-center justify-between gap-2 rounded-xl bg-gray-50 px-5 py-4.5">
 						{counts.map(({ label, value }) => (

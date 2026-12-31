@@ -1,5 +1,5 @@
 import type { MemberActivityStatus as ActivityStatus } from '@dpm-core/api';
-import { cn } from '@dpm-core/shared';
+import { cn } from '@dpm-core/utils/cn';
 
 interface MemberActivityStatusProps {
 	status: ActivityStatus;

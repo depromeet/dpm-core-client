@@ -1,6 +1,6 @@
 import { type RefObject, useEffect } from 'react';
 import { FEEDBACK_KEYBOARD_MESSAGE } from '@dpm-core/native/feedback-keyboard-messages';
-import type { AppPlatform } from '@dpm-core/shared';
+import type { AppPlatform } from '@dpm-core/webview';
 
 type KeyboardFrame = {
 	screenY: number;

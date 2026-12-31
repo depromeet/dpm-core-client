@@ -10,16 +10,11 @@ import {
 	AccordionContent,
 	AccordionItem,
 	AccordionTrigger,
-	ATTENDANCE_STATUS_OPTIONS,
 	Badge,
 	Button,
-	cn,
 	Dialog,
 	DialogContent,
 	DialogTitle,
-	formatDotFullDate,
-	formatKoreanDate,
-	formatTimeOnly,
 	Pencil,
 	Sheet,
 	SheetClose,
@@ -31,10 +26,13 @@ import {
 	TooltipTrigger,
 	XCircle,
 } from '@dpm-core/shared';
+import { cn } from '@dpm-core/utils/cn';
+import { formatDotFullDate, formatKoreanDate, formatTimeOnly } from '@dpm-core/utils/date';
 
 import { AttendanceStatusLabel, EvidencePreview, Profile } from '@/components/attendance';
 import { ErrorBox } from '@/components/error-box';
 import { LoadingBox } from '@/components/loading-box';
+import { ATTENDANCE_STATUS_OPTIONS } from '@/constants/attendance';
 import { useAttendanceStatusEdit } from '@/hooks';
 import { getAttendanceMemberStatusLabel } from '@/lib/attendance/status';
 import { getAttendanceByMemberDetailOptions } from '@/remotes/queries/attendance';
@@ -295,7 +293,9 @@ function MemberSession({ memberId, session }: MemberSessionProps) {
 	);
 }
 
-const AttendanceMemberDetailErrorFallback = ({ reset }: ErrorBoundaryFallbackProps) => <ErrorBox onReset={reset} />;
+const AttendanceMemberDetailErrorFallback = ({ reset }: ErrorBoundaryFallbackProps) => (
+	<ErrorBox onReset={reset} />
+);
 
 export function AttendanceMemberDetailDrawer({
 	memberId,

@@ -5,7 +5,8 @@ import { Suspense, useEffect, useMemo } from 'react';
 import type { ErrorBoundaryFallbackProps } from '@suspensive/react';
 import { ErrorBoundary } from '@suspensive/react';
 import { useSuspenseQuery } from '@tanstack/react-query';
-import { Aesterisk, Button, ChevronRight, gaTrackHomeEnter } from '@dpm-core/shared';
+import { gaTrackHomeEnter } from '@dpm-core/analytics';
+import { Aesterisk, Button, ChevronRight } from '@dpm-core/shared';
 
 import { LoadingBox } from '@/components/loading-box';
 import { formatISOStringToFullDateString } from '@/lib/date';

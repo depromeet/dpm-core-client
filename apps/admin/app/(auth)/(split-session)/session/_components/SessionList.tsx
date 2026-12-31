@@ -9,7 +9,9 @@ import { useSuspenseQuery } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';
 import { Virtuoso } from 'react-virtuoso';
 import type { SessionListItem } from '@dpm-core/api';
-import { Button, Calender, ChevronRight, Clock, cn, formatDotFullDate } from '@dpm-core/shared';
+import { Button, Calender, ChevronRight, Clock } from '@dpm-core/shared';
+import { cn } from '@dpm-core/utils/cn';
+import { formatDotFullDate } from '@dpm-core/utils/date';
 
 import { ErrorBox } from '@/components/error-box';
 import { LoadingBox } from '@/components/loading-box';
@@ -26,7 +28,9 @@ const FEEDBACK_STATUS_LABEL = {
 	CLOSED: '피드백 결과 보기',
 } as const;
 
-const renderSessionItem = (_: number, session: SessionListItem) => <SessionItem key={session.id} session={session} />;
+const renderSessionItem = (_: number, session: SessionListItem) => (
+	<SessionItem key={session.id} session={session} />
+);
 
 const SessionListContainer = () => {
 	const {
@@ -153,7 +157,9 @@ function SessionItem({ session }: { session: SessionListItem }) {
 	);
 }
 
-const SessionErrorFallback = ({ reset }: ErrorBoundaryFallbackProps) => <ErrorBox onReset={reset} />;
+const SessionErrorFallback = ({ reset }: ErrorBoundaryFallbackProps) => (
+	<ErrorBox onReset={reset} />
+);
 
 export const SessionList = () => {
 	return (

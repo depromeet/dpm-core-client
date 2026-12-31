@@ -3,15 +3,9 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import {
-	Button,
-	Drawer,
-	DrawerContent,
-	DrawerDescription,
-	DrawerTitle,
-	useAppShell,
-} from '@dpm-core/shared';
+import { Button, Drawer, DrawerContent, DrawerDescription, DrawerTitle } from '@dpm-core/shared';
 
+import { useAppShell } from '@/components/app-shell-provider';
 import { useKakaoLogin } from '@/hooks/use-kakao-login';
 import { dismissKakaoPrompt, isKakaoPromptDismissed, markKakaoLoginToast } from '@/lib/last-login';
 import { getMyMemberInfoQuery } from '@/remotes/queries/member';

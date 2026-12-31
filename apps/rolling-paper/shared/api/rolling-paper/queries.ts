@@ -18,7 +18,6 @@ export const rollingPaperQueries = {
 		queryKey: [...allKey, 'my-info'],
 		queryFn: rollingPaperService.myInfo,
 		staleTime: ms.minutes(3),
-		retry: false,
 	}),
 	received: queryOptions({
 		queryKey: [...allKey, 'me', 'received'],
@@ -38,6 +37,13 @@ export const rollingPaperQueries = {
 			queryKey: [...allKey, 'members', memberId, 'rolling-papers'],
 			queryFn: () => rollingPaperService.memberRollingPapers(memberId),
 		}),
+	giftPreview: (token: string) =>
+		queryOptions({
+			queryKey: [...allKey, 'gifts', token],
+			queryFn: () => rollingPaperService.giftPreview(token),
+			retry: false,
+			staleTime: 0,
+		}),
 	invitationPreview: (slug: string) =>
 		queryOptions({
 			queryKey: [...allKey, 'invites', slug, 'preview'],
@@ -53,5 +59,6 @@ export const rollingPaperQueries = {
 	createInvite: queryOptions({
 		queryKey: [...allKey, 'create-invite'],
 		queryFn: rollingPaperService.createInvite,
+		retry: false,
 	}),
 };

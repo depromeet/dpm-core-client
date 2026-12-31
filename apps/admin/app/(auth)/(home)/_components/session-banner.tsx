@@ -8,10 +8,11 @@ import type { ErrorBoundaryFallbackProps } from '@suspensive/react';
 import { ErrorBoundary } from '@suspensive/react';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { motion } from 'motion/react';
-import { ArrowRight, Button, ChevronRight, fadeInOutVariatns, useIsMobile } from '@dpm-core/shared';
+import { ArrowRight, Button, ChevronRight, fadeInOutVariatns } from '@dpm-core/shared';
 
 import Iconttendance3D from '@/assets/icons/icon_attendance_3d.png';
 import { Pressable } from '@/components/motion';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { showAttendanceBanner, showAttendanceCodeBanner } from '@/lib/attendance/banner';
 import { formatSessionWeekString } from '@/lib/session/format';
 import { getCurrentWeekSessionQuery } from '@/remotes/queries/session';

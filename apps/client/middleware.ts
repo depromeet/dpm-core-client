@@ -1,7 +1,5 @@
 import { type NextRequest, NextResponse } from 'next/server';
-
-const DPM_APP_UA_REGEX =
-	/DPMApp\/(\d+\.\d+\.\d+)\s*\((\w+)(?:;\s*Insets=(\d+),(\d+),(\d+),(\d+))?\)/i;
+import { parseAppHeaders } from '@dpm-core/webview';
 
 interface AppHeaders {
 	isApp: string;
@@ -10,19 +8,9 @@ interface AppHeaders {
 	safeAreaInsets: string;
 }
 
-function parseAppHeaders(request: NextRequest): AppHeaders | null {
-	const userAgent = request.headers.get('user-agent') ?? '';
-	const match = userAgent.match(DPM_APP_UA_REGEX);
-
-	if (match) {
-		const insets = match[3] ? `${match[3]},${match[4]},${match[5]},${match[6]}` : '0,0,0,0';
-		return {
-			isApp: 'true',
-			version: match[1],
-			platform: match[2].toLowerCase(),
-			safeAreaInsets: insets,
-		};
-	}
+function getAppHeaders(request: NextRequest): AppHeaders | null {
+	const appHeaders = parseAppHeaders(request.headers.get('user-agent') ?? '');
+	if (appHeaders) return appHeaders;
 
 	if (request.cookies.get('dpm_isApp')?.value === 'true') {
 		return {
@@ -48,7 +36,7 @@ export function middleware(request: NextRequest) {
 
 	requestHeaders.set('x-pathname', request.nextUrl.pathname);
 
-	const appHeaders = parseAppHeaders(request);
+	const appHeaders = getAppHeaders(request);
 	if (appHeaders) {
 		setAppHeaders(requestHeaders, appHeaders);
 	}

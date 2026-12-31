@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
-import { gaTrackSessionEnter } from '@dpm-core/shared';
+import { gaTrackSessionEnter } from '@dpm-core/analytics';
 
 export const SessionPageTracker = () => {
 	useEffect(() => {

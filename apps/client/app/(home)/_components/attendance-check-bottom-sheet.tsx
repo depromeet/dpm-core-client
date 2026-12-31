@@ -6,6 +6,7 @@ import { type QueryClient, useMutation, useQueryClient } from '@tanstack/react-q
 import { HTTPError } from 'ky';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
+import { gaTrackAttendanceSubmit } from '@dpm-core/analytics';
 import type { ApiErrorReponse, AttendanceStatus } from '@dpm-core/api';
 import {
 	CircleAlert,
@@ -18,7 +19,6 @@ import {
 	Form,
 	FormControl,
 	FormField,
-	gaTrackAttendanceSubmit,
 	InputOTP,
 	InputOTPGroup,
 	InputOTPSlot,

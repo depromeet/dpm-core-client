@@ -1,4 +1,4 @@
-import { AppLayout } from '@dpm-core/shared';
+import { AppLayout } from '@/components/app-layout';
 
 import { AttendanceSessionDetailContainer } from './_components/attendance-session-detail-container';
 

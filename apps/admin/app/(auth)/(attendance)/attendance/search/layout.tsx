@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { AppLayout } from '@dpm-core/shared';
+
+import { AppLayout } from '@/components/app-layout';
 
 interface LayoutProps {
 	tabs: ReactNode;

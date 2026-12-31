@@ -4,12 +4,12 @@ import { Suspense, use, useState } from 'react';
 import { ErrorBoundary } from '@suspensive/react';
 import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { type AnnouncementDetail, announcement } from '@dpm-core/api';
-import { NoticeInfo } from '@dpm-core/shared';
 
 import { AppHeader } from '@/components/app-header';
 import { SafeAreaAppLayout } from '@/components/app-layout';
 import { ErrorBox, ErrorBoxFallback } from '@/components/error-box';
 import { LoadingBox } from '@/components/loading-box';
+import { NoticeInfo } from '@/components/notice';
 import { useExternalLinkClick } from '@/hooks/use-external-link-click';
 import { formatISOStringToDotDate, formatISOStringToKoreanDate } from '@/lib/date';
 import { getAnnouncementDetailQuery } from '@/remotes/queries/announcement';

@@ -10,12 +10,12 @@ import type {
 import {
 	Button,
 	ChevronDown,
-	cn,
 	Popover,
 	PopoverContent,
 	PopoverTrigger,
 	TableCheckbox,
 } from '@dpm-core/shared';
+import { cn } from '@dpm-core/utils/cn';
 
 import { AttendanceFilterPopover, RotateCwIcon } from '@/components/attendance';
 import { DebouncedSearchInput } from '@/components/debounced-search-input';

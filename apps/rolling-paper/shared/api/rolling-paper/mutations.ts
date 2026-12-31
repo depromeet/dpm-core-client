@@ -1,13 +1,10 @@
 import { mutationOptions, onlineManager } from '@tanstack/react-query';
 
-import type { WriteRollingPaperResponse } from './models';
 import { rollingPaperService } from './service';
 
 export class OfflineWriteError extends Error {}
 
-function writeMutationOptions<TRequest>(
-	write: (request: TRequest) => Promise<WriteRollingPaperResponse>,
-) {
+function writeMutationOptions<TRequest, TResult>(write: (request: TRequest) => Promise<TResult>) {
 	return mutationOptions({
 		// 연결 복구 시 자동으로 전송되지 않도록 오프라인에서도 즉시 실패 처리함
 		networkMode: 'always',
@@ -30,6 +27,7 @@ export const rollingPaperMutations = {
 	withdraw: mutationOptions({
 		mutationFn: rollingPaperService.withdraw,
 	}),
+	hidePendingGift: writeMutationOptions(rollingPaperService.hidePendingGift),
 	markAsRead: mutationOptions({
 		mutationFn: rollingPaperService.markAsRead,
 	}),
@@ -39,6 +37,9 @@ export const rollingPaperMutations = {
 	writeToMember: writeMutationOptions(rollingPaperService.writeToMember),
 	writeViaInvite: writeMutationOptions(rollingPaperService.writeViaInvite),
 	writeReply: writeMutationOptions(rollingPaperService.writeReply),
+	createGift: writeMutationOptions(rollingPaperService.createGift),
+	confirmGift: writeMutationOptions(rollingPaperService.confirmGift),
+	claimGift: writeMutationOptions(rollingPaperService.claimGift),
 	createInvite: mutationOptions({
 		mutationFn: rollingPaperService.createInvite,
 	}),

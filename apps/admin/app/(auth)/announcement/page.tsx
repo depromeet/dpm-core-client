@@ -5,12 +5,14 @@ import { Suspense, useState } from 'react';
 import { ErrorBoundary, type ErrorBoundaryFallbackProps } from '@suspensive/react';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import type { Announcement } from '@dpm-core/api';
-import { Button, Plus, SidebarInset, TeamTabBar } from '@dpm-core/shared';
+import { Button, Plus } from '@dpm-core/shared';
 
 import { ErrorBox } from '@/components/error-box';
 import { LoadingBox } from '@/components/loading-box';
+import { TeamTabBar } from '@/components/notice';
 import { NoticeCard } from '@/components/notice/notice-card';
 import { NoticeHeader } from '@/components/notice/notice-header';
+import { SidebarInset } from '@/components/sidebar';
 import { formatISOStringToDate } from '@/lib/date';
 import { getAnnouncementListQuery } from '@/remotes/queries/announcement';
 

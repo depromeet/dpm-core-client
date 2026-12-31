@@ -1,7 +1,9 @@
 'use client';
 
 import { createPortal } from 'react-dom';
-import { Button, type ButtonProps, useAppShell } from '@dpm-core/shared';
+import { Button, type ButtonProps } from '@dpm-core/shared';
+
+import { useAppShell } from '@/components/app-shell-provider';
 
 export const FormLoginButton = (props: ButtonProps) => {
 	const { container } = useAppShell();

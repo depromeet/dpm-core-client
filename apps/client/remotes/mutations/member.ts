@@ -6,6 +6,7 @@ import {
 	type MemberProfileUpdateRequest,
 	member,
 	notification,
+	type SocialBadge,
 } from '@dpm-core/api';
 
 type WithdrawMutationOptions = MutationOptions;
@@ -122,5 +123,20 @@ export const unlinkAccountMutationOptions = (options?: UnlinkAccountOptions) =>
 	mutationOptions({
 		mutationKey: ['account-unlink'],
 		mutationFn: (accountId: number) => member.unlinkAccount(accountId),
+		...options,
+	});
+
+type ReplaceMySocialBadgesOptions = MutationOptions<
+	Awaited<ReturnType<typeof member.replaceMySocialBadges>>,
+	HTTPError<ApiErrorReponse>,
+	SocialBadge[],
+	unknown
+>;
+
+/** 내 소셜 배지 저장. 보낸 목록으로 전체를 덮어쓴다. */
+export const replaceMySocialBadgesMutationOptions = (options?: ReplaceMySocialBadgesOptions) =>
+	mutationOptions({
+		mutationKey: ['my-social-badges-replace'],
+		mutationFn: (badges: SocialBadge[]) => member.replaceMySocialBadges(badges),
 		...options,
 	});

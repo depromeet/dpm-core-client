@@ -98,6 +98,26 @@ export interface CompleteAccountLinkRequest {
 	state: string;
 }
 
+/** 소셜 배지 종류. GENERAL(일반 링크)을 뺀 나머지는 멤버당 1개만 저장할 수 있다. */
+export type SocialBadgeType =
+	| 'GITHUB'
+	| 'LINKEDIN'
+	| 'BEHANCE'
+	| 'INSTAGRAM'
+	| 'NOTION'
+	| 'GENERAL';
+
+export interface SocialBadge {
+	type: SocialBadgeType;
+	/** 최대 2048자 */
+	url: string;
+}
+
+/** GET·PUT /v1/members/me/profile/social-badges 응답 */
+export interface SocialBadgesResponse {
+	badges: SocialBadge[];
+}
+
 export type MemberRoleType = 'ORGANIZER' | 'DEEPER';
 
 /**
@@ -326,4 +346,16 @@ export interface MemberBulkDeleteRequest {
 /** GET /v3/members/parts */
 export interface MemberPartsResponse {
 	parts: ManagedMemberPart[];
+}
+
+/** GET /v3/members/{memberId}/profile - 디퍼 프로필 카드 */
+export interface MemberProfileCard {
+	memberId: number;
+	name: string;
+	/** 기수 번호. 예) "19" */
+	cohort: string;
+	/** 미배정이면 null */
+	teamNumber: number | null;
+	/** 미배정이면 null */
+	part: Exclude<Part, 'ETC'> | null;
 }

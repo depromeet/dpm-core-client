@@ -1,6 +1,5 @@
-import { AppLayout } from '@dpm-core/shared';
-
 import { AppHeader } from '@/components/app-header';
+import { AppLayout } from '@/components/app-layout';
 
 import { SessionSheet } from './@detail/_components/SessionSheet';
 

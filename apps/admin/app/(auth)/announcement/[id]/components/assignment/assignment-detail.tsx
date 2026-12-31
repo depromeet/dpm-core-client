@@ -2,8 +2,9 @@
 
 import { useState } from 'react';
 import { useMutation, useSuspenseQuery } from '@tanstack/react-query';
-import { TeamTabBar, toast } from '@dpm-core/shared';
+import { toast } from '@dpm-core/shared';
 
+import { TeamTabBar } from '@/components/notice';
 import { remindNotificationMutationOptions } from '@/remotes/mutations/announcement';
 import { getAnnouncementReadMembersQuery } from '@/remotes/queries/announcement';
 

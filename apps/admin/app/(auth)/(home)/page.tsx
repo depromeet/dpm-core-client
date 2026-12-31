@@ -1,6 +1,8 @@
 import Link from 'next/link';
-import { AppLayout, ChevronRight, GAPageTracker } from '@dpm-core/shared';
+import { GAPageTracker } from '@dpm-core/analytics';
+import { ChevronRight } from '@dpm-core/shared';
 
+import { AppLayout } from '@/components/app-layout';
 import { Section } from '@/components/section';
 
 import { CurrentWeekSession } from './_components/current-week-session';

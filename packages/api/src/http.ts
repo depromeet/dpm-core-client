@@ -1,9 +1,9 @@
 import Cookies from 'js-cookie';
 import ky, { type KyInstance, type Options } from 'ky';
-import { logger } from '@dpm-core/shared';
 
 import { COOKIE_KEYS } from './constants';
 import { getApiBaseUrl } from './env';
+import { logger } from './logger';
 import { createRefreshPlugin } from './plugins/create-refresh-plugin';
 import type { ApiResponse } from './type';
 

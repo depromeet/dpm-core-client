@@ -1,4 +1,4 @@
-import { GAPageTracker } from '@dpm-core/shared';
+import { GAPageTracker } from '@dpm-core/analytics';
 
 import { Section } from '@/components/section';
 

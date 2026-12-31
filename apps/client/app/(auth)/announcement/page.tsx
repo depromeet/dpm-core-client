@@ -5,7 +5,7 @@ import { Suspense, useState } from 'react';
 import { ErrorBoundary } from '@suspensive/react';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import type { Announcement } from '@dpm-core/api';
-import { Aesterisk, TeamTabBar } from '@dpm-core/shared';
+import { Aesterisk } from '@dpm-core/shared';
 
 import { AppHeader } from '@/components/app-header';
 import { SafeAreaAppLayout } from '@/components/app-layout';
@@ -13,6 +13,7 @@ import { BottomTabBar } from '@/components/bottom-tab-bar';
 import { Empty, EmptyHeader, EmptyTitle } from '@/components/empty';
 import { ErrorBoxFallback } from '@/components/error-box';
 import { LoadingBox } from '@/components/loading-box';
+import { TeamTabBar } from '@/components/notice';
 import { NoticeCard } from '@/components/notice/notice-card';
 import { formatISOStringToDotDate } from '@/lib/date';
 import { getAnnouncementListQuery } from '@/remotes/queries/announcement';

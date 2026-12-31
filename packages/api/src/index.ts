@@ -1,6 +1,7 @@
 export * from './announcement';
 export * from './attendance';
 export * from './auth';
+export * from './coffee-chat';
 export * from './cohort';
 export * from './constants';
 export * from './env';
@@ -8,5 +9,6 @@ export * from './http';
 export * from './image';
 export * from './member';
 export * from './notification';
+export * from './rolling-paper';
 export * from './session';
 export type * from './type';

@@ -1,14 +1,15 @@
-'use client';
-
-import Image, { getImageProps } from 'next/image';
+import { getImageProps } from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import type {
 	CSSProperties,
 	ChangeEvent,
 	CompositionEvent,
 	FormEvent,
+	KeyboardEvent,
 	MouseEvent,
+	ReactNode,
 	Ref,
+	RefObject,
 } from 'react';
 import { memo, useEffect, useRef, useState } from 'react';
 import { Textarea, Txt, toast } from '@depromeet/dpm-system';
@@ -22,23 +23,30 @@ import {
 } from '@/shared/api/rolling-paper';
 import { ChevronLeft, CircleAlert } from '@/shared/components/icons';
 import { Button, Dialog, DialogClose, DialogTitle, DialogTrigger } from '@/shared/components/ui';
-import { CLARITY_ACTION_ID } from '@/shared/constants/clarity';
-import { getInvitationRollingPapersPath } from '@/shared/invitation';
+import { CLARITY_ACTION_ID } from '@/shared/constants';
+import { getInvitationRollingPapersPath } from '@/shared/invitation/paths';
 import { AppLayout } from '@/shared/layout';
-import { useClarity } from '@/shared/providers/clarity';
-import { LetterDialogContent, LetterPaperCard, type LetterPaper } from '@/shared/rolling-paper';
+import { useClarity } from '@/shared/providers';
+import {
+	letterCardImages,
+	letterCardSizes,
+	LetterDialogContent,
+	type LetterPaper,
+	LetterPaperCard,
+	type RecipientTarget,
+} from '@/shared/rolling-paper';
 import { cn } from '@/shared/utils';
 
-import { letterCardImages, letterCardSizes } from '../letter-images';
-import { getProfileImage } from '../profile-image';
-import type { RecipientTarget } from '../recipient-target';
 import { ComposeConfirmation } from './compose-confirmation';
 import { ComposeOptions } from './compose-options';
 import motion from './editor-motion.module.css';
+import type { SendCompleteProps } from './send-complete';
 import toastStyles from './send-toast.module.css';
 import { getWriteError } from './write-error';
 
 const maxCharacters = 200;
+const recipientPlaceholder = '받는 사람(최대 10자)';
+const maxRecipientLength = 10;
 const stationeryByPaper = {
 	holly: 'HOLLY',
 	bells: 'BELL',
@@ -50,29 +58,53 @@ const messageClassName =
 	'text-rp-label-night min-h-0 flex-1 text-base/6 font-normal wrap-break-word whitespace-pre-wrap';
 const composeAction = CLARITY_ACTION_ID.RP_COMPOSE;
 const sendCompleteGif = '/animations/send-complete.gif';
-const sendCompleteDuration = 1800;
 
 type WriteVisibility = WriteRollingPaperRequest['body']['visibility'];
 
-interface BrowserNavigation {
-	canGoBack: boolean;
-	currentEntry: Pick<NavigationHistoryEntry, 'index'> | null;
-	entries: () => Pick<NavigationHistoryEntry, 'url'>[];
+// 서버의 RollingPaperRecipientName과 같은 기준으로 검사하고, 합성 이모지의 연결 문자는 보존함
+function normalizeRecipientName(value: string) {
+	const name = value.replace(
+		// oxlint-disable-next-line no-control-regex -- Kotlin Char.isWhitespace의 제어문자 범위도 양끝에서 제거함
+		/^[\p{Z}\u0009-\u000d\u001c-\u001f]+|[\p{Z}\u0009-\u000d\u001c-\u001f]+$/gu,
+		'',
+	);
+	const hasInvalidCharacters = /[\p{Cc}\u2028\u2029]/u.test(name);
+	const hasVisibleCharacters = /[^\p{Z}\u200b-\u200d\u2060\ufeff\u3164\u115f\u2800]/u.test(name);
+	if (
+		hasInvalidCharacters ||
+		!hasVisibleCharacters ||
+		Array.from(name).length > maxRecipientLength
+	) {
+		return null;
+	}
+	return name;
 }
 
-function canReturnToRecipient(recipientHref: string) {
-	const { navigation } = window as Window & { navigation?: BrowserNavigation };
-	if (!navigation?.canGoBack || !navigation.currentEntry) {
-		return false;
+function handleRecipientChange(event: ChangeEvent<HTMLInputElement>) {
+	const input = event.currentTarget;
+	const characters = Array.from(input.value);
+	if (characters.length > maxRecipientLength) {
+		input.value = characters.slice(0, maxRecipientLength).join('');
 	}
+}
 
-	const previousUrl = navigation.entries()[navigation.currentEntry.index - 1]?.url;
-	return previousUrl ? new URL(previousUrl).pathname === recipientHref : false;
+function handleRecipientKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+	if (event.key !== 'Enter' || event.nativeEvent.isComposing) {
+		return;
+	}
+	event.preventDefault();
+	event.currentTarget.form?.querySelector('textarea')?.focus();
 }
 
 function handleOpenAutoFocus(event: Event) {
 	const dialog = event.target;
 	if (!(dialog instanceof HTMLFormElement)) {
+		return;
+	}
+	const name = dialog.elements.namedItem('receiverName');
+	if (name instanceof HTMLInputElement && !normalizeRecipientName(name.value)) {
+		event.preventDefault();
+		name.focus({ preventScroll: true });
 		return;
 	}
 	const input = dialog.elements.namedItem('message');
@@ -97,25 +129,14 @@ function handleCloseAutoFocus(event: Event) {
 	}
 }
 
-function wait(duration: number) {
-	return new Promise<void>((resolve) => {
-		window.setTimeout(resolve, duration);
-	});
-}
-
 function prefersSendMotion() {
 	return window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
 }
 
-async function preloadListImages(recipientName: string | null) {
+async function preloadListImages() {
 	const images = Object.values(letterCardImages).map((src) =>
 		getImageProps({ src, alt: '', fill: true, sizes: letterCardSizes }),
 	);
-	if (recipientName !== null) {
-		const src = getProfileImage(recipientName, 'dark');
-		images.push(getImageProps({ src, alt: '', width: 60, height: 60 }));
-	}
-
 	// 목록의 Next Image와 같은 해상도를 선택하고, 일부 이미지가 실패해도 전송은 완료함
 	await Promise.allSettled(
 		images.map(({ props }) => {
@@ -133,7 +154,7 @@ async function preloadListImages(recipientName: string | null) {
 }
 
 function handleEditorSurfaceMouseDown(event: MouseEvent<HTMLElement>) {
-	if (!(event.target instanceof HTMLTextAreaElement)) {
+	if (!(event.target instanceof HTMLTextAreaElement || event.target instanceof HTMLInputElement)) {
 		event.preventDefault();
 	}
 }
@@ -161,23 +182,38 @@ const syncEditorViewport = (dialog: HTMLFormElement | null) => {
 
 export type ComposeTarget = RecipientTarget | { rollingPaperId: number };
 
+type LetterDraft = Omit<WriteRollingPaperRequest['body'], 'requestKey'>;
+
+interface ComposeEditorProps {
+	senderName: string;
+	isPending: boolean;
+	onBack: () => void;
+	delivery:
+		| {
+				kind: 'direct';
+				sceneRef: RefObject<HTMLDivElement | null>;
+				recipientName: string;
+				onConfirm: (letter: LetterDraft) => void;
+				onOpen?: () => void;
+		  }
+		| { kind: 'attachment'; onShare: (letter: LetterDraft & { recipientName: string }) => void };
+}
+
 interface ComposeFormProps {
+	onComplete: (result: SendCompleteProps) => void;
 	target: ComposeTarget;
 	recipientName: string;
+	isRecipientDeeper: boolean;
 	senderName: string;
 }
 
-export function ComposeForm({ target, recipientName, senderName }: ComposeFormProps) {
-	const [message, setMessage] = useState('');
-	const [paper, setPaper] = useState<LetterPaper>('holly');
-	const [isSecret, setIsSecret] = useState(false);
-	const [isEditorOpen, setIsEditorOpen] = useState(false);
-	const [shouldFadeMessage, setShouldFadeMessage] = useState(false);
-	const [paperScroll, setPaperScroll] = useState({ preview: 0, editor: 0 });
-	const [sendComplete, setSendComplete] = useState<SendCompleteProps | null>(null);
-
-	const previewScrollerRef = useRef<HTMLDivElement>(null);
-	const editorScrollerRef = useRef<HTMLDivElement>(null);
+export function ComposeForm({
+	target,
+	recipientName,
+	isRecipientDeeper,
+	senderName,
+	onComplete,
+}: ComposeFormProps) {
 	const requestKey = useRef<string | null>(null);
 	const lastTrackedPathname = useRef<string | null>(null);
 	const lastTrackedSuccessKey = useRef<string | null>(null);
@@ -191,9 +227,9 @@ export function ComposeForm({ target, recipientName, senderName }: ComposeFormPr
 	const { track } = useClarity();
 	const writeCallbacks = {
 		onSuccess: (
-			_response: WriteRollingPaperResponse,
+			{ rollingPaperId }: WriteRollingPaperResponse,
 			{ body }: Pick<WriteRollingPaperRequest, 'body'>,
-		) => finishWriting(body.requestKey, body.visibility),
+		) => finishWriting(body.requestKey, body.visibility, rollingPaperId),
 		onError: (error: unknown, { body }: Pick<WriteRollingPaperRequest, 'body'>) =>
 			handleWriteError(error, body),
 	};
@@ -226,61 +262,8 @@ export function ComposeForm({ target, recipientName, senderName }: ComposeFormPr
 	})();
 	const { isPending } = write;
 
-	const content = message.trim();
-	const canSend = content.length > 0 && !isPending;
-
-	const handleEditorOpenChange = (open: boolean, previewMessage = message) => {
-		const input = editorScrollerRef.current?.querySelector('textarea');
-		const hasDifferentContent = input && (input.scrollTop !== 0 || input.value !== previewMessage);
-		setShouldFadeMessage(!open && Boolean(hasDifferentContent));
-		setPaperScroll({
-			preview: previewScrollerRef.current?.scrollTop ?? 0,
-			editor: editorScrollerRef.current?.scrollTop ?? 0,
-		});
-		setIsEditorOpen(open);
-	};
-
-	const handleFinishEditing = (event: FormEvent<HTMLFormElement>) => {
-		event.preventDefault();
-		const value = new FormData(event.currentTarget).get('message');
-		const nextMessage = Array.from(String(value ?? ''))
-			.slice(0, maxCharacters)
-			.join('');
-		setMessage(nextMessage);
-		handleEditorOpenChange(false, nextMessage);
-	};
-
-	const handleBack = (event: MouseEvent<HTMLButtonElement>) => {
-		if (message.trim()) {
-			return;
-		}
-
-		event.preventDefault();
-		router.replace(recipientHref);
-	};
-
 	const isCurrentComposePage = () =>
 		sendSceneRef.current?.isConnected && window.location.pathname === pathname;
-
-	const finishSending = () => {
-		if (!isCurrentComposePage()) {
-			return;
-		}
-
-		toast.success('롤링페이퍼를 보냈어요', {
-			position: 'bottom-center',
-			style: { marginBottom: 'calc(2.5rem + max(1.25rem, var(--spacing-safe-area-bottom)))' },
-		});
-		if (isReply) {
-			router.replace('/me?tab=sent');
-			return;
-		}
-		if (canReturnToRecipient(recipientHref)) {
-			router.back();
-			return;
-		}
-		router.replace(recipientHref);
-	};
 
 	const handleOpenSendConfirmation = () => {
 		track(composeAction.SEND_CLICK);
@@ -334,19 +317,16 @@ export function ComposeForm({ target, recipientName, senderName }: ComposeFormPr
 			easing: 'cubic-bezier(0.55, 0, 0.75, 0.1)',
 			fill: 'forwards',
 		}).finished;
-
-		if (!isCurrentComposePage()) {
-			return;
-		}
-
-		// 전송 완료 화면에서 GIF가 뒤늦게 나타나지 않도록 진입 시점에만 로딩 여부를 확인함
-		const gif = sendCompleteGifRef.current;
-		const isGifReady = gif?.complete && gif.naturalWidth > 0;
-		setSendComplete({ gifSrc: isGifReady ? gif.src : null });
-		await wait(sendCompleteDuration);
 	};
 
-	const finishWriting = async (submittedRequestKey: string, visibility: WriteVisibility | null) => {
+	const invalidate = (queryKey: readonly unknown[]) =>
+		queryClient.invalidateQueries({ queryKey, refetchType: 'none' });
+
+	const finishWriting = async (
+		submittedRequestKey: string,
+		visibility: WriteVisibility | null,
+		rollingPaperId?: number,
+	) => {
 		if (lastTrackedSuccessKey.current !== submittedRequestKey && (isReply || visibility !== null)) {
 			lastTrackedSuccessKey.current = submittedRequestKey;
 			const writeSuccess =
@@ -356,32 +336,32 @@ export function ComposeForm({ target, recipientName, senderName }: ComposeFormPr
 			track(isReply ? composeAction.REPLY_SEND_SUCCESS : writeSuccess);
 		}
 
-		if (isCurrentComposePage()) {
-			preloadListImages(isReply ? null : recipientName);
+		invalidate(rollingPaperQueries.sent.queryKey);
+		invalidate(rollingPaperQueries.myInfo.queryKey);
+		if (isReply) {
+			invalidate(rollingPaperQueries.received.queryKey);
+		} else if (isInvite) {
+			invalidate(rollingPaperQueries.inviteRollingPapers(target.slug).queryKey);
+			invalidate(rollingPaperQueries.invitationPreview(target.slug).queryKey);
+		} else {
+			invalidate(rollingPaperQueries.memberRollingPapers(target.memberId).queryKey);
+			invalidate(rollingPaperQueries.recipients.queryKey);
 		}
 
-		// 이미 전송이 끝났으므로 모션 취소나 목록 갱신 오류를 전송 실패로 처리하지 않음
-		if (isReply) {
-			await Promise.allSettled([
-				queryClient.invalidateQueries({ queryKey: rollingPaperQueries.sent.queryKey }),
-				playSendMotion(),
-			]);
-			finishSending();
+		if (!isCurrentComposePage()) {
 			return;
 		}
-
-		const detailQuery = isInvite
-			? rollingPaperQueries.inviteRollingPapers(target.slug)
-			: rollingPaperQueries.memberRollingPapers(target.memberId);
-		const relatedQuery = isInvite
-			? rollingPaperQueries.invitationPreview(target.slug)
-			: rollingPaperQueries.recipients;
-		await Promise.allSettled([
-			queryClient.invalidateQueries({ queryKey: detailQuery.queryKey }),
-			queryClient.invalidateQueries({ queryKey: relatedQuery.queryKey }),
-			playSendMotion(),
-		]);
-		finishSending();
+		preloadListImages();
+		try {
+			await playSendMotion();
+		} catch {
+			// 전송이 끝난 뒤 모션이 취소돼도 완료 화면을 표시한다.
+		}
+		if (isCurrentComposePage()) {
+			const gif = sendCompleteGifRef.current;
+			const gifSrc = gif?.complete && gif.naturalWidth > 0 && prefersSendMotion() ? gif.src : null;
+			onComplete({ gifSrc, rollingPaperId, senderName, recipientName, isRecipientDeeper });
+		}
 	};
 
 	const handleWriteError = async (error: unknown, body: WriteRollingPaperRequest['body']) => {
@@ -415,15 +395,18 @@ export function ComposeForm({ target, recipientName, senderName }: ComposeFormPr
 		}
 
 		scene.inert = false;
+		if (status === 401) {
+			return;
+		}
 		toast.error(errorMessage, {
 			position: 'bottom-center',
 			className: cn(toastStyles.send, toastStyles.error),
 		});
 	};
 
-	const handleSend = () => {
+	const handleSend = (letter: LetterDraft) => {
 		const scene = sendSceneRef.current;
-		if (!scene || scene.inert || !canSend) {
+		if (!scene || scene.inert || isPending) {
 			return;
 		}
 
@@ -432,9 +415,7 @@ export function ComposeForm({ target, recipientName, senderName }: ComposeFormPr
 		track(composeAction.SEND_CONFIRM);
 		requestKey.current ??= crypto.randomUUID();
 		const body: WriteRollingPaperRequest['body'] = {
-			content,
-			stationery: stationeryByPaper[paper],
-			visibility: isSecret ? 'PRIVATE' : 'PUBLIC',
+			...letter,
 			requestKey: requestKey.current,
 		};
 
@@ -460,13 +441,104 @@ export function ComposeForm({ target, recipientName, senderName }: ComposeFormPr
 	}, [isReply, pathname, track]);
 
 	return (
+		<ComposeEditor
+			delivery={{
+				kind: 'direct',
+				sceneRef: sendSceneRef,
+				recipientName,
+				onConfirm: handleSend,
+				onOpen: handleOpenSendConfirmation,
+			}}
+			senderName={senderName}
+			isPending={isPending}
+			onBack={() => router.replace(recipientHref)}
+		/>
+	);
+}
+
+export function ComposeEditor({ delivery, senderName, isPending, onBack }: ComposeEditorProps) {
+	const [receiverName, setReceiverName] = useState('');
+	const [message, setMessage] = useState('');
+	const [paper, setPaper] = useState<LetterPaper>('holly');
+	const [isSecret, setIsSecret] = useState(false);
+	const [isEditorOpen, setIsEditorOpen] = useState(false);
+	const [shouldFadeMessage, setShouldFadeMessage] = useState(false);
+	const [paperScroll, setPaperScroll] = useState({ preview: 0, editor: 0 });
+
+	const previewScrollerRef = useRef<HTMLDivElement>(null);
+	const editorScrollerRef = useRef<HTMLDivElement>(null);
+
+	const content = message.trim();
+	const isAttachment = delivery.kind === 'attachment';
+	const recipientName = isAttachment ? receiverName : delivery.recipientName;
+	const title = recipientName ? `${recipientName}님에게 롤페 쓰기` : '롤페 쓰기';
+	const canSend = content.length > 0 && (!isAttachment || Boolean(receiverName)) && !isPending;
+	const letter: LetterDraft = {
+		content,
+		stationery: stationeryByPaper[paper],
+		visibility: isSecret ? 'PRIVATE' : 'PUBLIC',
+	};
+
+	const handleEditorOpenChange = (open: boolean, previewMessage = message) => {
+		const input = editorScrollerRef.current?.querySelector('textarea');
+		const hasDifferentContent = input && (input.scrollTop !== 0 || input.value !== previewMessage);
+		setShouldFadeMessage(!open && Boolean(hasDifferentContent));
+		setPaperScroll({
+			preview: previewScrollerRef.current?.scrollTop ?? 0,
+			editor: editorScrollerRef.current?.scrollTop ?? 0,
+		});
+		setIsEditorOpen(open);
+	};
+
+	const handleFinishEditing = (event: FormEvent<HTMLFormElement>) => {
+		event.preventDefault();
+		const form = new FormData(event.currentTarget);
+		if (isAttachment) {
+			const name = normalizeRecipientName(String(form.get('receiverName') ?? ''));
+			if (!name) {
+				const input = event.currentTarget.elements.namedItem('receiverName');
+				if (input instanceof HTMLInputElement) {
+					input.focus({ preventScroll: true });
+					if (window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+						input.animate({ translate: ['0', '-4px', '4px', '-2px', '0'] }, { duration: 220 });
+					}
+				}
+				toast.error('받는 사람의 이름을 작성해주세요!', {
+					position: 'top-center',
+					className: toastStyles.error,
+				});
+				return;
+			}
+			setReceiverName(name);
+		}
+		const value = form.get('message');
+		const nextMessage = Array.from(String(value ?? ''))
+			.slice(0, maxCharacters)
+			.join('');
+		setMessage(nextMessage);
+		handleEditorOpenChange(false, nextMessage);
+	};
+
+	const handleBack = (event: MouseEvent<HTMLButtonElement>) => {
+		if (content || receiverName) {
+			return;
+		}
+
+		event.preventDefault();
+		onBack();
+	};
+
+	return (
 		<Dialog open={isEditorOpen} onOpenChange={handleEditorOpenChange}>
-			<div ref={sendSceneRef} className="relative z-10 flex min-h-0 flex-1 flex-col">
+			<div
+				ref={isAttachment ? null : delivery.sceneRef}
+				className="relative z-10 flex min-h-0 flex-1 flex-col"
+			>
 				<AppLayout.Header
 					data-send-chrome=""
 					className="bg-rp-night-950"
 					leftAddon={
-						<ComposeConfirmation kind="discard" onConfirm={() => router.replace(recipientHref)}>
+						<ComposeConfirmation kind="discard" onConfirm={onBack}>
 							<button
 								type="button"
 								onClick={handleBack}
@@ -480,7 +552,7 @@ export function ComposeForm({ target, recipientName, senderName }: ComposeFormPr
 					}
 				>
 					<AppLayout.Header.Title className="max-w-[calc(100%-6rem)] truncate">
-						{recipientName}님에게 롤페 쓰기
+						{title}
 					</AppLayout.Header.Title>
 				</AppLayout.Header>
 				<div
@@ -490,7 +562,13 @@ export function ComposeForm({ target, recipientName, senderName }: ComposeFormPr
 				>
 					<fieldset disabled={isPending} className="contents">
 						<ComposePreview
-							recipientName={recipientName}
+							recipientName={
+								isAttachment && !recipientName ? (
+									<span className="text-rp-label-night/60">{recipientPlaceholder}</span>
+								) : (
+									recipientName
+								)
+							}
 							senderName={senderName}
 							paper={paper}
 							message={message}
@@ -506,17 +584,33 @@ export function ComposeForm({ target, recipientName, senderName }: ComposeFormPr
 						</div>
 					</fieldset>
 					<AppLayout.Footer data-send-chrome="" className="pt-3">
-						<ComposeConfirmation kind="send" onConfirm={handleSend} isPending={isPending}>
+						{delivery.kind === 'attachment' ? (
 							<Button
 								variant="gradient"
 								type="button"
-								className="focus-visible:outline-rp-sora w-full focus-visible:outline-2 focus-visible:outline-offset-2 in-[body:has([data-rp-compose-confirmation])]:rounded-2xl"
-								onClick={handleOpenSendConfirmation}
+								className="w-full"
 								disabled={!canSend}
+								onClick={() => delivery.onShare({ ...letter, recipientName })}
 							>
 								보내기
 							</Button>
-						</ComposeConfirmation>
+						) : (
+							<ComposeConfirmation
+								kind="send"
+								onConfirm={() => delivery.onConfirm(letter)}
+								isPending={isPending}
+							>
+								<Button
+									variant="gradient"
+									type="button"
+									className="focus-visible:outline-rp-sora w-full focus-visible:outline-2 focus-visible:outline-offset-2 in-[body:has([data-rp-compose-confirmation])]:rounded-2xl"
+									onClick={delivery.onOpen}
+									disabled={!canSend}
+								>
+									보내기
+								</Button>
+							</ComposeConfirmation>
+						)}
 					</AppLayout.Footer>
 				</div>
 			</div>
@@ -544,7 +638,7 @@ export function ComposeForm({ target, recipientName, senderName }: ComposeFormPr
 						} as CSSProperties
 					}
 				>
-					<DialogTitle className="sr-only">{recipientName}님에게 롤페 쓰기</DialogTitle>
+					<DialogTitle className="sr-only">{title}</DialogTitle>
 					<AppLayout.Header
 						className={motion.fade}
 						leftAddon={
@@ -568,19 +662,34 @@ export function ComposeForm({ target, recipientName, senderName }: ComposeFormPr
 						ref={editorScrollerRef}
 						initialMessage={message}
 						shouldFadeMessage={shouldFadeMessage}
-						recipient={recipientName}
+						recipient={
+							isAttachment ? (
+								<input
+									name="receiverName"
+									type="text"
+									autoComplete="off"
+									enterKeyHint="next"
+									className="placeholder:text-rp-label-night/60 w-[calc(100%-3rem)] bg-transparent focus:outline-none"
+									placeholder={recipientPlaceholder}
+									onChange={handleRecipientChange}
+									defaultValue={receiverName}
+									onKeyDown={handleRecipientKeyDown}
+								/>
+							) : (
+								recipientName
+							)
+						}
 						senderName={senderName}
 						paper={paper}
 					/>
 				</form>
 			</LetterDialogContent>
-			{sendComplete ? <SendComplete gifSrc={sendComplete.gifSrc} /> : null}
 		</Dialog>
 	);
 }
 
 interface ComposePreviewProps {
-	recipientName: string;
+	recipientName: ReactNode;
 	senderName: string;
 	paper: LetterPaper;
 	message: string;
@@ -627,7 +736,7 @@ interface ComposeEditorMessageProps {
 	ref: Ref<HTMLDivElement>;
 	initialMessage: string;
 	shouldFadeMessage: boolean;
-	recipient: string;
+	recipient: ReactNode;
 	senderName: string;
 	paper: LetterPaper;
 }
@@ -718,44 +827,5 @@ function ComposeEditorMessage({
 				{`${Array.from(initialMessage).length}/${maxCharacters}`}
 			</output>
 		</section>
-	);
-}
-
-interface SendCompleteProps {
-	gifSrc: string | null;
-}
-
-function SendComplete({ gifSrc }: SendCompleteProps) {
-	return (
-		<output className="bg-rp-night-950 text-rp-label-night animate-in fade-in-0 fixed inset-0 z-50 block duration-150">
-			<div className="relative mx-auto h-full max-w-lg overflow-hidden">
-				{/* GIF와 문구에 같은 좌표계를 적용해 화면 비율과 관계없이 봉투 아래에 문구를 배치함 */}
-				<div className="absolute top-1/2 left-1/2 aspect-[375/812] w-[max(100%,calc(100dvh*375/812))] -translate-x-1/2 -translate-y-1/2">
-					{gifSrc ? <Image src={gifSrc} alt="" fill unoptimized loading="eager" /> : null}
-					<div
-						className={cn(
-							'absolute inset-x-0 flex flex-col items-center gap-3 px-5 text-center',
-							gifSrc ? 'top-[47.5%]' : 'top-1/2 -translate-y-1/2',
-						)}
-					>
-						<Txt
-							as="p"
-							variant="title1"
-							weight="bold"
-							className="animate-in fade-in-0 slide-in-from-bottom-2 fill-mode-both delay-100 duration-300"
-						>
-							전송 완료!
-						</Txt>
-						<Txt
-							as="p"
-							variant="body2"
-							className="animate-in fade-in-0 slide-in-from-bottom-2 fill-mode-both text-[13px]/[18px] text-[#d7d9ea] delay-100 duration-300"
-						>
-							롤링페이퍼를 성공적으로 전달했어요
-						</Txt>
-					</div>
-				</div>
-			</div>
-		</output>
 	);
 }

@@ -7,7 +7,6 @@ import { ArrowDownAZ, ArrowUpAZ, Plus } from 'lucide-react';
 import { type MemberOverviewItem, member } from '@dpm-core/api';
 import {
 	Button,
-	cn,
 	Dialog,
 	DialogClose,
 	DialogContent,
@@ -22,7 +21,6 @@ import {
 	SelectTrigger,
 	SelectValue,
 	Skeleton,
-	StatusBadge,
 	Table,
 	TableBody,
 	TableCell,
@@ -31,6 +29,7 @@ import {
 	TableRow,
 	toast,
 } from '@dpm-core/shared';
+import { cn } from '@dpm-core/utils/cn';
 
 import {
 	updateMemberRoleMutationOptions,
@@ -38,6 +37,8 @@ import {
 } from '@/remotes/mutations/member';
 import { getCohortListQuery } from '@/remotes/queries/cohort';
 import { getMembersOverviewQuery, getMembersRolesQuery } from '@/remotes/queries/member';
+
+import { StatusBadge } from './status-badge';
 
 type ActionType = 'role' | 'status' | 'add-cohort';
 

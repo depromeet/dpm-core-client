@@ -2,13 +2,14 @@
 
 import { useLayoutEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { OptionPickerModal, type SegmentedOption } from '@dpm-core/shared';
 
 import { getCurrentCohortTeamsQuery } from '@/remotes/queries/cohort';
 
 import { MEMBER_TYPE_LABEL, MEMBER_TYPE_ORDER, PART_ICON } from '../_constants';
 import { toTeamOptions } from '../_lib/team-options';
 import type { MemberEditableField, MemberEditableFields, MemberRow } from '../_types';
+import { OptionPickerModal } from './option-picker-modal';
+import { type SegmentedOption } from './segmented-options';
 
 const PART_PICKER_OPTIONS: SegmentedOption[] = [
 	{ value: 'UNASSIGNED', label: '미배정' },
