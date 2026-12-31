@@ -2,9 +2,9 @@
 
 import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { HTTPError } from 'ky';
 import { ArrowDownAZ, ArrowUpAZ, Plus } from 'lucide-react';
 import { type MemberOverviewItem, member } from '@dpm-core/api';
+import { toApiError } from '@dpm-core/api/error';
 import {
 	Button,
 	Dialog,
@@ -101,18 +101,6 @@ const parseCohortRoles = (roles: string[], cohortIdToNumber: Map<number, string>
 
 const formatCohortRoles = (cohortRoles: CohortRole[]) =>
 	cohortRoles.map((r) => `${r.cohortNumber}기 ${r.isAdmin ? '운영진' : '디퍼'}`).join(' · ');
-
-const getErrorMessage = async (error: Error, fallback: string) => {
-	if (error instanceof HTTPError) {
-		try {
-			const body = await error.response.json();
-			if (body?.message) return body.message as string;
-		} catch {
-			// 파싱 실패 시 fallback 사용
-		}
-	}
-	return fallback;
-};
 
 const statusBadgeStatus = (status: string) => {
 	switch (status) {
@@ -237,7 +225,7 @@ export const PermissionManagement = () => {
 				invalidateAll();
 			},
 			onError: async (error) => {
-				const message = await getErrorMessage(error, '역할 변경에 실패했습니다.');
+				const { message } = await toApiError(error, '역할 변경에 실패했습니다.');
 				toast.error(message);
 			},
 		}),
@@ -251,7 +239,7 @@ export const PermissionManagement = () => {
 				queryClient.invalidateQueries({ queryKey: ['members-overview'] });
 			},
 			onError: async (error) => {
-				const message = await getErrorMessage(error, '상태 변경에 실패했습니다.');
+				const { message } = await toApiError(error, '상태 변경에 실패했습니다.');
 				toast.error(message);
 			},
 		}),
@@ -274,7 +262,7 @@ export const PermissionManagement = () => {
 			invalidateAll();
 		},
 		onError: async (error: Error) => {
-			const message = await getErrorMessage(error, '기수 추가에 실패했습니다.');
+			const { message } = await toApiError(error, '기수 추가에 실패했습니다.');
 			toast.error(message);
 		},
 	});

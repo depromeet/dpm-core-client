@@ -4,7 +4,6 @@ import { useRouter } from 'next/navigation';
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import dayjs from 'dayjs';
-import { HTTPError } from 'ky';
 import { Check, Minus, X } from 'lucide-react';
 import type {
 	SessionFeedbackAspect,
@@ -12,6 +11,7 @@ import type {
 	SessionFeedbackSatisfaction,
 	SessionFeedbackSubmissionRequest,
 } from '@dpm-core/api';
+import { toApiError } from '@dpm-core/api/error';
 import {
 	Button,
 	Dialog,
@@ -90,17 +90,6 @@ const FEEDBACK_STATUS_BY_ERROR_CODE: Record<string, SessionFeedbackMyStatus> = {
 	'SESSION_FEEDBACK-409-01': 'SUBMITTED',
 	'SESSION_FEEDBACK-400-04': 'BEFORE_START',
 	'SESSION_FEEDBACK-400-05': 'EXPIRED',
-};
-
-const getErrorCode = async (error: unknown) => {
-	if (!(error instanceof HTTPError)) return undefined;
-
-	try {
-		const body = (await error.response.clone().json()) as { code?: unknown };
-		return typeof body.code === 'string' ? body.code : undefined;
-	} catch {
-		return undefined;
-	}
 };
 
 const FEEDBACK_STATUS_CONTENT = {
@@ -594,10 +583,10 @@ export const FeedbackForm = ({
 			if (!submissionSucceeded) {
 				trackFeedbackAction(CLARITY_ACTION_ID.SESSION_FEEDBACK.SUBMIT_FAIL);
 			}
-			if (error instanceof HTTPError && error.response.status === 401) return;
+			const { status, code: errorCode } = await toApiError(error);
+			if (status === 401) return;
 
-			const errorCode = await getErrorCode(error);
-			const nextStatus = errorCode ? FEEDBACK_STATUS_BY_ERROR_CODE[errorCode] : undefined;
+			const nextStatus = FEEDBACK_STATUS_BY_ERROR_CODE[errorCode];
 			if (nextStatus) {
 				setSubmissionStatus(nextStatus);
 				setSubmissionFailed(false);

@@ -3,11 +3,11 @@
 import { type PropsWithChildren, useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { type QueryClient, useMutation, useQueryClient } from '@tanstack/react-query';
-import { HTTPError } from 'ky';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { gaTrackAttendanceSubmit } from '@dpm-core/analytics';
-import type { ApiErrorReponse, AttendanceStatus } from '@dpm-core/api';
+import type { AttendanceStatus } from '@dpm-core/api';
+import { toApiError } from '@dpm-core/api/error';
 import {
 	CircleAlert,
 	Drawer,
@@ -142,33 +142,21 @@ export const AttendanceCheckBottomSheet = ({
 		onError: async (error) => {
 			if (!options) gaTrackAttendanceSubmit(sessionId.toString(), 'fail');
 
-			const isHttpError = error instanceof HTTPError;
-			const serverError = isHttpError
-				? ((await error.response.json().catch(() => null)) as Partial<ApiErrorReponse> | null)
-				: null;
-			const failureAction = (() => {
-				if (!isHttpError) return HOME.ATTENDANCE_CODE_FAILED_NETWORK;
-
-				return (
-					attendanceCodeFailureActions.get(serverError?.code ?? '') ??
-					HOME.ATTENDANCE_CODE_FAILED_OTHER
-				);
-			})();
-			trackAttendanceCode(failureAction);
-
-			if (!isHttpError) {
+			const { status, code, message } = await toApiError(error, '운영진에게 문의해 주세요.');
+			if (status === null) {
+				trackAttendanceCode(HOME.ATTENDANCE_CODE_FAILED_NETWORK);
 				toast.error('네트워크 상태를 확인해 주세요.');
-
 				return;
 			}
 
-			if (serverError?.code === 'SESSION-400-02') {
+			trackAttendanceCode(
+				attendanceCodeFailureActions.get(code) ?? HOME.ATTENDANCE_CODE_FAILED_OTHER,
+			);
+			if (code === 'SESSION-400-02') {
 				setIsValidationError(true);
-
 				return;
 			}
-			const message = typeof serverError?.message === 'string' ? serverError.message.trim() : '';
-			toast.error(message || '운영진에게 문의해 주세요.');
+			toast.error(message);
 		},
 	});
 

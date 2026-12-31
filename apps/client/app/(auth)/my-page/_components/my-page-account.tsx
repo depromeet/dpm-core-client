@@ -3,13 +3,8 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { HTTPError } from 'ky';
-import type {
-	ApiErrorReponse,
-	ConnectedMemberAccount,
-	LinkableLoginMethod,
-	LoginMethod,
-} from '@dpm-core/api';
+import type { ConnectedMemberAccount, LinkableLoginMethod, LoginMethod } from '@dpm-core/api';
+import { toApiError } from '@dpm-core/api/error';
 import {
 	AppleLogo,
 	Button,
@@ -79,11 +74,8 @@ export const MyPageAccount = ({ accounts }: MyPageAccountProps) => {
 				toast.success('계정 연동이 해제되었어요.');
 			},
 			onError: async (error) => {
-				const message =
-					error instanceof HTTPError
-						? ((await error.response.json().catch(() => null)) as ApiErrorReponse | null)?.message
-						: null;
-				toast.error(message ?? '계정 연동 해제에 실패했어요.');
+				const { message } = await toApiError(error, '계정 연동 해제에 실패했어요.');
+				toast.error(message);
 			},
 		}),
 	);
