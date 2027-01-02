@@ -28,7 +28,7 @@ export const Default = meta.story({
 			'신청 도착 · 콕 찌르기 · 응답 리마인드 알림의 [응답하기], 다른 시간 제안 알림의 [확인하기]는 응답 전에만 있고, 처리하면 수락함 · 거절함 · 만료됨 글자로 바뀌어요.',
 			'‘아직 응답이 없어요’ 알림의 [콕 찌르기]는 신청 1건당 1번만 보낼 수 있어요. 보내면 ‘콕 찔렀어요’로 바뀌고 꺼져요.',
 			'확정은 내 커피챗, 만남 리마인드는 오늘의 토크 메뉴, 거절 · 기한 만료는 커피챗 홈, 취소는 지난 커피챗으로 가요.',
-			'[후기 작성]은 후기를 쓰기 전까지만 있고, 쓰면 ‘후기 완료’로 바뀌어요.',
+			'[후기 작성]은 후기를 쓰기 전까지만 있고, 쓰면 ‘후기 완료’, 작성 기한이 지나면 ‘기한이 지났어요’로 바뀌어요.',
 		],
 	},
 });
@@ -62,6 +62,7 @@ Default.test('알림 종류별로 가는 곳이 달라요', async ({ canvasEleme
 		'/coffee-chat/my',
 	);
 	await expect(canvas.getByText('수락함')).toBeInTheDocument();
+	await expect(canvas.getByText('기한이 지났어요')).toBeInTheDocument();
 	await expect(canvas.getByRole('link', { name: '후기 작성' })).toHaveAttribute(
 		'href',
 		'/coffee-chat/33/review',
@@ -78,7 +79,7 @@ Default.test(
 	async ({ canvasElement, userEvent }) => {
 		const canvas = within(canvasElement);
 		await userEvent.click(canvas.getByRole('button', { name: '리마인드' }));
-		await expect(canvas.getAllByRole('listitem')).toHaveLength(3);
+		await expect(canvas.getAllByRole('listitem')).toHaveLength(4);
 		await expect(canvas.queryByText('최웹님이 커피챗을 신청했어요')).not.toBeInTheDocument();
 	},
 );
