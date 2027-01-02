@@ -25,20 +25,24 @@ import { DipperCardHeader } from './dipper-card-header';
 export const DipperCardScreen = ({
 	card,
 	source,
+	mode = 'default',
 }: {
 	card: CoffeeChatDipperCard;
 	source: DipperCardSource;
+	/** preview: 내 명함 미리보기 · 앱바 제목을 두고 하단 버튼을 모두 숨겨요. (SEC-03-F07) */
+	mode?: 'default' | 'preview';
 }) => {
 	const { introduction, interests, availableTimes, history } = card;
 	const hasProfile = Boolean(introduction) || interests.length > 0;
 	const hasDetails = Boolean(history) || availableTimes.length > 0;
+	const isPreview = mode === 'preview';
 	const { showRollingPaper, showApply } = getDipperCardCtaButtons(source, card.apply);
-	const hasCta = showRollingPaper || showApply;
+	const hasCta = !isPreview && (showRollingPaper || showApply);
 
 	return (
 		<div className="flex h-dvh flex-col bg-white">
 			<div className="scrollbar-hide flex-1 overflow-auto">
-				<DipperCardHeader {...card} />
+				<DipperCardHeader {...card} appBarTitle={isPreview ? '명함 미리보기' : undefined} />
 				<main
 					className={cn(
 						'relative -mt-6 flex flex-col rounded-t-3xl bg-white',
@@ -77,7 +81,9 @@ export const DipperCardScreen = ({
 					) : null}
 				</main>
 			</div>
-			<DipperCardBottomCta memberId={card.memberId} source={source} apply={card.apply} />
+			{isPreview ? null : (
+				<DipperCardBottomCta memberId={card.memberId} source={source} apply={card.apply} />
+			)}
 		</div>
 	);
 };
