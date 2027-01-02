@@ -30,6 +30,7 @@ import {
 } from '../_lib/my-coffee-chat';
 import { CoffeeChatHeroSection } from './coffee-chat-hero-section';
 import { MyCoffeeChatListItem } from './my-coffee-chat-list-item';
+import { TalkMenuDrinkIllustration } from './talk-menu-drink';
 
 interface MyCoffeeChatScreenProps {
 	overview: MyCoffeeChatOverview;
@@ -158,6 +159,7 @@ const handleSelectUpcoming = (coffeeChatId: number) => {
 /** 신청 · 지난 커피챗 · 예정된 커피챗이 하나도 없을 때 */
 const NoCoffeeChatState = () => (
 	<main className="flex flex-1 flex-col items-center justify-center gap-5 px-4 pb-20 text-center">
+		<TalkMenuDrinkIllustration drink="hot-coffee" size={96} />
 		<div className="flex flex-col gap-1">
 			<p className="text-title2 font-bold text-gray-900">아직 커피챗을 한 적이 없어요</p>
 			<p className="text-body2 font-medium text-gray-500">열어둔 디퍼에게 먼저 신청해보세요.</p>
