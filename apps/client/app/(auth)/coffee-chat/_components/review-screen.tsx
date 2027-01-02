@@ -305,7 +305,10 @@ const ReviewDoneView = ({
 			<p className="text-body1 font-medium text-white/70">
 				{attendance === 'no-show'
 					? '운영진이 확인할게요.'
-					: `${partnerName}님에게 키워드와 한 줄 후기를 남겼어요.`}
+					: attendance === 'attended'
+						? `${partnerName}님에게 키워드와 한 줄 후기를 남겼어요.`
+						: // 이미 남긴 후기를 다시 열었을 때는 무엇을 남겼는지 몰라서 단정하지 않아요.
+							`${partnerName}님과의 커피챗 후기를 남겼어요.`}
 			</p>
 		</main>
 		<div className="relative px-5 pb-[calc(16px+var(--safe-area-inset-bottom))]">

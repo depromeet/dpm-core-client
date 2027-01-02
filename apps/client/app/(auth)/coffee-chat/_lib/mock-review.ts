@@ -23,7 +23,7 @@ export const mockSubmitCoffeeChatReview: SubmitCoffeeChatReview = async () => {
 /**
  * 후기를 남긴 결과를 목 캐시에 반영해요. 커피챗 API가 나오면 쿼리 무효화로 바꿔요.
  * - 내 커피챗 지난 탭: 그 커피챗을 '후기 씀'으로 바꿔요.
- * - 커피챗 상세: 만났다고 남긴 후기면 내 후기를 채워요.
+ * - 커피챗 상세: 만났다고 남긴 후기면 내 후기를 채우고, 노쇼면 접수했다고 보여줘요.
  */
 export const markMockReviewWritten = (
 	overview: MyCoffeeChatOverview,
@@ -53,7 +53,7 @@ export const applyMockReviewToDetail = (
 					review: { keywords: request.keywords, comment: request.comment, writtenAt },
 				},
 			}
-		: detail;
+		: { ...detail, myReview: { status: 'NO_SHOW' } };
 
 /** 이미 후기를 남긴 커피챗이면 완료 화면을 보여줘요. */
 export const getMockReviewTargetStatus = (

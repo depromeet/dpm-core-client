@@ -91,6 +91,12 @@ export const Written = meta.story({
 	parameters: { caseConditions: ['이미 후기를 썼으면 후기 완료 화면을 보여줘요.'] },
 });
 
+Written.test('다시 열면 남긴 내용을 단정하지 않는 문구를 보여줘요', async ({ canvasElement }) => {
+	await expect(
+		within(canvasElement).getByText('이서버님과의 커피챗 후기를 남겼어요.'),
+	).toBeVisible();
+});
+
 Written.test('완료 화면에서 뒤로 가면 커피챗 홈으로 가요', async () => {
 	window.dispatchEvent(new PopStateEvent('popstate'));
 	await waitFor(() => expect(getRouter().replace).toHaveBeenCalledWith('/coffee-chat'));
