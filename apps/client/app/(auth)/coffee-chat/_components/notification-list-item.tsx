@@ -16,10 +16,16 @@ interface NotificationListItemProps {
 	notification: CoffeeChatNotification;
 	now: Date;
 	onRead: (notificationId: number) => void;
+	onSendNudge: (notificationId: number) => void;
 }
 
 /** 알림 한 줄 · 누르면 읽음으로 바꾸고 종류별 화면으로 가요. */
-export const NotificationListItem = ({ notification, now, onRead }: NotificationListItemProps) => {
+export const NotificationListItem = ({
+	notification,
+	now,
+	onRead,
+	onSendNudge,
+}: NotificationListItemProps) => {
 	const badge = getNotificationBadge(notification.kind);
 	const trailing = getNotificationTrailing(notification);
 	const handleRead = () => {
@@ -68,6 +74,19 @@ export const NotificationListItem = ({ notification, now, onRead }: Notification
 					>
 						{trailing.label}
 					</Link>
+				) : null}
+				{trailing?.kind === 'nudge' ? (
+					<button
+						type="button"
+						disabled={trailing.isSent}
+						onClick={() => {
+							handleRead();
+							onSendNudge(notification.notificationId);
+						}}
+						className="relative z-10 mt-1.5 cursor-pointer self-start rounded-full bg-gray-900 px-3 py-1.5 text-body2 font-semibold text-white disabled:cursor-default disabled:bg-gray-100 disabled:text-gray-400"
+					>
+						{trailing.isSent ? '콕 찔렀어요' : '콕 찌르기'}
+					</button>
 				) : null}
 				{trailing?.kind === 'text' ? (
 					<span className="mt-1 text-body2 font-semibold text-gray-400">{trailing.label}</span>

@@ -9,6 +9,11 @@ import { Chip } from '@/components/coffee-chat/chip';
 
 import { COFFEE_CHAT_ROUTES } from '../_lib/coffee-chat-home';
 import {
+	MOCK_NOTIFICATION_NOW,
+	MOCK_NOTIFICATIONS,
+	mockSendNudge,
+} from '../_lib/mock-notification';
+import {
 	type CoffeeChatNotification,
 	filterNotifications,
 	groupNotificationsByDay,
@@ -18,15 +23,31 @@ import {
 } from '../_lib/notification';
 import { NotificationListItem } from './notification-list-item';
 
+/** 알림 페이지 컨테이너 · 서버 API가 나오기 전까지 목 데이터 · 고정 시각 · 목 콕 찌르기로 그려요. */
+export const NotificationPageContent = () => (
+	<NotificationScreen
+		notifications={MOCK_NOTIFICATIONS}
+		now={MOCK_NOTIFICATION_NOW}
+		onSendNudge={mockSendNudge}
+	/>
+);
+
 interface NotificationScreenProps {
 	notifications: CoffeeChatNotification[];
 	/** 상대 시간을 계산하는 기준 시각 (ISO 8601). Storybook에서 고정하려고 받아요. */
 	now: string;
 	/** 알림을 눌렀을 때 읽음 처리 · API가 나오면 mutation으로 바꿔요. */
 	onRead?: (notificationId: number) => void;
+	/** [콕 찌르기] · 실패하면 버튼을 되돌려요. API가 나오면 mutation으로 바꿔요. */
+	onSendNudge?: (notificationId: number) => Promise<void>;
 }
 
-export const NotificationScreen = ({ notifications, now, onRead }: NotificationScreenProps) => {
+export const NotificationScreen = ({
+	notifications,
+	now,
+	onRead,
+	onSendNudge,
+}: NotificationScreenProps) => {
 	const [items, setItems] = useState(notifications);
 	const [filter, setFilter] = useState<NotificationFilter>('all');
 	const nowDate = new Date(now);
@@ -40,6 +61,25 @@ export const NotificationScreen = ({ notifications, now, onRead }: NotificationS
 			),
 		);
 		onRead?.(notificationId);
+	};
+
+	const setNudgeStatus = (notificationId: number, nudgeStatus: 'AVAILABLE' | 'SENT') => {
+		setItems((current) =>
+			current.map((item) =>
+				item.notificationId === notificationId ? { ...item, nudgeStatus } : item,
+			),
+		);
+	};
+
+	// 누르면 바로 '콕 찔렀어요'로 바꾸고, 보내지 못하면 되돌려요.
+	const handleSendNudge = async (notificationId: number) => {
+		setNudgeStatus(notificationId, 'SENT');
+		try {
+			await onSendNudge?.(notificationId);
+		} catch {
+			setNudgeStatus(notificationId, 'AVAILABLE');
+			toast.error('콕 찌르지 못했어요. 잠시 후 다시 시도해 주세요.');
+		}
 	};
 
 	return (
@@ -66,6 +106,7 @@ export const NotificationScreen = ({ notifications, now, onRead }: NotificationS
 							items={groups.today}
 							now={nowDate}
 							onRead={handleRead}
+							onSendNudge={handleSendNudge}
 						/>
 						{groups.today.length > 0 && groups.earlier.length > 0 ? (
 							<div aria-hidden="true" className="h-2 bg-gray-50" />
@@ -75,6 +116,7 @@ export const NotificationScreen = ({ notifications, now, onRead }: NotificationS
 							items={groups.earlier}
 							now={nowDate}
 							onRead={handleRead}
+							onSendNudge={handleSendNudge}
 						/>
 					</>
 				)}
@@ -88,11 +130,13 @@ const NotificationGroup = ({
 	items,
 	now,
 	onRead,
+	onSendNudge,
 }: {
 	label: string;
 	items: CoffeeChatNotification[];
 	now: Date;
 	onRead: (notificationId: number) => void;
+	onSendNudge: (notificationId: number) => void;
 }) => {
 	if (items.length === 0) return null;
 
@@ -106,6 +150,7 @@ const NotificationGroup = ({
 						notification={notification}
 						now={now}
 						onRead={onRead}
+						onSendNudge={onSendNudge}
 					/>
 				))}
 			</ul>
