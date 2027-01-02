@@ -14,6 +14,7 @@ const createMockNotification = (
 	direction: 'RECEIVED',
 	isRead: true,
 	resolution: null,
+	nudgeStatus: null,
 	hasWrittenReview: false,
 	...overrides,
 });
@@ -34,6 +35,34 @@ export const MOCK_NOTIFICATIONS: CoffeeChatNotification[] = [
 		createdAt: '2026-12-10T14:50:00+09:00',
 		isRead: false,
 		partner: { memberId: 1102, name: '이서버', part: 'SERVER', teamNumber: 6 },
+	}),
+	createMockNotification(9, {
+		kind: 'NO_RESPONSE',
+		direction: 'SENT',
+		title: '김서버님이 아직 응답이 없어요',
+		body: '콕 찔러서 한 번 더 알려볼까요?',
+		createdAt: '2026-12-10T13:00:00+09:00',
+		nudgeStatus: 'AVAILABLE',
+		coffeeChatId: 33,
+		partner: { memberId: 1033, name: '김서버', part: 'SERVER', teamNumber: 1 },
+	}),
+	createMockNotification(10, {
+		kind: 'NUDGE_RECEIVED',
+		title: '정아이님이 리마인드를 보냈어요',
+		body: '커피챗 신청에 답해주세요',
+		createdAt: '2026-12-10T12:00:00+09:00',
+		isRead: false,
+		coffeeChatId: 32,
+		partner: { memberId: 1032, name: '정아이', part: 'IOS', teamNumber: 4 },
+	}),
+	createMockNotification(11, {
+		kind: 'COUNTER_PROPOSED',
+		direction: 'SENT',
+		title: '한아이님이 다른 시간을 제안했어요',
+		body: '제안한 시간을 확인해보세요',
+		createdAt: '2026-12-10T11:00:00+09:00',
+		coffeeChatId: 34,
+		partner: { memberId: 1034, name: '한아이', part: 'ANDROID', teamNumber: 5 },
 	}),
 	createMockNotification(3, {
 		kind: 'REVIEW_REQUEST',
@@ -81,4 +110,25 @@ export const MOCK_NOTIFICATIONS: CoffeeChatNotification[] = [
 		hasWrittenReview: true,
 		partner: { memberId: 1108, name: '김디자', part: 'DESIGN', teamNumber: 3 },
 	}),
+	createMockNotification(12, {
+		kind: 'RESPONSE_REMINDER',
+		title: '최웹님이 답을 기다리고 있어요',
+		body: '신청한 지 2일이 지났어요',
+		createdAt: '2026-12-02T10:00:00+09:00',
+		resolution: 'ACCEPTED',
+		partner: { memberId: 1112, name: '최웹', part: 'WEB', teamNumber: 2 },
+	}),
+	createMockNotification(13, {
+		kind: 'CANCELED',
+		direction: 'RECEIVED',
+		title: '이서버님이 커피챗을 취소했어요',
+		body: '다른 커피챗을 찾아볼까요?',
+		createdAt: '2026-12-01T09:00:00+09:00',
+		partner: { memberId: 1113, name: '이서버', part: 'SERVER', teamNumber: 6 },
+	}),
 ];
+
+/** 콕 찌르기 · 서버 API가 나오기 전까지 목 응답이에요. */
+export const mockSendNudge = async (_notificationId: number) => {
+	await new Promise((resolve) => setTimeout(resolve, 300));
+};
