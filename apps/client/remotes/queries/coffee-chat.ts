@@ -39,9 +39,10 @@ export const fetchOpenDippers: FetchOpenDippers = mockFetchOpenDippers;
  */
 export const getCoffeeChatOverviewQuery = queryOptions({
 	queryKey: coffeeChatQueryKeys.overview(),
+	queryFn: () => Promise.resolve(MOCK_RECEIVED_OVERVIEW),
 	initialData: MOCK_RECEIVED_OVERVIEW,
 	// 목 데이터라 다시 불러오지 않고, 화면을 떠나도 응답한 결과를 지우지 않아요.
-	enabled: false,
+	staleTime: Infinity,
 	gcTime: Infinity,
 });
 
