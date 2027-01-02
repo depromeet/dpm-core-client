@@ -150,3 +150,22 @@ WithoutReviewSummary.test(
 		await expect(canvas.getByRole('list', { name: '받은 키워드' })).toBeVisible();
 	},
 );
+
+export const MyCardPreview = meta.story({
+	name: '내 명함 미리보기',
+	args: { card: MOCK_DIPPER_CARD, mode: 'preview' },
+	parameters: {
+		nextjs: { navigation: { pathname: '/coffee-chat/settings/preview' } },
+		caseConditions: [
+			'커피챗 설정의 [내 명함 미리보기]로 들어와요. 다른 디퍼에게 보이는 명함과 같은 화면이에요.',
+			'앱바 제목은 ‘명함 미리보기’이고, 신청 · 롤링페이퍼 버튼은 보여주지 않아요.',
+		],
+	},
+});
+
+MyCardPreview.test('앱바 제목이 보이고 하단 버튼이 없어요', async ({ canvasElement }) => {
+	const canvas = within(canvasElement);
+	await expect(canvas.getByText('명함 미리보기')).toBeVisible();
+	await expect(canvas.queryByRole('button', { name: '커피챗 신청하기' })).toBeNull();
+	await expect(canvas.queryByText('롤링페이퍼 쓰기')).toBeNull();
+});

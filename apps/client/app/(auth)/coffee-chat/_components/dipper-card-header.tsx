@@ -13,10 +13,14 @@ import { DipperLinkBadge } from './dipper-link-badge';
 type DipperCardHeaderProps = Pick<
 	CoffeeChatDipperCard,
 	'name' | 'part' | 'cohort' | 'teamNumber' | 'company' | 'links'
->;
+> & {
+	/** 명함 미리보기처럼 앱바에 제목을 둘 때 */
+	appBarTitle?: string;
+};
 
 /** 네이비 배경의 명함 머리 · 파트 심볼 · 이름 · 파트 배지 · 회사와 기수 팀 · 링크 배지 */
 export const DipperCardHeader = ({
+	appBarTitle,
 	name,
 	part,
 	cohort,
@@ -41,8 +45,13 @@ export const DipperCardHeader = ({
 				className="bg-coffeechat-glow-blue absolute top-40 -left-[60px] size-[240px]"
 			/>
 			<div className="relative">
-				<div className="flex h-12 items-center px-4">
+				<div className="relative flex h-12 items-center px-4">
 					<BackButton />
+					{appBarTitle ? (
+						<p className="absolute left-1/2 -translate-x-1/2 text-body1 font-bold text-white">
+							{appBarTitle}
+						</p>
+					) : null}
 				</div>
 				<div className="mt-[5px] flex flex-col gap-4 px-5">
 					<div className="flex items-center gap-3">
