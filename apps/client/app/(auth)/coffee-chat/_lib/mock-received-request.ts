@@ -79,6 +79,10 @@ export const getMockReceivedRequest = (coffeeChatId: number) => {
 			part: listed.partner.part,
 			teamNumber: listed.partner.teamNumber,
 		},
+		proposals: [
+			{ date: listed.scheduledAt.slice(0, 10), time: listed.scheduledAt.slice(11, 16) },
+			base.proposals[1],
+		],
 		canCounterPropose: listed.status !== 'COUNTER_PROPOSED',
 	});
 };

@@ -3,11 +3,13 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { ChevronLeft, toast } from '@dpm-core/shared';
 import { cn } from '@dpm-core/utils/cn';
 
 import { Chip } from '@/components/coffee-chat/chip';
 import { ChevronDownSmallIcon } from '@/components/coffee-chat/icons';
+import { getCoffeeChatOverviewQuery } from '@/remotes/queries/coffee-chat';
 
 import { COFFEE_CHAT_ROUTES } from '../_lib/coffee-chat-home';
 import {
@@ -32,6 +34,12 @@ interface MyCoffeeChatScreenProps {
 	initialTab?: MyCoffeeChatTab;
 	initialDirection?: MyCoffeeChatDirectionFilter;
 }
+
+/** 내 커피챗 페이지 컨테이너 · 받은 신청에 응답한 결과가 바로 보이도록 커피챗 캐시를 읽어요. */
+export const MyCoffeeChatPageContent = (props: Omit<MyCoffeeChatScreenProps, 'overview'>) => {
+	const { data } = useQuery(getCoffeeChatOverviewQuery);
+	return <MyCoffeeChatScreen {...props} overview={data} />;
+};
 
 export const MyCoffeeChatScreen = ({
 	overview,

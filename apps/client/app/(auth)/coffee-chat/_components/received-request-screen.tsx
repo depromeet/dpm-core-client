@@ -1,19 +1,27 @@
 'use client';
 
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { notFound, useRouter } from 'next/navigation';
 import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ChevronLeft, toast } from '@dpm-core/shared';
 import { cn } from '@dpm-core/utils/cn';
 
 import { ClockIcon, MapPinIcon } from '@/components/coffee-chat/icons';
 import { PartSymbol } from '@/components/coffee-chat/part-symbol';
+import { getCoffeeChatOverviewQuery } from '@/remotes/queries/coffee-chat';
 
 import { type CoffeeChatScheduleSelection, formatScheduleDate } from '../_lib/apply-schedule';
 import { COFFEE_CHAT_ROUTES } from '../_lib/coffee-chat-home';
 import { parseDipperLink } from '../_lib/dipper-card';
 import { formatPartLabel } from '../_lib/format';
 import { mockAcceptRequest, mockRejectRequest } from '../_lib/mock-received-request';
+import {
+	assertCanRespondToMockRequest,
+	getMockReceivedRequestStatus,
+	type MockRequestResponse,
+	respondToMockRequest,
+} from '../_lib/mock-response-flow';
 import {
 	type AcceptCoffeeChatRequest,
 	type CoffeeChatApplicant,
@@ -26,9 +34,46 @@ import { IceLatteBackdrop, ReceiptTornEdge } from './ice-latte-backdrop';
 import { RejectRequestSheet, type RejectRequestSelection } from './reject-request-sheet';
 
 const STATUS_MESSAGES = {
+	CONFIRMED: '이미 수락한 신청이에요',
+	REJECTED: '이미 거절한 신청이에요',
 	EXPIRED: '만료된 신청이에요',
 	CANCELED: '취소된 신청이에요',
 } as const;
+
+/**
+ * 받은 신청 페이지 컨테이너예요. 서버 API가 나오기 전까지 목 캐시에서 신청 상태를 읽고,
+ * 응답 결과를 같은 캐시에 남겨 커피챗 홈과 내 커피챗 목록에 바로 반영해요.
+ */
+export const ReceivedRequestPageContent = ({ request }: { request: CoffeeChatReceivedRequest }) => {
+	const queryClient = useQueryClient();
+	const { data: overview } = useQuery(getCoffeeChatOverviewQuery);
+	const status = getMockReceivedRequestStatus(overview, request);
+	if (status === null) notFound();
+
+	const respond = async (send: () => Promise<void>, response: MockRequestResponse) => {
+		// 다른 화면에서 이미 응답했다면 서버를 다시 부르지 않아요.
+		const latest = queryClient.getQueryData(getCoffeeChatOverviewQuery.queryKey) ?? overview;
+		assertCanRespondToMockRequest(latest, request.coffeeChatId);
+		await send();
+		queryClient.setQueryData(getCoffeeChatOverviewQuery.queryKey, (current) =>
+			respondToMockRequest(current ?? latest, request.coffeeChatId, response),
+		);
+	};
+
+	return (
+		<ReceivedRequestScreen
+			request={{ ...request, status }}
+			onAccept={(params) =>
+				respond(() => mockAcceptRequest(params), {
+					status: 'CONFIRMED',
+					selection: params.selection,
+					place: request.place,
+				})
+			}
+			onReject={(params) => respond(() => mockRejectRequest(params), { status: 'REJECTED' })}
+		/>
+	);
+};
 
 interface ReceivedRequestScreenProps {
 	request: CoffeeChatReceivedRequest;
@@ -56,7 +101,7 @@ export const ReceivedRequestScreen = ({
 	const remaining = useRemainingTime(request.respondBy);
 
 	const isExpired = request.status === 'EXPIRED' || remaining === 0;
-	const closedStatus = request.status === 'CANCELED' ? 'CANCELED' : isExpired ? 'EXPIRED' : null;
+	const closedStatus = request.status !== 'PENDING' ? request.status : isExpired ? 'EXPIRED' : null;
 	const canRespond = closedStatus === null;
 
 	const handleAccept = async () => {
