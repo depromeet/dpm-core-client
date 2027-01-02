@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
-import { ReceivedRequestScreen } from '../../_components/received-request-screen';
+import { ReceivedRequestPageContent } from '../../_components/received-request-screen';
 import { getMockReceivedRequest } from '../../_lib/mock-received-request';
 
 export const metadata: Metadata = {
@@ -18,5 +18,5 @@ export default async function ReceivedRequestPage({
 	if (!Number.isInteger(parsedCoffeeChatId) || parsedCoffeeChatId <= 0) notFound();
 
 	// 서버 API가 나오기 전까지 목 데이터로 그려요.
-	return <ReceivedRequestScreen request={getMockReceivedRequest(parsedCoffeeChatId)} />;
+	return <ReceivedRequestPageContent request={getMockReceivedRequest(parsedCoffeeChatId)} />;
 }
