@@ -25,7 +25,12 @@ export interface CoffeeChatApplicant {
  * - EXPIRED: 답장 기한이 지남
  * - CANCELED: 신청자가 신청을 취소함
  */
-export type CoffeeChatReceivedRequestStatus = 'PENDING' | 'EXPIRED' | 'CANCELED';
+export type CoffeeChatReceivedRequestStatus =
+	| 'PENDING'
+	| 'EXPIRED'
+	| 'CANCELED'
+	| 'CONFIRMED'
+	| 'REJECTED';
 
 export interface CoffeeChatReceivedRequest {
 	coffeeChatId: number;

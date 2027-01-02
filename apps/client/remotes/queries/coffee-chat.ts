@@ -7,10 +7,10 @@ import {
 } from '@/app/(auth)/coffee-chat/_lib/coffee-chat-home';
 import {
 	MOCK_COFFEE_CHAT_EVENT_BANNERS,
-	MOCK_COFFEE_CHAT_HOME_SUMMARY,
 	mockFetchOpenDippers,
 } from '@/app/(auth)/coffee-chat/_lib/mock-coffee-chat-home';
 import { getMockDipperCard } from '@/app/(auth)/coffee-chat/_lib/mock-dipper-card';
+import { MOCK_RECEIVED_OVERVIEW } from '@/app/(auth)/coffee-chat/_lib/mock-response-flow';
 
 /**
  * 커피챗 API는 아직 서버에 없어서 목 응답을 돌려줘요.
@@ -21,7 +21,7 @@ const COFFEE_CHAT_QUERY_KEY = ['coffee-chat'] as const;
 
 export const coffeeChatQueryKeys = {
 	all: COFFEE_CHAT_QUERY_KEY,
-	homeSummary: () => [...COFFEE_CHAT_QUERY_KEY, 'home-summary'] as const,
+	overview: () => [...COFFEE_CHAT_QUERY_KEY, 'overview'] as const,
 	eventBanners: () => [...COFFEE_CHAT_QUERY_KEY, 'event-banners'] as const,
 	openDippers: (part: CoffeeChatDipperPart) =>
 		[...COFFEE_CHAT_QUERY_KEY, 'open-dippers', part] as const,
@@ -30,9 +30,16 @@ export const coffeeChatQueryKeys = {
 
 export const fetchOpenDippers: FetchOpenDippers = mockFetchOpenDippers;
 
-export const getCoffeeChatHomeSummaryQuery = queryOptions({
-	queryKey: coffeeChatQueryKeys.homeSummary(),
-	queryFn: () => Promise.resolve(MOCK_COFFEE_CHAT_HOME_SUMMARY),
+/**
+ * 내 커피챗 목록 · 홈 상단 카드 · 받은 신청이 함께 보는 데이터예요.
+ * 서버가 없어서 목 데이터를 캐시에만 두고, 받은 신청에 응답하면 캐시를 고쳐 화면끼리 맞춰요.
+ */
+export const getCoffeeChatOverviewQuery = queryOptions({
+	queryKey: coffeeChatQueryKeys.overview(),
+	initialData: MOCK_RECEIVED_OVERVIEW,
+	// 목 데이터라 다시 불러오지 않고, 화면을 떠나도 응답한 결과를 지우지 않아요.
+	enabled: false,
+	gcTime: Infinity,
 });
 
 export const getCoffeeChatEventBannersQuery = queryOptions({
