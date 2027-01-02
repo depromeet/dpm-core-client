@@ -57,6 +57,12 @@ export const CoffeeChatHistoryDetailScreen = ({ detail }: { detail: CoffeeChatHi
 							</div>
 						) : null}
 						{myReview.status === 'EXPIRED' ? <NoticeCard title="후기를 남기지 않았어요" /> : null}
+						{myReview.status === 'NO_SHOW' ? (
+							<NoticeCard
+								title="상대가 오지 않았다고 알렸어요"
+								description="운영진이 확인할게요."
+							/>
+						) : null}
 					</DetailSection>
 					<DetailSection title={`${partner.name}님이 남긴 후기`}>
 						{partnerReview.status === 'WRITTEN' ? (

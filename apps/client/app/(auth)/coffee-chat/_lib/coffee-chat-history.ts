@@ -16,11 +16,13 @@ export interface CoffeeChatReview {
  * - WRITTEN: 키워드와 한 줄 후기를 읽기 전용으로 보여줘요. 남긴 뒤엔 수정할 수 없어요.
  * - PENDING: 만남 다음 날부터 2일 동안 [후기 작성]을 보여줘요.
  * - EXPIRED: 기한이 지나 버튼 없이 안내만 보여줘요.
+ * - NO_SHOW: '상대가 오지 않았어요'로 접수했어요. 운영진이 확인해요.
  */
 export type MyCoffeeChatReviewState =
 	| { status: 'WRITTEN'; review: CoffeeChatReview }
 	| { status: 'PENDING' }
-	| { status: 'EXPIRED' };
+	| { status: 'EXPIRED' }
+	| { status: 'NO_SHOW' };
 
 /**
  * 상대가 남긴 후기 (Figma 커피챗 상세 · 케이스 6~8)

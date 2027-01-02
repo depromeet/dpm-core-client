@@ -48,6 +48,8 @@ export interface CoffeeChatNotification {
 	nudgeStatus: CoffeeChatNudgeStatus | null;
 	/** 후기 요청 알림 · 후기를 썼는지 */
 	hasWrittenReview: boolean;
+	/** 후기 요청 알림 · 작성 기한(만남 다음 날부터 2일)이 지났는지 */
+	isReviewExpired: boolean;
 }
 
 type NotificationCategory = 'request' | 'result' | 'negative' | 'reminder' | 'review';
@@ -145,8 +147,9 @@ export const getNotificationTrailing = (
 		return null;
 	}
 	if (notification.kind === 'REVIEW_REQUEST' || notification.kind === 'REVIEW_REMINDER') {
-		return notification.hasWrittenReview
-			? { kind: 'text', label: '후기 완료' }
+		if (notification.hasWrittenReview) return { kind: 'text', label: '후기 완료' };
+		return notification.isReviewExpired
+			? { kind: 'text', label: '기한이 지났어요' }
 			: {
 					kind: 'action',
 					label: '후기 작성',

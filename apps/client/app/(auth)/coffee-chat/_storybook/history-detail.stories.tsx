@@ -110,3 +110,19 @@ export const KeywordsOnly = meta.story({
 	},
 	parameters: { caseConditions: ['한 줄 후기는 선택이라, 없으면 키워드와 작성일만 보여줘요.'] },
 });
+
+export const NoShowReported = meta.story({
+	name: '상대가 오지 않았다고 알림',
+	args: { detail: createMockHistoryDetail(41, { myReview: { status: 'NO_SHOW' } }) },
+	parameters: {
+		caseConditions: [
+			'‘상대가 오지 않았어요’로 접수했으면 [후기 작성] 없이 운영진 확인 안내를 보여줘요.',
+		],
+	},
+});
+
+NoShowReported.test('노쇼로 접수하면 후기 작성 버튼이 없어요', async ({ canvasElement }) => {
+	const canvas = within(canvasElement);
+	await expect(canvas.getByText('상대가 오지 않았다고 알렸어요')).toBeVisible();
+	await expect(canvas.queryByRole('link', { name: '후기 작성' })).toBeNull();
+});

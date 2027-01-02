@@ -16,6 +16,7 @@ const createMockNotification = (
 	resolution: null,
 	nudgeStatus: null,
 	hasWrittenReview: false,
+	isReviewExpired: false,
 	...overrides,
 });
 
@@ -109,6 +110,16 @@ export const MOCK_NOTIFICATIONS: CoffeeChatNotification[] = [
 		createdAt: '2026-12-03T10:00:00+09:00',
 		hasWrittenReview: true,
 		partner: { memberId: 1108, name: '김디자', part: 'DESIGN', teamNumber: 3 },
+	}),
+	createMockNotification(14, {
+		kind: 'REVIEW_REQUEST',
+		title: '박서버님과의 커피챗은 어땠나요?',
+		body: '짧게 후기를 남겨주세요',
+		createdAt: '2026-12-02T12:00:00+09:00',
+		isReviewExpired: true,
+		// 다른 목 커피챗과 겹치지 않는 번호예요.
+		coffeeChatId: 48,
+		partner: { memberId: 1114, name: '박서버', part: 'SERVER', teamNumber: 2 },
 	}),
 	createMockNotification(12, {
 		kind: 'RESPONSE_REMINDER',
