@@ -55,11 +55,19 @@ export const applyMockReviewToDetail = (
 			}
 		: { ...detail, myReview: { status: 'NO_SHOW' } };
 
-/** 이미 후기를 남긴 커피챗이면 완료 화면을 보여줘요. */
-export const getMockReviewTargetStatus = (
+/**
+ * 내 커피챗 히스토리에 있는 커피챗이면 그 상대와 후기 상태로 맞춰요.
+ * 이미 후기를 남긴 커피챗이면 완료 화면을 보여줘요.
+ */
+export const resolveMockReviewTarget = (
 	overview: MyCoffeeChatOverview,
 	target: CoffeeChatReviewTarget,
-): CoffeeChatReviewTarget['status'] => {
+): CoffeeChatReviewTarget => {
 	const listed = overview.history.find((item) => item.coffeeChatId === target.coffeeChatId);
-	return listed?.hasWrittenReview ? 'WRITTEN' : target.status;
+	if (!listed) return target;
+	return {
+		...target,
+		partner: listed.partner,
+		status: listed.hasWrittenReview ? 'WRITTEN' : target.status,
+	};
 };

@@ -22,7 +22,7 @@ import {
 import { getMockHistoryDetail } from '../_lib/mock-coffee-chat-history';
 import {
 	applyMockReviewToDetail,
-	getMockReviewTargetStatus,
+	resolveMockReviewTarget,
 	markMockReviewWritten,
 	mockSubmitCoffeeChatReview,
 } from '../_lib/mock-review';
@@ -58,7 +58,7 @@ export const ReviewPageContent = ({ target }: { target: CoffeeChatReviewTarget }
 
 	return (
 		<ReviewScreen
-			target={{ ...target, status: getMockReviewTargetStatus(overview, target) }}
+			target={resolveMockReviewTarget(overview, target)}
 			onSubmitted={handleSubmitted}
 		/>
 	);
