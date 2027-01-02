@@ -1,4 +1,8 @@
-import type { CoffeeChatPartner, UpcomingCoffeeChat } from './coffee-chat-home';
+import {
+	COFFEE_CHAT_ROUTES,
+	type CoffeeChatPartner,
+	type UpcomingCoffeeChat,
+} from './coffee-chat-home';
 
 export const MY_COFFEE_CHAT_TABS = ['requests', 'history'] as const;
 export type MyCoffeeChatTab = (typeof MY_COFFEE_CHAT_TABS)[number];
@@ -188,6 +192,41 @@ export const formatMyCoffeeChatSchedule = (coffeeChat: MyCoffeeChat) => {
 	);
 	const base = `${parts.month}/${parts.day} (${parts.weekday}) ${parts.hour}:${parts.minute}`;
 	return coffeeChat.otherProposalCount > 0 ? `${base} 외 ${coffeeChat.otherProposalCount}` : base;
+};
+
+/** 칩을 골랐는데 해당하는 신청이 없을 때 문구 */
+export const EMPTY_DIRECTION_MESSAGES = {
+	all: '진행 중인 커피챗이 없어요',
+	received: '받은 신청이 없어요',
+	sent: '보낸 신청이 없어요',
+} as const satisfies Record<MyCoffeeChatDirectionFilter, string>;
+
+/** 신청 · 지난 커피챗 · 예정된 커피챗이 하나도 없으면 빈 화면을 보여줘요. */
+export const isMyCoffeeChatEmpty = (overview: MyCoffeeChatOverview) =>
+	overview.upcoming.length === 0 && overview.requests.length === 0 && overview.history.length === 0;
+
+/**
+ * 줄을 눌렀을 때 가는 곳이에요. 오른쪽 버튼은 따로 동작해요.
+ * - 확정 · 당일: 위쪽 예정된 커피챗 카드로 옮겨요.
+ * - 만난 커피챗(후기 전 · 후기 씀): 커피챗 상세로 가요.
+ * - 그 밖의 상태는 줄 전체에 이동이 없어요.
+ */
+export type MyCoffeeChatRowLink = { kind: 'upcoming' } | { kind: 'detail'; href: string } | null;
+
+export const getMyCoffeeChatRowLink = (
+	coffeeChat: MyCoffeeChat,
+	state: MyCoffeeChatRowState,
+): MyCoffeeChatRowLink => {
+	switch (state) {
+		case 'CONFIRMED':
+		case 'TODAY':
+			return { kind: 'upcoming' };
+		case 'REVIEW_NEEDED':
+		case 'REVIEW_WRITTEN':
+			return { kind: 'detail', href: COFFEE_CHAT_ROUTES.historyDetail(coffeeChat.coffeeChatId) };
+		default:
+			return null;
+	}
 };
 
 export const parseMyCoffeeChatTab = (value: string | undefined): MyCoffeeChatTab =>

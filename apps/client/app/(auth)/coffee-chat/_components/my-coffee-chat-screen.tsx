@@ -14,9 +14,11 @@ import { getCoffeeChatOverviewQuery } from '@/remotes/queries/coffee-chat';
 import { COFFEE_CHAT_ROUTES } from '../_lib/coffee-chat-home';
 import {
 	DIMMED_ROW_STATES,
+	EMPTY_DIRECTION_MESSAGES,
 	filterByDirection,
 	getMyCoffeeChatRowState,
 	groupByMonth,
+	isMyCoffeeChatEmpty,
 	MY_COFFEE_CHAT_DIRECTION_FILTER_LABELS,
 	MY_COFFEE_CHAT_DIRECTION_FILTERS,
 	MY_COFFEE_CHAT_TAB_LABELS,
@@ -79,67 +81,95 @@ export const MyCoffeeChatScreen = ({
 	return (
 		<div className="flex min-h-dvh flex-col bg-white">
 			<MyCoffeeChatAppBar />
-			<main className="flex flex-1 flex-col pb-10">
-				{overview.upcoming.length > 0 ? (
-					<section aria-labelledby="my-coffee-chat-upcoming" className="pt-2 pb-5">
-						<h2
-							id="my-coffee-chat-upcoming"
-							className="px-4 pb-3 text-title2 font-bold text-gray-900"
-						>
-							예정된 커피챗 <span className="text-[#5E83FE]">{overview.upcoming.length}</span>
-						</h2>
-						<div className="px-4">
-							<CoffeeChatHeroSection
-								heroCard={{ case: 'UPCOMING', coffeeChats: overview.upcoming }}
-							/>
-						</div>
-					</section>
-				) : null}
-				<div className="h-2 bg-gray-50" aria-hidden="true" />
-				<div role="tablist" aria-label="내 커피챗 목록" className="flex px-4 pt-2">
-					{MY_COFFEE_CHAT_TABS.map((item) => {
-						const isSelected = item === tab;
-						return (
-							<button
-								key={item}
-								type="button"
-								role="tab"
-								id={`my-coffee-chat-tab-${item}`}
-								aria-selected={isSelected}
-								aria-controls={`my-coffee-chat-panel-${item}`}
-								onClick={() => handleSelectTab(item)}
-								className={cn(
-									'flex-1 cursor-pointer border-b-2 py-3 text-body1 transition-colors',
-									isSelected
-										? 'border-gray-900 font-bold text-gray-900'
-										: 'border-gray-100 font-medium text-gray-400',
-								)}
+			{isMyCoffeeChatEmpty(overview) ? (
+				<NoCoffeeChatState />
+			) : (
+				<main className="flex flex-1 flex-col pb-10">
+					{overview.upcoming.length > 0 ? (
+						<section aria-labelledby="my-coffee-chat-upcoming" className="pt-2 pb-5">
+							<h2
+								id="my-coffee-chat-upcoming"
+								className="px-4 pb-3 text-title2 font-bold text-gray-900"
 							>
-								{MY_COFFEE_CHAT_TAB_LABELS[item]} {counts[item]}
-							</button>
-						);
-					})}
-				</div>
-				<div
-					role="tabpanel"
-					id={`my-coffee-chat-panel-${tab}`}
-					aria-labelledby={`my-coffee-chat-tab-${tab}`}
-					className="flex flex-1 flex-col px-4 pt-4"
-				>
-					{tab === 'requests' ? (
-						<RequestsPanel
-							coffeeChats={overview.requests}
-							direction={direction}
-							onSelectDirection={handleSelectDirection}
-						/>
-					) : (
-						<HistoryPanel overview={overview} />
-					)}
-				</div>
-			</main>
+								예정된 커피챗 <span className="text-[#5E83FE]">{overview.upcoming.length}</span>
+							</h2>
+							<div className="px-4">
+								<CoffeeChatHeroSection
+									heroCard={{ case: 'UPCOMING', coffeeChats: overview.upcoming }}
+								/>
+							</div>
+						</section>
+					) : null}
+					<div className="h-2 bg-gray-50" aria-hidden="true" />
+					<div role="tablist" aria-label="내 커피챗 목록" className="flex px-4 pt-2">
+						{MY_COFFEE_CHAT_TABS.map((item) => {
+							const isSelected = item === tab;
+							return (
+								<button
+									key={item}
+									type="button"
+									role="tab"
+									id={`my-coffee-chat-tab-${item}`}
+									aria-selected={isSelected}
+									aria-controls={`my-coffee-chat-panel-${item}`}
+									onClick={() => handleSelectTab(item)}
+									className={cn(
+										'flex-1 cursor-pointer border-b-2 py-3 text-body1 transition-colors',
+										isSelected
+											? 'border-gray-900 font-bold text-gray-900'
+											: 'border-gray-100 font-medium text-gray-400',
+									)}
+								>
+									{MY_COFFEE_CHAT_TAB_LABELS[item]} {counts[item]}
+								</button>
+							);
+						})}
+					</div>
+					<div
+						role="tabpanel"
+						id={`my-coffee-chat-panel-${tab}`}
+						aria-labelledby={`my-coffee-chat-tab-${tab}`}
+						className="flex flex-1 flex-col px-4 pt-4"
+					>
+						{tab === 'requests' ? (
+							<RequestsPanel
+								coffeeChats={overview.requests}
+								direction={direction}
+								onSelectDirection={handleSelectDirection}
+								onSelectUpcoming={handleSelectUpcoming}
+							/>
+						) : (
+							<HistoryPanel overview={overview} />
+						)}
+					</div>
+				</main>
+			)}
 		</div>
 	);
 };
+
+/** 예정된 커피챗 카드로 옮겨요. 여러 장이면 가로로 넘겨 그 카드를 보여줘요. */
+const handleSelectUpcoming = (coffeeChatId: number) => {
+	document
+		.querySelector(`[data-coffee-chat-id="${coffeeChatId}"]`)
+		?.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'start' });
+};
+
+/** 신청 · 지난 커피챗 · 예정된 커피챗이 하나도 없을 때 */
+const NoCoffeeChatState = () => (
+	<main className="flex flex-1 flex-col items-center justify-center gap-5 px-4 pb-20 text-center">
+		<div className="flex flex-col gap-1">
+			<p className="text-title2 font-bold text-gray-900">아직 커피챗을 한 적이 없어요</p>
+			<p className="text-body2 font-medium text-gray-500">열어둔 디퍼에게 먼저 신청해보세요.</p>
+		</div>
+		<Link
+			href={COFFEE_CHAT_ROUTES.home}
+			className="rounded-lg bg-gray-900 px-5 py-3 text-body1 font-semibold text-white"
+		>
+			디퍼 찾아보기
+		</Link>
+	</main>
+);
 
 const MyCoffeeChatAppBar = () => {
 	const router = useRouter();
@@ -196,10 +226,12 @@ const RequestsPanel = ({
 	coffeeChats,
 	direction,
 	onSelectDirection,
+	onSelectUpcoming,
 }: {
 	coffeeChats: MyCoffeeChat[];
 	direction: MyCoffeeChatDirectionFilter;
 	onSelectDirection: (direction: MyCoffeeChatDirectionFilter) => void;
+	onSelectUpcoming: (coffeeChatId: number) => void;
 }) => {
 	const filtered = filterByDirection(coffeeChats, direction);
 
@@ -222,11 +254,15 @@ const RequestsPanel = ({
 			{filtered.length > 0 ? (
 				<ul className="flex flex-col gap-2">
 					{filtered.map((coffeeChat) => (
-						<MyCoffeeChatListItem key={coffeeChat.coffeeChatId} coffeeChat={coffeeChat} />
+						<MyCoffeeChatListItem
+							key={coffeeChat.coffeeChatId}
+							coffeeChat={coffeeChat}
+							onSelectUpcoming={onSelectUpcoming}
+						/>
 					))}
 				</ul>
 			) : (
-				<EmptyState message="아직 주고받은 커피챗 신청이 없어요" />
+				<EmptyState message={EMPTY_DIRECTION_MESSAGES[direction]} />
 			)}
 		</>
 	);

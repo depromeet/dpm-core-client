@@ -37,7 +37,13 @@ const UpcomingCoffeeChatCarousel = ({ coffeeChats }: { coffeeChats: UpcomingCoff
 	const [activeIndex, setActiveIndex] = useState(0);
 
 	if (coffeeChats.length === 0) return null;
-	if (coffeeChats.length === 1) return <UpcomingHeroCard coffeeChat={coffeeChats[0]} />;
+	if (coffeeChats.length === 1) {
+		return (
+			<div data-coffee-chat-id={coffeeChats[0].coffeeChatId}>
+				<UpcomingHeroCard coffeeChat={coffeeChats[0]} />
+			</div>
+		);
+	}
 
 	const handleScroll = (event: UIEvent<HTMLUListElement>) => {
 		const { scrollLeft, scrollWidth, clientWidth } = event.currentTarget;
@@ -61,6 +67,7 @@ const UpcomingCoffeeChatCarousel = ({ coffeeChats }: { coffeeChats: UpcomingCoff
 						key={coffeeChat.coffeeChatId}
 						aria-label={`${coffeeChats.length}개 중 ${index + 1}번째`}
 						aria-current={index === activeIndex ? 'true' : undefined}
+						data-coffee-chat-id={coffeeChat.coffeeChatId}
 						className="w-full shrink-0 snap-start"
 					>
 						<UpcomingHeroCard coffeeChat={coffeeChat} />

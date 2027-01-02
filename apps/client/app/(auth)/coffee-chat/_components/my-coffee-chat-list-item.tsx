@@ -10,19 +10,52 @@ import { formatPartLabel } from '../_lib/format';
 import {
 	DIMMED_ROW_STATES,
 	formatMyCoffeeChatSchedule,
+	getMyCoffeeChatRowLink,
 	getMyCoffeeChatRowState,
 	MY_COFFEE_CHAT_ROW_TRAILINGS,
 	type MyCoffeeChat,
 	type MyCoffeeChatRowState,
 } from '../_lib/my-coffee-chat';
 
-/** 내 커피챗 목록 한 줄 · 상태별 오른쪽 버튼 · 문구는 `MY_COFFEE_CHAT_ROW_TRAILINGS`에서 정해요. */
-export const MyCoffeeChatListItem = ({ coffeeChat }: { coffeeChat: MyCoffeeChat }) => {
+interface MyCoffeeChatListItemProps {
+	coffeeChat: MyCoffeeChat;
+	/** 확정 · 당일 줄을 누르면 위쪽 예정된 커피챗 카드로 옮겨요. */
+	onSelectUpcoming?: (coffeeChatId: number) => void;
+}
+
+/**
+ * 내 커피챗 목록 한 줄 · 상태별 오른쪽 버튼 · 문구는 `MY_COFFEE_CHAT_ROW_TRAILINGS`에서 정해요.
+ * 줄 전체를 누르는 동작은 `getMyCoffeeChatRowLink`에서 정하고, 오른쪽 버튼은 그 위에 따로 눌려요.
+ */
+export const MyCoffeeChatListItem = ({
+	coffeeChat,
+	onSelectUpcoming,
+}: MyCoffeeChatListItemProps) => {
 	const state = getMyCoffeeChatRowState(coffeeChat);
 	const isDimmed = DIMMED_ROW_STATES.has(state);
+	const rowLink = getMyCoffeeChatRowLink(coffeeChat, state);
+	const { name } = coffeeChat.partner;
 
 	return (
-		<li data-state={state} className="flex items-center gap-3 rounded-xl bg-gray-50 py-3 pr-3 pl-4">
+		<li
+			data-state={state}
+			className="relative flex items-center gap-3 rounded-xl bg-gray-50 py-3 pr-3 pl-4"
+		>
+			{rowLink?.kind === 'detail' ? (
+				<Link
+					href={rowLink.href}
+					aria-label={`${name} 커피챗 상세 보기`}
+					className="absolute inset-0 rounded-xl"
+				/>
+			) : null}
+			{rowLink?.kind === 'upcoming' && onSelectUpcoming ? (
+				<button
+					type="button"
+					aria-label={`${name} 예정된 커피챗 카드 보기`}
+					onClick={() => onSelectUpcoming(coffeeChat.coffeeChatId)}
+					className="absolute inset-0 cursor-pointer rounded-xl"
+				/>
+			) : null}
 			<span className={cn('relative shrink-0', isDimmed && 'opacity-40')}>
 				<PartSymbol part={coffeeChat.partner.part} size={44} />
 				{coffeeChat.isUnread ? (
@@ -90,7 +123,7 @@ const RowTrailing = ({
 			<Link
 				href={href}
 				aria-label={`${coffeeChat.partner.name} 커피챗 ${trailing.label}`}
-				className="shrink-0 rounded-full bg-gray-900 px-3 py-1.5 text-body2 font-semibold text-white"
+				className="relative z-10 shrink-0 rounded-full bg-gray-900 px-3 py-1.5 text-body2 font-semibold text-white"
 			>
 				{trailing.label}
 			</Link>
