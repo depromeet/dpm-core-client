@@ -54,6 +54,10 @@ Default.test(
 		await userEvent.click(screen.getByRole('button', { name: '19:00' }));
 		await userEvent.click(screen.getByRole('button', { name: '선택 완료' }));
 		await waitFor(() => expect(submitButton).toBeEnabled());
+		// 시트가 닫히는 동안 화면 전체 클릭이 잠깐 막혀서, 풀린 뒤에 눌러요.
+		await waitFor(() =>
+			expect(canvasElement.ownerDocument.body.style.pointerEvents).not.toBe('none'),
+		);
 
 		await userEvent.click(submitButton);
 		await waitFor(() =>
