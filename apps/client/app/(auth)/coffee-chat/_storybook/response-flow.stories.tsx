@@ -4,8 +4,10 @@ import { expect, waitFor, within } from 'storybook/test';
 
 import preview from '../../../../.storybook/preview';
 import { CoffeeChatHome } from '../_components/coffee-chat-home';
+import { CounterProposalPageContent } from '../_components/counter-proposal-screen';
 import { MyCoffeeChatPageContent } from '../_components/my-coffee-chat-screen';
 import { ReceivedRequestPageContent } from '../_components/received-request-screen';
+import { MOCK_SLOT_CALENDAR } from '../_lib/mock-apply-schedule';
 import { getMockReceivedRequest } from '../_lib/mock-received-request';
 import { QueryClientCase } from './with-query-client';
 
@@ -15,6 +17,7 @@ const FLOW_VIEWS = {
 	my: '내 커피챗',
 	request31: '최웹 신청',
 	request32: '정아이 신청',
+	counter31: '최웹 제안',
 } as const;
 type FlowView = keyof typeof FLOW_VIEWS;
 
@@ -40,6 +43,12 @@ const ResponseFlowCase = () => {
 			) : null}
 			{view === 'request32' ? (
 				<ReceivedRequestPageContent request={getMockReceivedRequest(32)} />
+			) : null}
+			{view === 'counter31' ? (
+				<CounterProposalPageContent
+					request={getMockReceivedRequest(31)}
+					calendar={MOCK_SLOT_CALENDAR}
+				/>
 			) : null}
 			<nav
 				aria-label="확인할 화면"
@@ -76,6 +85,7 @@ export const ResponseFlow = meta.story({
 			'수락하면 고른 일정이 홈의 다가오는 커피챗과 내 커피챗의 예정된 커피챗에 보여요.',
 			'거절하면 받은 신청 건수가 줄고, 그 신청은 지난 커피챗의 성사되지 않은 커피챗에 보여요.',
 			'이미 응답한 신청을 다시 열면 결과만 보여주고 버튼을 꺼요.',
+			'다른 시간을 제안하면 그 신청은 신청 탭에서 ‘응답 대기’로 바뀌고, 홈의 받은 신청 건수가 줄어요.',
 		],
 	},
 });
@@ -168,5 +178,41 @@ ResponseFlow.test(
 
 		await openView(canvasElement, userEvent, 'request32');
 		await expect(await canvas.findByText('이미 거절한 신청이에요')).toBeVisible();
+	},
+);
+
+ResponseFlow.test(
+	'다른 시간을 제안하면 응답 대기로 바뀌고 받은 신청 건수가 줄어요',
+	async ({ canvasElement, userEvent }) => {
+		const canvas = within(canvasElement);
+		const screen = within(canvasElement.ownerDocument.body);
+		await openView(canvasElement, userEvent, 'counter31');
+
+		await userEvent.click(await canvas.findByRole('button', { name: /제안 1 날짜/ }));
+		await userEvent.click(await screen.findByRole('button', { name: '11월 28일 (토)' }));
+		await userEvent.click(screen.getByRole('button', { name: '20:00' }));
+		await userEvent.click(screen.getByRole('button', { name: '선택 완료' }));
+		await waitFor(() =>
+			expect(canvasElement.ownerDocument.body.style.pointerEvents).not.toBe('none'),
+		);
+		await userEvent.click(canvas.getByRole('button', { name: /제안 2 날짜/ }));
+		await userEvent.click(await screen.findByRole('button', { name: '11월 27일 (금)' }));
+		await userEvent.click(screen.getByRole('button', { name: '19:00' }));
+		await userEvent.click(screen.getByRole('button', { name: '선택 완료' }));
+		await waitFor(() =>
+			expect(canvasElement.ownerDocument.body.style.pointerEvents).not.toBe('none'),
+		);
+		await userEvent.click(canvas.getByRole('button', { name: '완료' }));
+		await waitFor(() =>
+			expect(getRouter().replace).toHaveBeenCalledWith('/coffee-chat?toast=countered'),
+		);
+
+		// 제안하면 홈으로 돌아와요.
+		await expect(await canvas.findByText('1개가 기다리고 있어요')).toBeVisible();
+
+		await openView(canvasElement, userEvent, 'my');
+		await expect(canvas.queryByRole('link', { name: '최웹 커피챗 응답하기' })).toBeNull();
+		const row = canvas.getByText('최웹').closest('li');
+		await expect(row).toHaveTextContent('응답 대기');
 	},
 );

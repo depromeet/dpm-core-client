@@ -94,6 +94,9 @@ const useCoffeeChatTab = () => {
  * 받은 신청에 응답하고 홈으로 오면 `?toast=accepted`처럼 넘어온 결과를 토스트로 알려줘요.
  * 새로고침하거나 뒤로 와도 다시 뜨지 않게 주소에서 지워요.
  */
+/** 응답 결과 토스트는 2초 뒤 사라져요. (SEC-05-F05) */
+const RESPONSE_TOAST_DURATION_MS = 2000;
+
 const useResponseToast = () => {
 	const router = useRouter();
 	const pathname = usePathname();
@@ -105,7 +108,9 @@ const useResponseToast = () => {
 	useEffect(() => {
 		if (!isCoffeeChatResponseToast(toastParam) || shownToastRef.current === toastParam) return;
 		shownToastRef.current = toastParam;
-		toast.success(COFFEE_CHAT_RESPONSE_TOASTS[toastParam]);
+		toast.success(COFFEE_CHAT_RESPONSE_TOASTS[toastParam], {
+			duration: RESPONSE_TOAST_DURATION_MS,
+		});
 
 		const nextParams = new URLSearchParams(searchParams.toString());
 		nextParams.delete('toast');

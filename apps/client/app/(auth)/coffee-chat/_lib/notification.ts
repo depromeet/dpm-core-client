@@ -1,9 +1,18 @@
+import {
+	type CoffeeChatNotificationKind as CoffeeChatPushKind,
+	getCoffeeChatNotificationHref,
+} from '@dpm-core/webview';
+
 import type { BadgeTone } from '@/components/coffee-chat/badge';
 
-import { COFFEE_CHAT_ROUTES, type CoffeeChatPartner } from './coffee-chat-home';
+import type { CoffeeChatPartner } from './coffee-chat-home';
 
-/** 커피챗 알림 종류 (Figma 알림 정책 · 알림 종류) */
-export type CoffeeChatNotificationKind =
+/**
+ * 앱 안 알림 목록에 쌓이는 커피챗 알림 종류 (Figma 알림 정책 · 알림 종류)
+ * 푸시 종류(`CoffeeChatPushKind`) 중 응답 기한 임박 · 당일 리마인드는 푸시로만 보내요.
+ */
+export type CoffeeChatNotificationKind = Extract<
+	CoffeeChatPushKind,
 	| 'REQUEST_RECEIVED'
 	| 'REQUEST_SENT'
 	| 'REQUEST_VIEWED'
@@ -17,7 +26,8 @@ export type CoffeeChatNotificationKind =
 	| 'CANCELED'
 	| 'MEETING_REMINDER'
 	| 'REVIEW_REQUEST'
-	| 'REVIEW_REMINDER';
+	| 'REVIEW_REMINDER'
+>;
 
 /** 받은 신청을 처리한 결과 · 처리하면 [응답하기] 대신 글자로 보여줘요. */
 export type CoffeeChatRequestResolution = 'ACCEPTED' | 'REJECTED' | 'EXPIRED';
@@ -95,26 +105,9 @@ const isRespondNotification = (
 	kind: CoffeeChatNotificationKind,
 ): kind is keyof typeof RESPOND_ACTION_LABELS => kind in RESPOND_ACTION_LABELS;
 
-/** 알림 줄을 누르면 가는 곳 (Figma 알림 정책 · 알림 종류의 ‘누르면’) */
-export const getNotificationHref = (notification: CoffeeChatNotification) => {
-	if (isRespondNotification(notification.kind)) {
-		return COFFEE_CHAT_ROUTES.request(notification.coffeeChatId);
-	}
-	switch (notification.kind) {
-		case 'REJECTED':
-		case 'EXPIRED':
-			return COFFEE_CHAT_ROUTES.home;
-		case 'CANCELED':
-			return `${COFFEE_CHAT_ROUTES.my}?tab=history`;
-		case 'MEETING_REMINDER':
-			return COFFEE_CHAT_ROUTES.talkMenu(notification.coffeeChatId);
-		case 'REVIEW_REQUEST':
-		case 'REVIEW_REMINDER':
-			return COFFEE_CHAT_ROUTES.review(notification.coffeeChatId);
-		default:
-			return COFFEE_CHAT_ROUTES.my;
-	}
-};
+/** 알림 줄을 누르면 가는 곳 · 푸시와 같은 라우팅 표(`@dpm-core/webview`)를 써요. */
+export const getNotificationHref = (notification: CoffeeChatNotification) =>
+	getCoffeeChatNotificationHref(notification.kind, notification.coffeeChatId);
 
 const RESOLUTION_LABELS = {
 	ACCEPTED: '수락함',
@@ -138,7 +131,7 @@ export const getNotificationTrailing = (
 			: {
 					kind: 'action',
 					label: RESPOND_ACTION_LABELS[notification.kind],
-					href: COFFEE_CHAT_ROUTES.request(notification.coffeeChatId),
+					href: getNotificationHref(notification),
 				};
 	}
 	if (notification.kind === 'NO_RESPONSE') {
@@ -153,7 +146,7 @@ export const getNotificationTrailing = (
 			: {
 					kind: 'action',
 					label: '후기 작성',
-					href: COFFEE_CHAT_ROUTES.review(notification.coffeeChatId),
+					href: getNotificationHref(notification),
 				};
 	}
 	return null;
