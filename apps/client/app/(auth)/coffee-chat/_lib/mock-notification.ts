@@ -61,6 +61,8 @@ export const MOCK_NOTIFICATIONS: CoffeeChatNotification[] = [
 		body: '12/3 (목) 19:00 외 1',
 		createdAt: '2026-12-07T11:00:00+09:00',
 		resolution: 'REJECTED',
+		// 지난 커피챗의 거절한 신청(44)과 같은 커피챗이에요.
+		coffeeChatId: 44,
 		partner: { memberId: 1106, name: '정아이', part: 'IOS', teamNumber: 4 },
 	}),
 	createMockNotification(7, {
