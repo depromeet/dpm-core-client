@@ -134,3 +134,34 @@ export const respondToMockRequest = (
 		),
 	};
 };
+
+/**
+ * 받은 신청에 다른 시간을 제안한 결과를 내 커피챗 목록에 반영해요.
+ * 신청 탭에 남고 '응답 대기'(내가 다른 시간 제안)로 바뀌어, 홈의 받은 신청 건수에서 빠져요.
+ */
+export const counterProposeMockRequest = (
+	overview: MyCoffeeChatOverview,
+	coffeeChatId: number,
+	proposals: [CoffeeChatScheduleSelection, CoffeeChatScheduleSelection],
+): MyCoffeeChatOverview => {
+	const item = overview.requests.find((entry) => entry.coffeeChatId === coffeeChatId);
+	if (!item || item.direction !== 'RECEIVED' || item.status !== 'PENDING') {
+		throw new Error('다른 시간을 제안할 수 없는 신청이에요.');
+	}
+	const [{ date, time }] = proposals;
+	return {
+		...overview,
+		requests: overview.requests.map((entry) =>
+			entry === item
+				? {
+						...entry,
+						status: 'COUNTER_PROPOSED',
+						scheduledAt: `${date}T${time}:00+09:00`,
+						otherProposalCount: proposals.length - 1,
+						isUnread: false,
+						responseDueLabel: null,
+					}
+				: entry,
+		),
+	};
+};

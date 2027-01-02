@@ -2,12 +2,16 @@
 
 import { useRouter } from 'next/navigation';
 import { useId, useRef, useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from '@dpm-core/shared';
+
+import { getCoffeeChatOverviewQuery } from '@/remotes/queries/coffee-chat';
 
 import type { CoffeeChatProposals } from '../_lib/apply';
 import type { CoffeeChatScheduleSelection, CoffeeChatSlotCalendar } from '../_lib/apply-schedule';
 import { COFFEE_CHAT_ROUTES } from '../_lib/coffee-chat-home';
 import { mockCounterProposeRequest } from '../_lib/mock-received-request';
+import { counterProposeMockRequest } from '../_lib/mock-response-flow';
 import type {
 	CoffeeChatReceivedRequest,
 	CounterProposeCoffeeChatRequest,
@@ -18,6 +22,26 @@ import { SchedulePickerSheet } from './schedule-picker-sheet';
 
 const PROPOSAL_INDEXES = [0, 1] as const;
 type ProposalIndex = (typeof PROPOSAL_INDEXES)[number];
+
+/**
+ * 다른 시간 제안 페이지 컨테이너 · 서버 API가 나오기 전까지 제안 결과를 목 캐시에 남겨
+ * 커피챗 홈과 내 커피챗 목록에 바로 반영해요.
+ */
+export const CounterProposalPageContent = (
+	props: Omit<CounterProposalScreenProps, 'onCounterPropose'>,
+) => {
+	const queryClient = useQueryClient();
+	const { data: overview } = useQuery(getCoffeeChatOverviewQuery);
+
+	const handleCounterPropose: CounterProposeCoffeeChatRequest = async (params) => {
+		await mockCounterProposeRequest(params);
+		queryClient.setQueryData(getCoffeeChatOverviewQuery.queryKey, (current) =>
+			counterProposeMockRequest(current ?? overview, params.coffeeChatId, params.proposals),
+		);
+	};
+
+	return <CounterProposalScreen {...props} onCounterPropose={handleCounterPropose} />;
+};
 
 interface CounterProposalScreenProps {
 	request: CoffeeChatReceivedRequest;
