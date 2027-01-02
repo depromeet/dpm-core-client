@@ -1,4 +1,4 @@
-import { MOCK_UPCOMING_COFFEE_CHATS } from './mock-coffee-chat-home';
+import type { UpcomingCoffeeChat } from './coffee-chat-home';
 import type { MyCoffeeChat, MyCoffeeChatOverview } from './my-coffee-chat';
 
 const createMockMyCoffeeChat = (
@@ -52,6 +52,7 @@ export const MOCK_MY_COFFEE_CHAT_REQUESTS: MyCoffeeChat[] = [
 		direction: 'RECEIVED',
 		status: 'CONFIRMED',
 		otherProposalCount: 0,
+		scheduledAt: '2026-12-02T18:30:00+09:00',
 		dDay: 3,
 		partner: { memberId: 1036, name: '박서버', part: 'SERVER', teamNumber: 2 },
 	}),
@@ -102,8 +103,22 @@ export const MOCK_MY_COFFEE_CHAT_HISTORY: MyCoffeeChat[] = [
 	createMockMyCoffeeChat(47, { direction: 'SENT', status: 'EXPIRED' }),
 ];
 
+/** 신청 탭의 확정 · 당일 커피챗을 예정된 커피챗 카드로도 보여줘요. 가까운 순이에요. */
+const MOCK_MY_UPCOMING_COFFEE_CHATS: UpcomingCoffeeChat[] = MOCK_MY_COFFEE_CHAT_REQUESTS.filter(
+	(coffeeChat) => coffeeChat.status === 'CONFIRMED',
+)
+	.map((coffeeChat) => ({
+		coffeeChatId: coffeeChat.coffeeChatId,
+		scheduledAt: coffeeChat.scheduledAt,
+		dDay: coffeeChat.dDay ?? 0,
+		place: '세션 장소 앞 카페',
+		partner: coffeeChat.partner,
+		openChatUrl: null,
+	}))
+	.toSorted((a, b) => a.dDay - b.dDay);
+
 export const MOCK_MY_COFFEE_CHAT_OVERVIEW: MyCoffeeChatOverview = {
-	upcoming: MOCK_UPCOMING_COFFEE_CHATS,
+	upcoming: MOCK_MY_UPCOMING_COFFEE_CHATS,
 	requests: MOCK_MY_COFFEE_CHAT_REQUESTS,
 	history: MOCK_MY_COFFEE_CHAT_HISTORY,
 	metCount: 3,

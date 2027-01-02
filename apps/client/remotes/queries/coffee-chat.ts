@@ -5,6 +5,7 @@ import {
 	DIPPER_PAGE_SIZE,
 	type FetchOpenDippers,
 } from '@/app/(auth)/coffee-chat/_lib/coffee-chat-home';
+import { getMockHistoryDetail } from '@/app/(auth)/coffee-chat/_lib/mock-coffee-chat-history';
 import {
 	MOCK_COFFEE_CHAT_EVENT_BANNERS,
 	mockFetchOpenDippers,
@@ -25,6 +26,8 @@ export const coffeeChatQueryKeys = {
 	eventBanners: () => [...COFFEE_CHAT_QUERY_KEY, 'event-banners'] as const,
 	openDippers: (part: CoffeeChatDipperPart) =>
 		[...COFFEE_CHAT_QUERY_KEY, 'open-dippers', part] as const,
+	historyDetail: (coffeeChatId: number) =>
+		[...COFFEE_CHAT_QUERY_KEY, 'history-detail', coffeeChatId] as const,
 	dipperCard: (memberId: number) => [...COFFEE_CHAT_QUERY_KEY, 'dipper-card', memberId] as const,
 };
 
@@ -68,4 +71,11 @@ export const getDipperCardQuery = (memberId: number) =>
 	queryOptions({
 		queryKey: coffeeChatQueryKeys.dipperCard(memberId),
 		queryFn: () => Promise.resolve(getMockDipperCard(memberId)),
+	});
+
+/** 지난 커피챗 상세 · 서버 API가 나오기 전까지 목 응답이에요. 없는 커피챗이면 null이에요. */
+export const getCoffeeChatHistoryDetailQuery = (coffeeChatId: number) =>
+	queryOptions({
+		queryKey: coffeeChatQueryKeys.historyDetail(coffeeChatId),
+		queryFn: () => Promise.resolve(getMockHistoryDetail(coffeeChatId)),
 	});

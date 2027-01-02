@@ -28,6 +28,7 @@ export const COFFEE_CHAT_ROUTES = {
 	settings: '/coffee-chat/settings',
 	settingsPreview: '/coffee-chat/settings/preview',
 	request: (coffeeChatId: number) => `/coffee-chat/requests/${coffeeChatId}`,
+	historyDetail: (coffeeChatId: number) => `/coffee-chat/history/${coffeeChatId}`,
 	requestCounter: (coffeeChatId: number) => `/coffee-chat/requests/${coffeeChatId}/counter`,
 	review: (coffeeChatId: number) => `/coffee-chat/${coffeeChatId}/review`,
 	talkMenu: (coffeeChatId: number) => `/coffee-chat/${coffeeChatId}/talk-menu`,
