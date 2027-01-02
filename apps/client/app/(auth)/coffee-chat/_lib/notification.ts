@@ -8,6 +8,8 @@ export type CoffeeChatNotificationKind =
 	| 'REQUEST_SENT'
 	| 'REQUEST_VIEWED'
 	| 'NO_RESPONSE'
+	| 'NUDGE_RECEIVED'
+	| 'RESPONSE_REMINDER'
 	| 'COUNTER_PROPOSED'
 	| 'CONFIRMED'
 	| 'REJECTED'
@@ -19,6 +21,14 @@ export type CoffeeChatNotificationKind =
 
 /** 받은 신청을 처리한 결과 · 처리하면 [응답하기] 대신 글자로 보여줘요. */
 export type CoffeeChatRequestResolution = 'ACCEPTED' | 'REJECTED' | 'EXPIRED';
+
+/**
+ * '아직 응답이 없어요' 알림의 [콕 찌르기] 상태 (Figma 알림 정책 · 콕 찌르기)
+ * - AVAILABLE: 누를 수 있어요. 신청 1건당 1번만 보낼 수 있어요.
+ * - SENT: 이미 보냈어요. '콕 찔렀어요'로 바뀌고 꺼져요.
+ * - CLOSED: 상대가 응답했거나 신청이 끝나서 버튼을 숨겨요.
+ */
+export type CoffeeChatNudgeStatus = 'AVAILABLE' | 'SENT' | 'CLOSED';
 
 export interface CoffeeChatNotification {
 	notificationId: number;
@@ -32,8 +42,10 @@ export interface CoffeeChatNotification {
 	body: string;
 	createdAt: string;
 	isRead: boolean;
-	/** 신청 도착 알림 · 처리했으면 결과, 아니면 null */
+	/** 응답할 일이 있는 알림(신청 도착 · 콕 찌르기 · 응답 리마인드 · 다른 시간 제안) · 처리했으면 결과, 아니면 null */
 	resolution: CoffeeChatRequestResolution | null;
+	/** '아직 응답이 없어요' 알림의 [콕 찌르기] 상태 · 다른 알림은 null */
+	nudgeStatus: CoffeeChatNudgeStatus | null;
 	/** 후기 요청 알림 · 후기를 썼는지 */
 	hasWrittenReview: boolean;
 }
@@ -45,6 +57,8 @@ const NOTIFICATION_CATEGORIES = {
 	REQUEST_SENT: 'request',
 	REQUEST_VIEWED: 'request',
 	NO_RESPONSE: 'negative',
+	NUDGE_RECEIVED: 'request',
+	RESPONSE_REMINDER: 'request',
 	COUNTER_PROPOSED: 'request',
 	CONFIRMED: 'result',
 	REJECTED: 'negative',
@@ -67,15 +81,29 @@ export const NOTIFICATION_BADGES = {
 export const getNotificationBadge = (kind: CoffeeChatNotificationKind) =>
 	NOTIFICATION_BADGES[NOTIFICATION_CATEGORIES[kind]];
 
-/** 알림 줄을 누르면 가는 곳 */
+/** 받은 신청에 응답해야 하는 알림 · 처리 전이면 버튼을 보여줘요. */
+const RESPOND_ACTION_LABELS = {
+	REQUEST_RECEIVED: '응답하기',
+	NUDGE_RECEIVED: '응답하기',
+	RESPONSE_REMINDER: '응답하기',
+	COUNTER_PROPOSED: '확인하기',
+} as const satisfies Partial<Record<CoffeeChatNotificationKind, string>>;
+
+const isRespondNotification = (
+	kind: CoffeeChatNotificationKind,
+): kind is keyof typeof RESPOND_ACTION_LABELS => kind in RESPOND_ACTION_LABELS;
+
+/** 알림 줄을 누르면 가는 곳 (Figma 알림 정책 · 알림 종류의 ‘누르면’) */
 export const getNotificationHref = (notification: CoffeeChatNotification) => {
+	if (isRespondNotification(notification.kind)) {
+		return COFFEE_CHAT_ROUTES.request(notification.coffeeChatId);
+	}
 	switch (notification.kind) {
-		case 'REQUEST_RECEIVED':
-		case 'COUNTER_PROPOSED':
-			return COFFEE_CHAT_ROUTES.request(notification.coffeeChatId);
 		case 'REJECTED':
 		case 'EXPIRED':
 			return COFFEE_CHAT_ROUTES.home;
+		case 'CANCELED':
+			return `${COFFEE_CHAT_ROUTES.my}?tab=history`;
 		case 'MEETING_REMINDER':
 			return COFFEE_CHAT_ROUTES.talkMenu(notification.coffeeChatId);
 		case 'REVIEW_REQUEST':
@@ -94,6 +122,7 @@ const RESOLUTION_LABELS = {
 
 export type NotificationTrailing =
 	| { kind: 'action'; label: string; href: string }
+	| { kind: 'nudge'; isSent: boolean }
 	| { kind: 'text'; label: string }
 	| null;
 
@@ -101,14 +130,19 @@ export type NotificationTrailing =
 export const getNotificationTrailing = (
 	notification: CoffeeChatNotification,
 ): NotificationTrailing => {
-	if (notification.kind === 'REQUEST_RECEIVED') {
+	if (isRespondNotification(notification.kind)) {
 		return notification.resolution
 			? { kind: 'text', label: RESOLUTION_LABELS[notification.resolution] }
 			: {
 					kind: 'action',
-					label: '응답하기',
+					label: RESPOND_ACTION_LABELS[notification.kind],
 					href: COFFEE_CHAT_ROUTES.request(notification.coffeeChatId),
 				};
+	}
+	if (notification.kind === 'NO_RESPONSE') {
+		if (notification.nudgeStatus === 'AVAILABLE') return { kind: 'nudge', isSent: false };
+		if (notification.nudgeStatus === 'SENT') return { kind: 'nudge', isSent: true };
+		return null;
 	}
 	if (notification.kind === 'REVIEW_REQUEST' || notification.kind === 'REVIEW_REMINDER') {
 		return notification.hasWrittenReview
