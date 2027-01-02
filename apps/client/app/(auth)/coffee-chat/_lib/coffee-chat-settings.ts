@@ -1,12 +1,34 @@
 import type { CoffeeChatAvailableTime, Weekday } from './dipper-card';
 
 export interface CoffeeChatSettings {
-	/** 켜면 커피챗 홈 열어둔 디퍼 목록에 내가 보여요. */
+	/** 켜면 커피챗 홈 열어둔 디퍼 목록에 내가 보여요. 토글을 누르면 바로 저장해요. */
 	isOpen: boolean;
 	availableTimes: CoffeeChatAvailableTime[];
+	/** 입력한 관심사는 내 명함에 보여요. */
+	interests: string[];
 }
 
-export type SaveCoffeeChatSettings = (settings: CoffeeChatSettings) => Promise<void>;
+/** [완료]로 가능한 시간과 관심사를 한 번에 저장해요. */
+export type SaveCoffeeChatSettings = (
+	settings: Pick<CoffeeChatSettings, 'availableTimes' | 'interests'>,
+) => Promise<void>;
+
+/** 열어두기 토글 · 누르는 즉시 저장해요. */
+export type SaveCoffeeChatOpen = (isOpen: boolean) => Promise<void>;
+
+/** 관심사 한 개의 최대 글자 수 */
+export const INTEREST_MAX_LENGTH = 20;
+
+/** 빈 값과 이미 있는 관심사(대소문자 · 앞뒤 공백 무시)는 추가할 수 없어요. */
+export const getInterestDraftError = (draft: string, interests: string[]) => {
+	const value = draft.trim();
+	if (!value) return '관심사를 입력해주세요.';
+	const normalized = value.toLowerCase();
+	if (interests.some((interest) => interest.toLowerCase() === normalized)) {
+		return '이미 추가한 관심사예요.';
+	}
+	return null;
+};
 
 /** 가능한 시간은 30분 단위로 골라요. `00:00` ~ `23:30` */
 export const TIME_OPTIONS = Array.from({ length: 48 }, (_, index) => {

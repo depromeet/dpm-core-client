@@ -12,24 +12,34 @@ import { COFFEE_CHAT_ROUTES } from '../_lib/coffee-chat-home';
 import {
 	canSaveCoffeeChatSettings,
 	type CoffeeChatSettings,
+	getInterestDraftError,
+	INTEREST_MAX_LENGTH,
+	type SaveCoffeeChatOpen,
 	type SaveCoffeeChatSettings,
 } from '../_lib/coffee-chat-settings';
 import { type CoffeeChatAvailableTime, formatWeekdays } from '../_lib/dipper-card';
-import { mockSaveCoffeeChatSettings } from '../_lib/mock-coffee-chat-settings';
+import {
+	mockSaveCoffeeChatOpen,
+	mockSaveCoffeeChatSettings,
+} from '../_lib/mock-coffee-chat-settings';
 import { AvailableTimeSheet } from './available-time-sheet';
 
 interface CoffeeChatSettingsScreenProps {
 	initialSettings: CoffeeChatSettings;
-	/** API가 나오면 mutation으로 바꿔요. */
+	/** [완료] · API가 나오면 mutation으로 바꿔요. */
 	onSave?: SaveCoffeeChatSettings;
+	/** 열어두기 토글 · 누르는 즉시 저장하고, 실패하면 되돌려요. */
+	onSaveOpen?: SaveCoffeeChatOpen;
 }
 
 export const CoffeeChatSettingsScreen = ({
 	initialSettings,
 	onSave = mockSaveCoffeeChatSettings,
+	onSaveOpen = mockSaveCoffeeChatOpen,
 }: CoffeeChatSettingsScreenProps) => {
 	const router = useRouter();
 	const [settings, setSettings] = useState(initialSettings);
+	const [isSavingOpen, setIsSavingOpen] = useState(false);
 	const [isSheetOpen, setIsSheetOpen] = useState(false);
 	const [isSaving, setIsSaving] = useState(false);
 	const isSavingRef = useRef(false);
@@ -49,12 +59,39 @@ export const CoffeeChatSettingsScreen = ({
 		}));
 	};
 
+	// 토글은 [완료]를 기다리지 않고 바로 저장해요. 실패하면 이전 값으로 되돌려요.
+	const handleToggleOpen = async () => {
+		if (isSavingOpen) return;
+		const nextIsOpen = !settings.isOpen;
+		setSettings((current) => ({ ...current, isOpen: nextIsOpen }));
+		setIsSavingOpen(true);
+		try {
+			await onSaveOpen(nextIsOpen);
+		} catch {
+			setSettings((current) => ({ ...current, isOpen: !nextIsOpen }));
+			toast.error('저장하지 못했어요. 잠시 후 다시 시도해 주세요.');
+		} finally {
+			setIsSavingOpen(false);
+		}
+	};
+
+	const handleAddInterest = (interest: string) => {
+		setSettings((current) => ({ ...current, interests: [...current.interests, interest] }));
+	};
+
+	const handleRemoveInterest = (interest: string) => {
+		setSettings((current) => ({
+			...current,
+			interests: current.interests.filter((item) => item !== interest),
+		}));
+	};
+
 	const handleSave = async () => {
 		if (!canSave || isSavingRef.current) return;
 		isSavingRef.current = true;
 		setIsSaving(true);
 		try {
-			await onSave(settings);
+			await onSave({ availableTimes: settings.availableTimes, interests: settings.interests });
 			toast.success('커피챗 설정을 저장했어요.');
 			router.replace(COFFEE_CHAT_ROUTES.my);
 		} catch {
@@ -83,7 +120,8 @@ export const CoffeeChatSettingsScreen = ({
 						role="switch"
 						aria-checked={settings.isOpen}
 						aria-labelledby="coffee-chat-open-label"
-						onClick={() => setSettings((current) => ({ ...current, isOpen: !current.isOpen }))}
+						aria-busy={isSavingOpen}
+						onClick={handleToggleOpen}
 						className={cn(
 							'relative h-7 w-12 shrink-0 cursor-pointer rounded-full transition-colors',
 							settings.isOpen ? 'bg-[#5E83FE]' : 'bg-gray-200',
@@ -172,6 +210,12 @@ export const CoffeeChatSettingsScreen = ({
 					)}
 				</section>
 
+				<InterestsSection
+					interests={settings.interests}
+					onAdd={handleAddInterest}
+					onRemove={handleRemoveInterest}
+				/>
+
 				<Link
 					href={COFFEE_CHAT_ROUTES.settingsPreview}
 					className="flex items-center justify-between rounded-2xl bg-white p-4 text-body1 font-semibold text-gray-900"
@@ -240,5 +284,112 @@ const SettingsAppBar = () => {
 				커피챗 설정
 			</h1>
 		</header>
+	);
+};
+
+/** 관심사 · 한 줄씩 입력해 [추가]하면 아래에 태그로 쌓이고 X로 지워요. */
+const InterestsSection = ({
+	interests,
+	onAdd,
+	onRemove,
+}: {
+	interests: string[];
+	onAdd: (interest: string) => void;
+	onRemove: (interest: string) => void;
+}) => {
+	const [draft, setDraft] = useState('');
+	const [error, setError] = useState<string | null>(null);
+
+	const handleAdd = () => {
+		const draftError = getInterestDraftError(draft, interests);
+		if (draftError) {
+			setError(draftError);
+			return;
+		}
+		onAdd(draft.trim());
+		setDraft('');
+		setError(null);
+	};
+
+	return (
+		<section aria-labelledby="coffee-chat-interests-title" className="rounded-2xl bg-white p-4">
+			<span className="flex flex-col gap-0.5">
+				<h2 id="coffee-chat-interests-title" className="text-body1 font-bold text-gray-900">
+					관심사
+				</h2>
+				<span className="text-caption1 font-medium text-gray-500">
+					입력한 관심사가 내 명함에 보여요
+				</span>
+			</span>
+			<div
+				className={cn(
+					'mt-3 flex h-12 items-center gap-2 rounded-xl border px-3 focus-within:border-gray-900',
+					error ? 'border-red-500' : 'border-gray-200',
+				)}
+			>
+				<input
+					aria-label="관심사 입력"
+					aria-invalid={error ? true : undefined}
+					aria-describedby={error ? 'coffee-chat-interest-error' : undefined}
+					value={draft}
+					maxLength={INTEREST_MAX_LENGTH}
+					placeholder="예: 포트폴리오"
+					onChange={(event) => {
+						setDraft(event.target.value);
+						setError(null);
+					}}
+					onKeyDown={(event) => {
+						// 한글 조합 중 Enter는 글자를 확정할 때라 추가하지 않아요.
+						if (event.key !== 'Enter' || event.nativeEvent.isComposing) return;
+						event.preventDefault();
+						handleAdd();
+					}}
+					className="min-w-0 flex-1 bg-transparent text-body2 font-medium text-gray-900 outline-none placeholder:text-gray-400"
+				/>
+				<button
+					type="button"
+					onClick={handleAdd}
+					className="shrink-0 cursor-pointer text-body2 font-semibold text-gray-500"
+				>
+					추가
+				</button>
+			</div>
+			{error ? (
+				<p
+					id="coffee-chat-interest-error"
+					role="alert"
+					className="mt-1.5 text-caption1 font-medium text-red-500"
+				>
+					{error}
+				</p>
+			) : null}
+			{interests.length > 0 ? (
+				<ul aria-label="추가한 관심사" className="mt-3 flex flex-wrap gap-1.5">
+					{interests.map((interest) => (
+						<li
+							key={interest}
+							className="flex h-8 items-center gap-1 rounded-full bg-gray-900 pr-2 pl-3 text-caption1 font-semibold text-white"
+						>
+							{interest}
+							<button
+								type="button"
+								aria-label={`${interest} 지우기`}
+								onClick={() => onRemove(interest)}
+								className="flex size-5 cursor-pointer items-center justify-center text-white/70"
+							>
+								<svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+									<path
+										d="M12 4L4 12M4 4l8 8"
+										stroke="currentColor"
+										strokeWidth="2"
+										strokeLinecap="round"
+									/>
+								</svg>
+							</button>
+						</li>
+					))}
+				</ul>
+			) : null}
+		</section>
 	);
 };
