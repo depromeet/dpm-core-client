@@ -2,11 +2,16 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from '@dpm-core/shared';
 import { cn } from '@dpm-core/utils/cn';
 
 import { KeywordIcon } from '@/components/coffee-chat/keyword-icon';
+import {
+	getCoffeeChatHistoryDetailQuery,
+	getCoffeeChatOverviewQuery,
+} from '@/remotes/queries/coffee-chat';
 
 import { COFFEE_CHAT_ROUTES } from '../_lib/coffee-chat-home';
 import {
@@ -14,32 +19,76 @@ import {
 	COFFEE_CHAT_REVIEW_KEYWORDS,
 	type CoffeeChatReviewKeyword,
 } from '../_lib/dipper-card';
-import { mockSubmitCoffeeChatReview } from '../_lib/mock-review';
+import { getMockHistoryDetail } from '../_lib/mock-coffee-chat-history';
+import {
+	applyMockReviewToDetail,
+	getMockReviewTargetStatus,
+	markMockReviewWritten,
+	mockSubmitCoffeeChatReview,
+} from '../_lib/mock-review';
 import {
 	type CoffeeChatReviewTarget,
 	REVIEW_COMMENT_MAX_LENGTH,
 	type SubmitCoffeeChatReview,
+	type SubmitCoffeeChatReviewRequest,
 	THOUGHTFUL_REVIEW_LENGTH,
 } from '../_lib/review';
 import { IceLatteBackdrop } from './ice-latte-backdrop';
 
+/**
+ * 후기 작성 페이지 컨테이너 · 서버 API가 나오기 전까지 목 캐시로 이미 쓴 후기인지 판단하고,
+ * 남긴 결과를 내 커피챗 지난 탭과 커피챗 상세에 바로 반영해요.
+ */
+export const ReviewPageContent = ({ target }: { target: CoffeeChatReviewTarget }) => {
+	const queryClient = useQueryClient();
+	const { data: overview } = useQuery(getCoffeeChatOverviewQuery);
+
+	const handleSubmitted = (request: SubmitCoffeeChatReviewRequest) => {
+		queryClient.setQueryData(getCoffeeChatOverviewQuery.queryKey, (current) =>
+			markMockReviewWritten(current ?? overview, target.coffeeChatId),
+		);
+		queryClient.setQueryData(
+			getCoffeeChatHistoryDetailQuery(target.coffeeChatId).queryKey,
+			(current) => {
+				const detail = current ?? getMockHistoryDetail(target.coffeeChatId);
+				return detail ? applyMockReviewToDetail(detail, request, new Date().toISOString()) : detail;
+			},
+		);
+	};
+
+	return (
+		<ReviewScreen
+			target={{ ...target, status: getMockReviewTargetStatus(overview, target) }}
+			onSubmitted={handleSubmitted}
+		/>
+	);
+};
+
 interface ReviewScreenProps {
 	target: CoffeeChatReviewTarget;
 	onSubmit?: SubmitCoffeeChatReview;
+	/** 저장에 성공하면 불러요. 내 커피챗 · 커피챗 상세의 후기 상태를 고쳐요. */
+	onSubmitted?: (request: SubmitCoffeeChatReviewRequest) => void;
 }
 
-type ReviewStep = 'attendance' | 'review' | 'done';
 type Attendance = 'attended' | 'no-show';
 
+/** 아래 항목이 올라오는 모션 · fade-in + slide-up 16px · 250ms · ease-out (SEC-04-F02) */
+const REVEAL_MOTION =
+	'animate-in fade-in slide-in-from-bottom-4 duration-250 ease-out fill-mode-both motion-reduce:animate-none';
+/** 키워드 칩은 40ms 간격으로 하나씩 올라와요. */
+const CHIP_STAGGER_MS = 40;
+
 /**
- * 커피챗 후기 (SEC-04) · 진행 여부를 먼저 묻고, 만났으면 키워드와 한 줄 후기를 받아요.
- * 상대가 오지 않았으면 바로 노쇼로 저장해요.
+ * 커피챗 후기 (SEC-04) · 한 화면에서 진행 여부를 묻고, '네, 했어요'를 고르면
+ * 키워드와 한 줄 후기가 아래에서 올라와요. '상대가 오지 않았어요'면 바로 노쇼로 저장할 수 있어요.
  */
 export const ReviewScreen = ({
 	target,
 	onSubmit = mockSubmitCoffeeChatReview,
+	onSubmitted,
 }: ReviewScreenProps) => {
-	const [step, setStep] = useState<ReviewStep>(target.status === 'WRITTEN' ? 'done' : 'attendance');
+	const [isDone, setIsDone] = useState(target.status === 'WRITTEN');
 	const [attendance, setAttendance] = useState<Attendance | null>(null);
 	const [keywords, setKeywords] = useState<CoffeeChatReviewKeyword[]>([]);
 	const [comment, setComment] = useState('');
@@ -47,25 +96,28 @@ export const ReviewScreen = ({
 	const isSubmittingRef = useRef(false);
 	const { partner } = target;
 
+	if (isDone) return <ReviewDone partnerName={partner.name} attendance={attendance} />;
 	if (target.status === 'EXPIRED') return <ReviewExpired partnerName={partner.name} />;
-	if (step === 'done') return <ReviewDone partnerName={partner.name} attendance={attendance} />;
+
+	const canSubmit = attendance === 'no-show' || (attendance === 'attended' && keywords.length > 0);
 
 	const submit = async () => {
-		if (isSubmittingRef.current) return;
+		if (!canSubmit || isSubmittingRef.current) return;
 		isSubmittingRef.current = true;
 		setIsSubmitting(true);
+		const request: SubmitCoffeeChatReviewRequest =
+			attendance === 'no-show'
+				? { coffeeChatId: target.coffeeChatId, attended: false }
+				: {
+						coffeeChatId: target.coffeeChatId,
+						attended: true,
+						keywords,
+						comment: comment.trim() || null,
+					};
 		try {
-			await onSubmit(
-				attendance === 'no-show'
-					? { coffeeChatId: target.coffeeChatId, attended: false }
-					: {
-							coffeeChatId: target.coffeeChatId,
-							attended: true,
-							keywords,
-							comment: comment.trim() || null,
-						},
-			);
-			setStep('done');
+			await onSubmit(request);
+			onSubmitted?.(request);
+			setIsDone(true);
 		} catch {
 			toast.error('후기를 저장하지 못했어요. 잠시 후 다시 시도해 주세요.');
 		} finally {
@@ -74,70 +126,59 @@ export const ReviewScreen = ({
 		}
 	};
 
-	const handleAttendanceDone = () => {
-		if (attendance === 'attended') {
-			setStep('review');
-			return;
-		}
-		void submit();
-	};
-
 	return (
 		<div className="flex min-h-dvh flex-col bg-white">
 			<ReviewAppBar />
-			{step === 'attendance' ? (
-				<main className="flex flex-1 flex-col gap-6 px-5 pt-4">
-					<h1 className="text-headline2 font-bold text-gray-900">
-						{partner.name}님과
-						<br />
-						커피챗을 진행했나요?
-					</h1>
-					<fieldset className="flex flex-col gap-2">
-						<legend className="sr-only">진행 여부</legend>
-						{(
-							[
-								['attended', '네, 했어요'],
-								['no-show', '상대가 오지 않았어요'],
-							] as const
-						).map(([value, label]) => (
-							<button
-								key={value}
-								type="button"
-								aria-pressed={attendance === value}
-								onClick={() => setAttendance(value)}
-								className={cn(
-									'h-12 cursor-pointer rounded-xl border text-body1 font-medium transition-colors',
-									attendance === value
-										? 'border-[#5E83FE] bg-[#EFF3FF] font-semibold text-[#3B5BDB]'
-										: 'border-gray-200 text-gray-700',
-								)}
-							>
-								{label}
-							</button>
-						))}
-					</fieldset>
-				</main>
-			) : (
-				<ReviewForm
-					keywords={keywords}
-					onToggleKeyword={(keyword) =>
-						setKeywords((current) =>
-							current.includes(keyword)
-								? current.filter((item) => item !== keyword)
-								: [...current, keyword],
-						)
-					}
-					comment={comment}
-					onChangeComment={setComment}
-				/>
-			)}
+			<main className="flex flex-1 flex-col gap-6 px-5 pt-4 pb-6">
+				<h1 className="text-headline2 font-bold text-gray-900">
+					{partner.name}님과
+					<br />
+					커피챗을 진행했나요?
+				</h1>
+				<fieldset className="flex flex-col gap-2">
+					<legend className="sr-only">진행 여부</legend>
+					{(
+						[
+							['attended', '네, 했어요'],
+							['no-show', '상대가 오지 않았어요'],
+						] as const
+					).map(([value, label]) => (
+						<button
+							key={value}
+							type="button"
+							aria-pressed={attendance === value}
+							onClick={() => setAttendance(value)}
+							className={cn(
+								'h-12 cursor-pointer rounded-xl border text-body1 font-medium transition-colors',
+								attendance === value
+									? 'border-[#5E83FE] bg-[#EFF3FF] font-semibold text-[#3B5BDB]'
+									: 'border-gray-200 text-gray-700',
+							)}
+						>
+							{label}
+						</button>
+					))}
+				</fieldset>
+				{attendance === 'attended' ? (
+					<ReviewForm
+						keywords={keywords}
+						onToggleKeyword={(keyword) =>
+							setKeywords((current) =>
+								current.includes(keyword)
+									? current.filter((item) => item !== keyword)
+									: [...current, keyword],
+							)
+						}
+						comment={comment}
+						onChangeComment={setComment}
+					/>
+				) : null}
+			</main>
 			<div className="sticky bottom-0 bg-white px-5 pt-3 pb-[calc(16px+var(--safe-area-inset-bottom))]">
 				<button
 					type="button"
-					disabled={
-						isSubmitting || (step === 'attendance' ? attendance === null : keywords.length === 0)
-					}
-					onClick={step === 'attendance' ? handleAttendanceDone : submit}
+					disabled={isSubmitting || !canSubmit}
+					onClick={submit}
 					className="h-12 w-full cursor-pointer rounded-xl bg-gray-900 text-body1 font-semibold text-white disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-400"
 				>
 					작성 완료
@@ -161,11 +202,11 @@ const ReviewForm = ({
 	const commentId = useId();
 
 	return (
-		<main className="flex flex-1 flex-col gap-8 px-5 pt-4 pb-6">
+		<div className={cn('flex flex-col gap-8 pt-2', REVEAL_MOTION)}>
 			<fieldset className="flex flex-col gap-3">
 				<legend className="pb-3 text-title2 font-bold text-gray-900">어떤 점이 좋았나요?</legend>
 				<div className="flex flex-wrap gap-2">
-					{COFFEE_CHAT_REVIEW_KEYWORDS.map((keyword) => {
+					{COFFEE_CHAT_REVIEW_KEYWORDS.map((keyword, index) => {
 						const isSelected = keywords.includes(keyword);
 						return (
 							<button
@@ -173,7 +214,9 @@ const ReviewForm = ({
 								type="button"
 								aria-pressed={isSelected}
 								onClick={() => onToggleKeyword(keyword)}
+								style={{ animationDelay: `${index * CHIP_STAGGER_MS}ms` }}
 								className={cn(
+									REVEAL_MOTION,
 									'flex h-9 cursor-pointer items-center gap-1 rounded-full border px-3 text-body2 font-medium transition-colors',
 									isSelected
 										? 'border-[#5E83FE] bg-[#EFF3FF] text-[#3B5BDB]'
@@ -210,11 +253,34 @@ const ReviewForm = ({
 					{THOUGHTFUL_REVIEW_LENGTH}자 넘는 정성 후기는 매달 3명을 골라 커피를 보내요
 				</p>
 			</div>
-		</main>
+		</div>
 	);
 };
 
+/** 완료 화면에서 뒤로 가면 작성 화면이 아니라 커피챗 홈으로 가요. (SEC-04-F05) */
+const useBackToCoffeeChatHome = () => {
+	const router = useRouter();
+
+	useEffect(() => {
+		window.history.pushState(window.history.state, '');
+		const handlePopState = () => router.replace(COFFEE_CHAT_ROUTES.home);
+		window.addEventListener('popstate', handlePopState);
+		return () => window.removeEventListener('popstate', handlePopState);
+	}, [router]);
+};
+
 const ReviewDone = ({
+	partnerName,
+	attendance,
+}: {
+	partnerName: string;
+	attendance: Attendance | null;
+}) => {
+	useBackToCoffeeChatHome();
+	return <ReviewDoneView partnerName={partnerName} attendance={attendance} />;
+};
+
+const ReviewDoneView = ({
 	partnerName,
 	attendance,
 }: {
@@ -235,12 +301,10 @@ const ReviewDone = ({
 					/>
 				</svg>
 			</span>
-			<h1 className="text-headline1 font-bold text-white">
-				{attendance === 'no-show' ? '알려줘서 고마워요' : '후기를 남겼어요'}
-			</h1>
+			<h1 className="text-headline1 font-bold text-white">후기를 남겼어요</h1>
 			<p className="text-body1 font-medium text-white/70">
 				{attendance === 'no-show'
-					? `${partnerName}님이 오지 않은 커피챗으로 기록했어요.`
+					? '운영진이 확인할게요.'
 					: `${partnerName}님에게 키워드와 한 줄 후기를 남겼어요.`}
 			</p>
 		</main>

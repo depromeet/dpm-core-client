@@ -78,4 +78,6 @@ export const getCoffeeChatHistoryDetailQuery = (coffeeChatId: number) =>
 	queryOptions({
 		queryKey: coffeeChatQueryKeys.historyDetail(coffeeChatId),
 		queryFn: () => Promise.resolve(getMockHistoryDetail(coffeeChatId)),
+		// 목 데이터라 다시 불러오지 않아요. 후기를 남기면 캐시를 고쳐 상세에 바로 보여줘요.
+		staleTime: Infinity,
 	});

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
-import { ReviewScreen } from '../../_components/review-screen';
+import { ReviewPageContent } from '../../_components/review-screen';
 import { createMockReviewTarget } from '../../_lib/mock-review';
 
 export const metadata: Metadata = {
@@ -18,5 +18,5 @@ export default async function CoffeeChatReviewPage({
 	if (!Number.isInteger(parsedCoffeeChatId) || parsedCoffeeChatId <= 0) notFound();
 
 	// 서버 API가 나오기 전까지 목 데이터로 그려요.
-	return <ReviewScreen target={createMockReviewTarget(parsedCoffeeChatId)} />;
+	return <ReviewPageContent target={createMockReviewTarget(parsedCoffeeChatId)} />;
 }
